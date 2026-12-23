@@ -1,681 +1,977 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>历史人格测试 · 你是哪位历史人物？</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            color: #eee;
-        }
-        .container {
-            max-width: 680px;
-            width: 100%;
-            background: rgba(26, 26, 46, 0.85);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 32px 28px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(233, 69, 96, 0.2);
-        }
-        h1 { font-size: 1.6rem; text-align: center; margin-bottom: 8px; color: #e94560; letter-spacing: 1px; }
-        .subtitle { text-align: center; font-size: 0.85rem; color: #8a8aa3; margin-bottom: 28px; }
-        .progress-bar { height: 6px; background: #2a2a40; border-radius: 10px; margin-bottom: 24px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #e94560, #f5a623); border-radius: 10px; transition: width 0.3s ease; width: 0%; }
-        .question { font-size: 1.15rem; line-height: 1.6; margin-bottom: 24px; font-weight: 500; }
-        .question .num { color: #e94560; font-weight: 700; margin-right: 6px; }
-        .story { font-size: 0.9rem; color: #8a8aa3; margin-bottom: 16px; line-height: 1.7; font-style: italic; padding: 12px 16px; background: rgba(233, 69, 96, 0.06); border-radius: 10px; border-left: 3px solid #e94560; }
-        .options { display: flex; flex-direction: column; gap: 12px; }
-        .option {
-            background: #1e1e36; border: 1.5px solid #2e2e4a; border-radius: 14px;
-            padding: 16px 18px; cursor: pointer; transition: all 0.2s ease;
-            font-size: 0.95rem; line-height: 1.5; color: #d0d0e0; text-align: left;
-        }
-        .option:hover { background: #252545; border-color: #e94560; transform: translateX(4px); color: #fff; }
-        .option.selected { background: #2a1a30; border-color: #e94560; color: #fff; }
-        .result { display: none; text-align: center; animation: fadeIn 0.6s ease; }
-        .result.show { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .result-type { font-size: 2.6rem; font-weight: 700; color: #e94560; letter-spacing: 3px; margin-bottom: 6px; }
-        .result-person { font-size: 1.6rem; color: #f5a623; margin-bottom: 16px; font-weight: 600; }
-        .result-quote { font-size: 1rem; font-style: italic; color: #b0b0c8; margin-bottom: 20px; padding: 0 16px; line-height: 1.6; }
-        .result-desc { font-size: 0.95rem; line-height: 1.8; color: #c8c8d8; text-align: left; background: rgba(233, 69, 96, 0.08); padding: 18px 20px; border-radius: 14px; margin-bottom: 16px; border-left: 3px solid #e94560; }
-        .result-ending { font-size: 0.95rem; line-height: 1.8; color: #c8c8d8; text-align: left; background: rgba(245, 166, 35, 0.08); padding: 18px 20px; border-radius: 14px; margin-bottom: 24px; border-left: 3px solid #f5a623; }
-        .result-ending .ending-title { font-size: 1.1rem; color: #f5a623; font-weight: 700; margin-bottom: 8px; }
-        .result-gender-tag { display: inline-block; font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: rgba(245, 166, 35, 0.15); color: #f5a623; margin-bottom: 12px; }
-        .btn { background: linear-gradient(135deg, #e94560, #c7304a); border: none; color: #fff; font-size: 1rem; font-weight: 600; padding: 14px 44px; border-radius: 40px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 8px 20px rgba(233, 69, 96, 0.35); letter-spacing: 1px; }
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(233, 69, 96, 0.5); }
-        .btn:active { transform: translateY(0); }
-        .restart-btn { background: transparent; border: 1.5px solid #3a3a5a; color: #a0a0b8; font-size: 0.9rem; padding: 10px 30px; border-radius: 40px; cursor: pointer; margin-top: 12px; transition: all 0.2s; }
-        .restart-btn:hover { border-color: #e94560; color: #e94560; }
-        .footer { text-align: center; margin-top: 20px; font-size: 0.7rem; color: #5a5a78; }
-        .gender-select { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
-        .gender-btn { background: #1e1e36; border: 1.5px solid #2e2e4a; border-radius: 16px; padding: 20px; cursor: pointer; transition: all 0.2s; font-size: 1.1rem; color: #d0d0e0; display: flex; align-items: center; justify-content: center; gap: 12px; }
-        .gender-btn:hover { border-color: #e94560; background: #252545; color: #fff; transform: translateX(4px); }
-        .gender-btn .icon { font-size: 1.6rem; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>毒杀剑仙翻车实录</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+      background: #0f0c12;
+      color: #f5ead6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: #1b141e;
+      border: 2px solid #7a5c43;
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.75);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #261b29;
+      border-bottom: 1px solid #4a3548;
+      font-size: 14px;
+    }
+    .topbar .title { color: #e8c39e; font-weight: bold; letter-spacing: 1px; }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .top-actions button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #8b6b4f;
+      background: #332536;
+      color: #f5ead6;
+      padding: 6px 10px;
+      font-size: 13px;
+      transition: 0.15s;
+    }
+    .top-actions button:hover, .btn:hover { background: #8b6b4f; color: #fff; }
+    .status-bar {
+      padding: 8px 14px;
+      background: #140e17;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #e8c39e;
+      flex-wrap: wrap;
+    }
+    .bar-wrap {
+      flex: 1;
+      min-width: 100px;
+      height: 10px;
+      background: #3b2a3d;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #b84d6b, #ff8fab);
+      transition: width 0.35s ease;
+    }
+    .stage {
+      position: relative;
+      height: 320px;
+      background: linear-gradient(180deg, #24172b 0%, #120d15 100%);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(12,8,14,0.95), rgba(12,8,14,0.05) 65%);
+      pointer-events: none;
+    }
+    .portrait {
+      position: relative;
+      z-index: 2;
+      max-height: 94%;
+      max-width: 75%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.7));
+    }
+    .scene-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+      background: rgba(18,12,20,0.78);
+      border: 1px solid #7a5c43;
+      color: #f0d5b5;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+    }
+    .dialog-box {
+      padding: 16px 18px;
+      background: #201722;
+      border-top: 1px solid #4a3548;
+      min-height: 165px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .speaker {
+      color: #ffb3c6;
+      font-weight: bold;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mood { color: #b89c85; font-size: 12px; font-weight: normal; }
+    .narrative {
+      color: #d8c7b0;
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .dialogue {
+      color: #fff3e0;
+      font-size: 17px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .inner-os {
+      background: #17101a;
+      border-left: 3px solid #b84d6b;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: #f0b6c7;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .choices {
+      padding: 12px 14px 16px;
+      background: #191219;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid #3a293c;
+    }
+    .choice-btn {
+      text-align: left;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #6c5068;
+      background: #2a1f2e;
+      color: #f7e8d5;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .choice-btn:hover {
+      background: #4d3552;
+      border-color: #e8c39e;
+      transform: translateX(4px);
+    }
+    .free-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 14px 14px;
+      background: #191219;
+    }
+    .free-row input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #6c5068;
+      background: #241a28;
+      color: #fff;
+      outline: none;
+    }
+    .free-row button {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #b84d6b;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .free-row button:hover { background: #d96283; }
+    .hint {
+      font-size: 12px;
+      color: #9c857c;
+      padding: 0 16px 12px;
+      background: #191219;
+      line-height: 1.5;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #241a26;
+      border: 2px solid #8b6b4f;
+      border-radius: 14px;
+      padding: 18px;
+      color: #f5ead6;
+    }
+    .modal-card h2 {
+      color: #e8c39e;
+      font-size: 20px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .form-item { margin-bottom: 12px; font-size: 14px; }
+    .form-item label { display: block; margin-bottom: 5px; color: #d8c0a6; }
+    .form-item input, .form-item select, .form-item textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #6c5068;
+      background: #18111a;
+      color: #fff;
+      outline: none;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    .modal-actions button {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #8b6b4f;
+      background: #332536;
+      color: #f5ead6;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .modal-actions .primary {
+      background: #b84d6b;
+      border-color: #b84d6b;
+      color: #fff;
+      font-weight: bold;
+    }
+    .loading { opacity: 0.7; pointer-events: none; }
+    @media (max-width: 520px) {
+      .stage { height: 240px; }
+      .dialogue { font-size: 16px; }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-    <!-- 开始页面 -->
-    <div id="startScreen">
-        <h1>🏛️ 历史人格测试</h1>
-        <p class="subtitle">穿越历史长河，看看你是哪位历史人物</p>
-        <div class="gender-select">
-            <div class="gender-btn" onclick="selectGender('male')">
-                <span class="icon">👨</span> 我是男生
-            </div>
-            <div class="gender-btn" onclick="selectGender('female')">
-                <span class="icon">👩</span> 我是女生
-            </div>
-        </div>
-        <div class="footer">历史人物人格测试 · 仅供娱乐</div>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">⚔️ 毒杀剑仙翻车实录</div>
+      <div class="top-actions">
+        <button onclick="openCharModal()">改角色名/设定</button>
+        <button onclick="openImageModal()">换立绘/背景</button>
+        <button onclick="openApiModal()">AI设置</button>
+        <button onclick="restartStory()">重开</button>
+      </div>
     </div>
 
-    <!-- 测试页面 -->
-    <div id="questionScreen" style="display:none;">
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="story" id="storyText"></div>
-        <div class="question" id="questionText"></div>
-        <div class="options" id="optionsArea"></div>
+    <div class="status-bar">
+      <span>攻略对象：<b id="charNameLabel">谢无妄</b></span>
+      <div class="bar-wrap"><div class="bar-fill" id="affectionFill"></div></div>
+      <span>好感：<b id="affectionNum">0</b>/100</span>
+      <span>| 魔教怀疑度：<b id="suspicionNum">20</b></span>
     </div>
 
-    <!-- 结果页面 -->
-    <div class="result" id="resultArea">
-        <div class="result-type" id="resultType"></div>
-        <div class="result-person" id="resultPerson"></div>
-        <div class="result-gender-tag" id="resultGenderTag"></div>
-        <div class="result-quote" id="resultQuote"></div>
-        <div class="result-desc" id="resultDesc"></div>
-        <div class="result-ending" id="resultEnding"></div>
-        <button class="btn" onclick="restart()">再测一次</button>
-        <br>
-        <button class="restart-btn" onclick="restart()">↻ 重新开始</button>
+    <div class="stage" id="stage">
+      <div class="scene-tag" id="sceneTag">悦来客栈·天字一号房门外</div>
+      <img id="portraitImg" class="portrait" style="display:none;" alt="立绘" />
+      <div id="portraitPlaceholder" class="portrait" style="display:none;"></div>
     </div>
 
-    <div class="footer" id="mainFooter">历史人物人格测试 · 仅供娱乐</div>
-</div>
+    <div class="dialog-box">
+      <div class="speaker">
+        <span id="speakerName">旁白</span>
+        <span class="mood" id="moodText">月黑风高</span>
+      </div>
+      <div class="narrative" id="narrativeText"></div>
+      <div class="dialogue" id="dialogueText"></div>
+      <div class="inner-os" id="innerOsText" style="display:none;"></div>
+    </div>
 
-<script>
-// ===================== 男性人物库 =====================
-const MALE = {
-    INTJ: { person: "诸葛亮", quote: "鞠躬尽瘁，死而后已。", desc: "你像诸葛亮一样，深谋远虑、运筹帷幄。你善于从全局出发思考问题，对未来有清晰的规划，做事有条不紊。你独立而坚定，不轻易被外界干扰，心中始终装着更大的格局。" },
-    INTP: { person: "庄子", quote: "吾生也有涯，而知也无涯。", desc: "你像庄子一样，思想自由、好奇心旺盛，喜欢探索事物的本质。你享受独立思考的乐趣，对世界充满哲学式的追问，不盲从权威，追求精神上的逍遥与自在。" },
-    ENTJ: { person: "秦始皇", quote: "朕为始皇帝，后世以计数。", desc: "你像秦始皇一样，目标明确、魄力非凡，天生具有领导者的气场。你善于制定战略并坚决执行，能够调动资源、统领全局，在混乱中建立秩序，是推动时代向前的人。" },
-    ENTP: { person: "晏子", quote: "橘生淮南则为橘，生于淮北则为枳。", desc: "你像晏子一样，机智善辩、思维敏捷，善于用智慧化解难题。你不拘泥于常规，喜欢挑战权威，在辩论中寻找真理，是人群中最有说服力的那个。" },
-    INFJ: { person: "老子", quote: "上善若水，水善利万物而不争。", desc: "你像老子一样，洞察世事、内心深邃，追求一种更高的智慧。你善于理解他人，能看到事物背后的规律，不争不抢，却以柔克刚，以一种温和而深远的方式影响世界。" },
-    INFP: { person: "陶渊明", quote: "采菊东篱下，悠然见南山。", desc: "你像陶渊明一样，内心纯净、向往自由，不愿被世俗束缚。你忠于自己的价值观，追求精神上的丰盈与安宁，在平凡的日子里也能发现诗意与美好。" },
-    ENFJ: { person: "孔子", quote: "己所不欲，勿施于人。", desc: "你像孔子一样，心怀天下、以教化他人为己任。你善于倾听与引导，重视人与人之间的关系，希望通过自己的努力让世界变得更有秩序、更有温度。" },
-    ENFP: { person: "李白", quote: "天生我材必有用，千金散尽还复来。", desc: "你像李白一样，热情奔放、才华横溢，向往无拘无束的生活。你充满想象力，敢于表达真实的自己，喜欢结交朋友，在自由中寻找灵感与快乐。" },
-    ISTJ: { person: "包拯", quote: "清心为治本，直道是身谋。", desc: "你像包拯一样，正直严谨、坚守原则。你重视规则与责任，做事一丝不苟，值得信赖。你不畏强权，坚持心中的公义，是身边人最可靠的依靠。" },
-    ISFJ: { person: "墨子", quote: "兼相爱，交相利。", desc: "你像墨子一样，默默付出、心怀大爱。你关注他人的需要，乐于奉献，追求平等与和平。你不张扬，却用实际行动守护着身边的人和心中的信念。" },
-    ESTJ: { person: "汉武帝", quote: "犯我强汉者，虽远必诛。", desc: "你像汉武帝一样，果敢坚决、执行力极强。你目标清晰，敢于打破常规，做事雷厉风行。你有强大的掌控力，能在复杂局面中做出决断，是天生的管理者。" },
-    ESFJ: { person: "孟子", quote: "老吾老以及人之老，幼吾幼以及人之幼。", desc: "你像孟子一样，仁爱善良、善于协调。你重视家庭与人际关系，乐于助人，能够在幕后默默支持他人。你懂得分寸，用智慧和包容维系着身边的和谐。" },
-    ISTP: { person: "李时珍", quote: "身如逆流船，心比铁石坚。", desc: "你像李时珍一样，冷静务实、行动力强。你不喜欢空谈，更愿意用行动证明自己。面对困难，你沉着应对，勇敢担当，在关键时刻挺身而出。" },
-    ISFP: { person: "王维", quote: "行到水穷处，坐看云起时。", desc: "你像王维一样，敏感细腻、才华出众。你对美有着独特的感知力，情感丰富而深刻。你追求真实的自我表达，在平凡中创造出动人的诗意。" },
-    ESTP: { person: "项羽", quote: "力拔山兮气盖世。", desc: "你像项羽一样，果敢善战、充满活力。你敢于冒险，反应迅速，善于在变化中抓住机会。你天生具有行动力和决断力，是冲锋在前的先锋人物。" },
-    ESFP: { person: "唐玄宗", quote: "霓裳羽衣曲，盛世繁华梦。", desc: "你像唐玄宗一样，热情开朗、热爱生活。你享受当下的美好，善于感染身边的人。你懂得欣赏美、创造美，是人群中最耀眼的存在，用热情点亮每一天。" }
-};
+    <div class="choices" id="choicesBox"></div>
 
-// ===================== 女性人物库 =====================
-const FEMALE = {
-    INTJ: { person: "上官婉儿", quote: "势如连璧友，心似臭兰人。", desc: "你像上官婉儿一样，聪慧果敢、深谋远虑。你善于在复杂局面中运筹帷幄，既有文人的才情，又有政治家的眼光。你独立坚定，不依附于人，用自己的智慧在历史中留下浓墨重彩的一笔。" },
-    INTP: { person: "班昭", quote: "夫不贤则无以御妇，妇不贤则无以事夫。", desc: "你像班昭一样，博学多才、思维缜密。你热爱知识，善于思考，能在传统与创新之间找到平衡。你独立而沉静，用学识和智慧影响身边的人，是真正的学者型人物。" },
-    ENTJ: { person: "武则天", quote: "欲成大事者，至亲亦可舍。", desc: "你像武则天一样，果断坚决、掌控全局。你目标清晰，敢于打破常规，做事雷厉风行。你有强大的领导力，能在复杂局面中做出决断，是天生的管理者和开拓者。" },
-    ENTP: { person: "卓文君", quote: "愿得一心人，白头不相离。", desc: "你像卓文君一样，大胆热烈、敢爱敢恨。你思维敏捷，不拘泥于世俗，敢于追求自己想要的生活。你善于表达，充满魅力，在挑战中寻找机遇，活出最真实的自己。" },
-    INFJ: { person: "班婕妤", quote: "新裂齐纨素，皎洁如霜雪。", desc: "你像班婕妤一样，聪慧内敛、心思细腻。你善于洞察人心，追求精神上的纯净与高尚。你不争不抢，却以才华和品格赢得尊重，在安静中散发出持久的光芒。" },
-    INFP: { person: "李清照", quote: "生当作人杰，死亦为鬼雄。", desc: "你像李清照一样，敏感细腻、才华横溢。你对美有着独特的感知力，情感丰富而深刻。你追求真实的自我表达，在平凡中创造出动人的诗意，是灵魂里住着诗人的人。" },
-    ENFJ: { person: "孟母", quote: "子不学，断机杼。", desc: "你像孟母一样，心怀大爱、教化为先。你重视家庭与教育，善于引导他人成长。你默默付出，用智慧和耐心培养身边的人，是温暖的守护者和引路人。" },
-    ENFP: { person: "蔡文姬", quote: "胡笳十八拍，声声断人肠。", desc: "你像蔡文姬一样，才华出众、情感丰富。你充满热情，敢于表达真实的自己，在逆境中依然保持对生活的热爱。你用艺术和文字记录人生，感染着每一个认识你的人。" },
-    ISTJ: { person: "妇好", quote: "巾帼不让须眉，商王武丁之妻。", desc: "你像妇好一样，勇敢坚毅、务实可靠。你重视责任与承诺，做事有条不紊。你不畏艰难，敢于担当，在关键时刻挺身而出，是值得信赖的伙伴和领导者。" },
-    ISFJ: { person: "黄道婆", quote: "衣被天下，造福万民。", desc: "你像黄道婆一样，默默奉献、心灵手巧。你关注他人的需要，乐于付出，用实际行动改善身边人的生活。你不张扬，却以持久的努力温暖着世界。" },
-    ESTJ: { person: "萧太后", quote: "以战止战，以杀止杀。", desc: "你像萧太后一样，果敢坚决、掌控全局。你目标明确，执行力强，能在复杂局面中迅速做出判断。你有强大的领导力，善于统筹资源，是推动时代向前的人。" },
-    ESFJ: { person: "长孙皇后", quote: "以铜为镜，可以正衣冠。", desc: "你像长孙皇后一样，温柔贤明、善于协调。你重视家庭与人际关系，乐于助人，能够在幕后默默支持他人。你懂得分寸，用智慧和包容维系着身边的和谐。" },
-    ISTP: { person: "花木兰", quote: "万里赴戎机，关山度若飞。", desc: "你像花木兰一样，冷静务实、行动力强。你不喜欢空谈，更愿意用行动证明自己。面对困难，你沉着应对，勇敢担当，在关键时刻挺身而出。" },
-    ISFP: { person: "朱淑真", quote: "月上柳梢头，人约黄昏后。", desc: "你像朱淑真一样，敏感细腻、才华出众。你对美有着独特的感知力，情感丰富而深刻。你追求真实的自我表达，在平凡中创造出动人的诗意。" },
-    ESTP: { person: "平阳昭公主", quote: "娘子关前，英姿飒爽。", desc: "你像平阳昭公主一样，果敢善战、充满活力。你敢于冒险，反应迅速，善于在变化中抓住机会。你天生具有行动力和决断力，是冲锋在前的先锋人物。" },
-    ESFP: { person: "杨贵妃", quote: "回眸一笑百媚生，六宫粉黛无颜色。", desc: "你像杨贵妃一样，热情开朗、热爱生活。你享受当下的美好，善于感染身边的人。你懂得欣赏美、创造美，是人群中最耀眼的存在，用热情点亮每一天。" }
-};
+    <div class="free-row">
+      <input id="freeInput" type="text" placeholder="也可以自己写动作/骚话，例如：假装平地摔把毒酒泼他怀里..." />
+      <button onclick="sendFreeAction()">发送</button>
+    </div>
+    <div class="hint">
+      提示：不填 AI Key 也能玩完整内置多分支剧情；填入硅基流动 Key 后，AI 会实时接戏，你想怎么调戏剑仙都行。
+    </div>
+  </div>
 
-// ===================== 身份线数据 =====================
-const PATHS = {
-    male: {
-        emperor: { name: "皇帝", emoji: "👑" },
-        eunuch: { name: "太监", emoji: "🏯" },
-        corrupt: { name: "贪官", emoji: "💰" },
-        honest: { name: "清官", emoji: "⚖️" },
-        monk: { name: "和尚", emoji: "🧘" }
-    },
-    female: {
-        empress: { name: "女帝", emoji: "👑" },
-        maid: { name: "宫女", emoji: "🏯" },
-        concubine: { name: "宠妃", emoji: "🌸" },
-        swordswoman: { name: "女侠", emoji: "⚔️" },
-        priestess: { name: "国师", emoji: "🔮" }
-    }
-};
+  <div class="modal" id="charModal">
+    <div class="modal-card">
+      <h2>攻略对象 / 玩家设定</h2>
+      <div class="form-item">
+        <label>剑仙名字</label>
+        <input id="charNameInput" value="谢无妄" />
+      </div>
+      <div class="form-item">
+        <label>剑仙人设（AI 会按这个演）</label>
+        <textarea id="charPersonaInput" rows="4">玄天宗第一剑仙，表面阴鸷冷酷像大反派，白衣染血，说话冷冰冰；实际纯情得一比，连姑娘手都没牵过，被撩就耳根爆红、内心疯狂脑补，嘴硬心软。</textarea>
+      </div>
+      <div class="form-item">
+        <label>你的名字</label>
+        <input id="playerNameInput" value="阿九" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal('charModal')">取消</button>
+        <button class="primary" onclick="saveCharSettings()">保存并重开</button>
+      </div>
+    </div>
+  </div>
 
-// ===================== 题目库 =====================
-const QUESTIONS = {
-    male: {
-        emperor: [
-            { story: "你刚坐上龙椅，朝堂之上全是老狐狸。有人上门求官。", q: "你打算用什么打动他？", options: [
-                { text: "金子 —— 重赏之下必有勇夫", score: { S:1, J:1 }, choice: "A" },
-                { text: "银子 —— 不多不少，刚刚好", score: { S:1, P:1 }, choice: "B" },
-                { text: "你的鞋子 —— 他要是嫌弃，就不配穿", score: { N:1, T:1 }, choice: "C" },
-                { text: "你的帽子 —— 给他个官做做", score: { N:1, F:1 }, choice: "D" }
-            ]},
-            { story: "这人看了你的东西，冷笑一声：“就这？”", q: "你怎么办？", options: [
-                { text: "拍桌子，把他轰出去", score: { E:1, T:1 }, choice: "A" },
-                { text: "微微一笑，问他想要什么", score: { I:1, F:1 }, choice: "B" },
-                { text: "当场给他出一道难题", score: { J:1, T:1 }, choice: "C" },
-                { text: "把鞋子脱下来，亲自给他穿上", score: { F:1, P:1 }, choice: "D" }
-            ]},
-            { story: "终于招到几个人，但这些人天天吵架，朝堂像菜市场。", q: "你：", options: [
-                { text: "制定规则，谁吵罚谁", score: { J:1, T:1 }, choice: "A" },
-                { text: "让他们吵，吵出结果为止", score: { P:1, E:1 }, choice: "B" },
-                { text: "私下找每个人谈心", score: { F:1, I:1 }, choice: "C" },
-                { text: "把最吵的那个调去扫厕所", score: { J:1, S:1 }, choice: "D" }
-            ]},
-            { story: "边境告急，将军问你要不要出兵。", q: "你：", options: [
-                { text: "打！犯我强汉者，虽远必诛", score: { E:1, T:1 }, choice: "A" },
-                { text: "先派使者去谈，谈不拢再说", score: { F:1, J:1 }, choice: "B" },
-                { text: "问问百姓怎么说", score: { F:1, S:1 }, choice: "C" },
-                { text: "算了，打不过，割地求和", score: { I:1, P:1 }, choice: "D" }
-            ]}
-        ],
-        eunuch: [
-            { story: "你刚入宫，老太监让你选个差事。", q: "你选：", options: [
-                { text: "给皇帝倒夜壶 —— 最脏，但离皇帝最近", score: { E:1, S:1 }, choice: "A" },
-                { text: "管库房钥匙 —— 油水多，但风险大", score: { T:1, J:1 }, choice: "B" },
-                { text: "伺候皇后梳头 —— 活轻，但伴君如伴虎", score: { F:1, I:1 }, choice: "C" },
-                { text: "扫院子 —— 没人注意你，安全", score: { I:1, S:1 }, choice: "D" }
-            ]},
-            { story: "你发现有人在皇帝饭菜里下毒。", q: "你：", options: [
-                { text: "当场揭发，大义凛然", score: { E:1, T:1 }, choice: "A" },
-                { text: "偷偷把菜换了，谁也不说", score: { I:1, F:1 }, choice: "B" },
-                { text: "记下是谁，以后拿来威胁", score: { T:1, P:1 }, choice: "C" },
-                { text: "假装没看见，躲远点", score: { I:1, P:1 }, choice: "D" }
-            ]},
-            { story: "皇帝开始信任你，让你传话。", q: "你：", options: [
-                { text: "原话原传，一字不改", score: { S:1, J:1 }, choice: "A" },
-                { text: "添油加醋，看谁不顺眼就坑谁", score: { T:1, E:1 }, choice: "B" },
-                { text: "只传好话，坏话烂在肚子里", score: { F:1, I:1 }, choice: "C" },
-                { text: "看心情，想传什么传什么", score: { P:1, E:1 }, choice: "D" }
-            ]},
-            { story: "皇后和贵妃同时拉拢你。", q: "你：", options: [
-                { text: "两边都答应，两边都不得罪", score: { P:1, E:1 }, choice: "A" },
-                { text: "选皇后，毕竟她是正宫", score: { J:1, S:1 }, choice: "B" },
-                { text: "选贵妃，因为她更得宠", score: { E:1, S:1 }, choice: "C" },
-                { text: "谁也不选，说“奴才只忠于皇上”", score: { J:1, T:1 }, choice: "D" }
-            ]}
-        ],
-        corrupt: [
-            { story: "你上任第一天，有人送来一箱银子。", q: "你：", options: [
-                { text: "收下，但记在本子上", score: { T:1, J:1 }, choice: "A" },
-                { text: "退回去，说“本官两袖清风”", score: { F:1, S:1 }, choice: "B" },
-                { text: "收下，然后分一半给百姓", score: { F:1, P:1 }, choice: "C" },
-                { text: "问他“就这些？”", score: { E:1, T:1 }, choice: "D" }
-            ]},
-            { story: "你贪的钱被发现了。", q: "你：", options: [
-                { text: "连夜跑路", score: { P:1, I:1 }, choice: "A" },
-                { text: "把钱吐出来，写检讨", score: { J:1, S:1 }, choice: "B" },
-                { text: "反咬一口，说是别人陷害", score: { T:1, E:1 }, choice: "C" },
-                { text: "把钱换成粮食，赈灾", score: { F:1, P:1 }, choice: "D" }
-            ]},
-            { story: "上面派来一个钦差查你。", q: "你：", options: [
-                { text: "送礼，把他拉下水", score: { T:1, P:1 }, choice: "A" },
-                { text: "威胁他，让他不敢查", score: { E:1, T:1 }, choice: "B" },
-                { text: "主动交代，争取宽大", score: { J:1, F:1 }, choice: "C" },
-                { text: "把账本烧了，死不承认", score: { P:1, E:1 }, choice: "D" }
-            ]},
-            { story: "你被抓了，押赴刑场。", q: "你最后想的是：", options: [
-                { text: "后悔，早知道少贪点", score: { J:1, F:1 }, choice: "A" },
-                { text: "值了，这辈子享受过了", score: { P:1, S:1 }, choice: "B" },
-                { text: "不甘心，还有人贪得比我多", score: { T:1, E:1 }, choice: "C" },
-                { text: "无所谓，二十年后又是一条好汉", score: { P:1, E:1 }, choice: "D" }
-            ]}
-        ],
-        honest: [
-            { story: "你刚上任，发现衙门里所有人都在贪。", q: "你：", options: [
-                { text: "杀一儆百，先抓几个", score: { E:1, T:1 }, choice: "A" },
-                { text: "假装不知道，慢慢收集证据", score: { I:1, P:1 }, choice: "B" },
-                { text: "从自己做起，用行动感化他们", score: { F:1, S:1 }, choice: "C" },
-                { text: "上书朝廷，请求整顿", score: { J:1, F:1 }, choice: "D" }
-            ]},
-            { story: "有人给你送钱，说“这是规矩”。", q: "你：", options: [
-                { text: "当场翻脸，把他轰出去", score: { E:1, T:1 }, choice: "A" },
-                { text: "收下，然后上交国库", score: { J:1, S:1 }, choice: "B" },
-                { text: "收下，用来救济百姓", score: { F:1, P:1 }, choice: "C" },
-                { text: "笑着收下，转头就参他一本", score: { T:1, P:1 }, choice: "D" }
-            ]},
-            { story: "你查到一个大案，但牵扯到皇亲国戚。", q: "你：", options: [
-                { text: "一查到底，不管是谁", score: { J:1, T:1 }, choice: "A" },
-                { text: "先报告上司，看上面怎么说", score: { S:1, J:1 }, choice: "B" },
-                { text: "偷偷放风，让对方主动认错", score: { F:1, P:1 }, choice: "C" },
-                { text: "算了，惹不起", score: { P:1, I:1 }, choice: "D" }
-            ]},
-            { story: "百姓为你立了块碑，上面写着“青天”。", q: "你：", options: [
-                { text: "欣慰，觉得一切都值了", score: { E:1, F:1 }, choice: "A" },
-                { text: "惭愧，觉得自己做得还不够", score: { I:1, F:1 }, choice: "B" },
-                { text: "把碑砸了，说“别搞这些”", score: { T:1, E:1 }, choice: "C" },
-                { text: "把碑留着，继续做该做的事", score: { J:1, S:1 }, choice: "D" }
-            ]}
-        ],
-        monk: [
-            { story: "你在寺庙里，方丈让你选个活干。", q: "你选：", options: [
-                { text: "撞钟 —— 每天准时，清闲", score: { J:1, S:1 }, choice: "A" },
-                { text: "扫地 —— 扫心地，也扫尘埃", score: { I:1, F:1 }, choice: "B" },
-                { text: "化缘 —— 走遍天下，看尽人间", score: { E:1, P:1 }, choice: "C" },
-                { text: "抄经 —— 一笔一划，静心", score: { I:1, J:1 }, choice: "D" }
-            ]},
-            { story: "山下闹饥荒，难民涌到寺门口。", q: "你：", options: [
-                { text: "开仓放粮，救人要紧", score: { E:1, F:1 }, choice: "A" },
-                { text: "闭门念经，超度他们", score: { I:1, S:1 }, choice: "B" },
-                { text: "下山化缘，带粮食回来", score: { E:1, P:1 }, choice: "C" },
-                { text: "劝他们去别处", score: { T:1, S:1 }, choice: "D" }
-            ]},
-            { story: "一个杀人犯逃到寺里，求你收留。", q: "你：", options: [
-                { text: "收留，佛门广大，普度众生", score: { F:1, P:1 }, choice: "A" },
-                { text: "不收，让他去自首", score: { T:1, J:1 }, choice: "B" },
-                { text: "收留，但偷偷通知官府", score: { T:1, J:1 }, choice: "C" },
-                { text: "问他“你杀的人，该不该杀？”", score: { T:1, N:1 }, choice: "D" }
-            ]},
-            { story: "皇帝来寺里上香，问你“朕的江山能坐多久？”", q: "你：", options: [
-                { text: "说真话，直言不讳", score: { T:1, E:1 }, choice: "A" },
-                { text: "说好话，哄他开心", score: { F:1, E:1 }, choice: "B" },
-                { text: "不说话，只念经", score: { I:1, S:1 }, choice: "C" },
-                { text: "反问他“陛下觉得呢？”", score: { N:1, P:1 }, choice: "D" }
-            ]}
+  <div class="modal" id="imageModal">
+    <div class="modal-card">
+      <h2>更换立绘 / 背景图</h2>
+      <div class="form-item">
+        <label>立绘（默认读取仓库 char.jpg；这里上传只在当前浏览器生效）</label>
+        <input type="file" accept="image/*" onchange="handlePortraitUpload(event)" />
+      </div>
+      <div class="form-item">
+        <label>背景（默认读取仓库 bg.jpg）</label>
+        <input type="file" accept="image/*" onchange="handleBgUpload(event)" />
+      </div>
+      <div class="form-item">
+        <button class="btn" onclick="clearImages()">恢复仓库默认图</button>
+      </div>
+      <div class="modal-actions">
+        <button class="primary" onclick="closeModal('imageModal')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="apiModal">
+    <div class="modal-card">
+      <h2>AI 接口设置</h2>
+      <div class="form-item">
+        <label>API 地址（硅基流动）</label>
+        <input id="apiUrlInput" value="https://api.siliconflow.cn/v1/chat/completions" />
+      </div>
+      <div class="form-item">
+        <label>模型名称</label>
+        <input id="apiModelInput" value="Qwen/Qwen2.5-7B-Instruct" />
+      </div>
+      <div class="form-item">
+        <label>API Key（只存在你自己浏览器里，不会传到 GitHub）</label>
+        <input id="apiKeyInput" type="password" placeholder="填你的 API Key" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal('apiModal')">取消</button>
+        <button class="primary" onclick="saveApiSettings()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      charName: localStorage.getItem("ym_charName") || "谢无妄",
+      charPersona: localStorage.getItem("ym_charPersona") || "玄天宗第一剑仙，表面阴鸷冷酷像大反派，实际纯情得一比，被撩就耳根发红、内心疯狂脑补，嘴硬心软。",
+      playerName: localStorage.getItem("ym_playerName") || "阿九",
+      affection: 0,
+      suspicion: 20,
+      scene: "悦来客栈·天字一号房门外",
+      mood: "月黑风高",
+      node: "start",
+      history: [],
+      apiUrl: localStorage.getItem("ym_apiUrl") || "https://api.siliconflow.cn/v1/chat/completions",
+      apiModel: localStorage.getItem("ym_apiModel") || "Qwen/Qwen2.5-7B-Instruct",
+      apiKey: localStorage.getItem("ym_apiKey") || "",
+      portraitData: localStorage.getItem("ym_portrait") || "",
+      bgData: localStorage.getItem("ym_bg") || "",
+      busy: false
+    };
+
+    const el = {
+      charNameLabel: document.getElementById("charNameLabel"),
+      affectionFill: document.getElementById("affectionFill"),
+      affectionNum: document.getElementById("affectionNum"),
+      suspicionNum: document.getElementById("suspicionNum"),
+      sceneTag: document.getElementById("sceneTag"),
+      stage: document.getElementById("stage"),
+      portraitImg: document.getElementById("portraitImg"),
+      speakerName: document.getElementById("speakerName"),
+      moodText: document.getElementById("moodText"),
+      narrativeText: document.getElementById("narrativeText"),
+      dialogueText: document.getElementById("dialogueText"),
+      innerOsText: document.getElementById("innerOsText"),
+      choicesBox: document.getElementById("choicesBox"),
+      freeInput: document.getElementById("freeInput")
+    };
+
+    const offlineScenes = {
+      start: {
+        scene: "悦来客栈·天字一号房门外",
+        speaker: "旁白",
+        mood: "月黑风高",
+        narrative: `你上一秒还在熬夜吐槽烂尾小说，下一秒手里就被塞了一包油纸包的“含笑半步癫”，耳边还回荡着魔教右护法的传音：\n“小九，三天内不毒死楼上那位剑仙，你就去给教主的王八当口粮！”\n\n你低头闻了闻毒药，一股浓郁的麦芽糖香。\n……魔教经费已经穷成这样了吗？`,
+        dialogue: `【系统提示】当前身份：魔教底层炮灰小喽啰。目标：${state.charName}（江湖传言杀人不眨眼的阴鸷剑仙）。`,
+        innerOs: "",
+        choices: [
+          { text: "A. 踹门硬刚，露出魔教反派标准邪魅一笑：“剑仙，喝药了。”", next: "hard_enter" },
+          { text: "B. 怂一点，假装客栈跑堂送醒酒汤，先混进去再说", next: "dog_enter" },
+          { text: "C. 先自己尝一口试试是不是真毒药（反正闻着像糖）", next: "taste_poison" }
         ]
-    },
-    female: {
-        empress: [
-            { story: "你刚坐上龙椅，朝堂之上全是老狐狸。有人上门求官。", q: "你打算用什么打动她/他？", options: [
-                { text: "金子 —— 重赏之下必有勇夫", score: { S:1, J:1 }, choice: "A" },
-                { text: "银子 —— 不多不少，刚刚好", score: { S:1, P:1 }, choice: "B" },
-                { text: "你的凤冠 —— 她要是嫌弃，就不配戴", score: { N:1, T:1 }, choice: "C" },
-                { text: "你的玉玺 —— 给她个官做做", score: { N:1, F:1 }, choice: "D" }
-            ]},
-            { story: "这人看了你的东西，冷笑一声：“就这？”", q: "你怎么办？", options: [
-                { text: "拍桌子，把她轰出去", score: { E:1, T:1 }, choice: "A" },
-                { text: "微微一笑，问她想要什么", score: { I:1, F:1 }, choice: "B" },
-                { text: "当场给她出一道难题", score: { J:1, T:1 }, choice: "C" },
-                { text: "把凤冠摘下来，亲自给她戴上", score: { F:1, P:1 }, choice: "D" }
-            ]},
-            { story: "终于招到几个人，但这些人天天吵架，朝堂像菜市场。", q: "你：", options: [
-                { text: "制定规则，谁吵罚谁", score: { J:1, T:1 }, choice: "A" },
-                { text: "让她们吵，吵出结果为止", score: { P:1, E:1 }, choice: "B" },
-                { text: "私下找每个人谈心", score: { F:1, I:1 }, choice: "C" },
-                { text: "把最吵的那个调去扫厕所", score: { J:1, S:1 }, choice: "D" }
-            ]},
-            { story: "边境告急，将军问你要不要出兵。", q: "你：", options: [
-                { text: "打！犯我强汉者，虽远必诛", score: { E:1, T:1 }, choice: "A" },
-                { text: "先派使者去谈，谈不拢再说", score: { F:1, J:1 }, choice: "B" },
-                { text: "问问百姓怎么说", score: { F:1, S:1 }, choice: "C" },
-                { text: "算了，打不过，割地求和", score: { I:1, P:1 }, choice: "D" }
-            ]}
-        ],
-        maid: [
-            { story: "你刚入宫，老宫女让你选个差事。", q: "你选：", options: [
-                { text: "给皇帝倒夜壶 —— 最脏，但离皇帝最近", score: { E:1, S:1 }, choice: "A" },
-                { text: "管库房钥匙 —— 油水多，但风险大", score: { T:1, J:1 }, choice: "B" },
-                { text: "伺候皇后梳头 —— 活轻，但伴君如伴虎", score: { F:1, I:1 }, choice: "C" },
-                { text: "扫院子 —— 没人注意你，安全", score: { I:1, S:1 }, choice: "D" }
-            ]},
-            { story: "你发现有人在皇后饭菜里下毒。", q: "你：", options: [
-                { text: "当场揭发，大义凛然", score: { E:1, T:1 }, choice: "A" },
-                { text: "偷偷把菜换了，谁也不说", score: { I:1, F:1 }, choice: "B" },
-                { text: "记下是谁，以后拿来威胁", score: { T:1, P:1 }, choice: "C" },
-                { text: "假装没看见，躲远点", score: { I:1, P:1 }, choice: "D" }
-            ]},
-            { story: "皇后开始信任你，让你传话。", q: "你：", options: [
-                { text: "原话原传，一字不改", score: { S:1, J:1 }, choice: "A" },
-                { text: "添油加醋，看谁不顺眼就坑谁", score: { T:1, E:1 }, choice: "B" },
-                { text: "只传好话，坏话烂在肚子里", score: { F:1, I:1 }, choice: "C" },
-                { text: "看心情，想传什么传什么", score: { P:1, E:1 }, choice: "D" }
-            ]},
-            { story: "贵妃和德妃同时拉拢你。", q: "你：", options: [
-                { text: "两边都答应，两边都不得罪", score: { P:1, E:1 }, choice: "A" },
-                { text: "选皇后，毕竟她是正宫", score: { J:1, S:1 }, choice: "B" },
-                { text: "选贵妃，因为她更得宠", score: { E:1, S:1 }, choice: "C" },
-                { text: "谁也不选，说“奴婢只忠于皇上”", score: { J:1, T:1 }, choice: "D" }
-            ]}
-        ],
-        concubine: [
-            { story: "你刚入宫，皇上今夜翻牌子。", q: "你：", options: [
-                { text: "精心打扮，准备才艺", score: { E:1, F:1 }, choice: "A" },
-                { text: "装病，欲擒故纵", score: { I:1, P:1 }, choice: "B" },
-                { text: "托人给太监送银子，打点关系", score: { T:1, J:1 }, choice: "C" },
-                { text: "什么都不做，顺其自然", score: { P:1, S:1 }, choice: "D" }
-            ]},
-            { story: "皇后当众刁难你。", q: "你：", options: [
-                { text: "当场怼回去，绝不示弱", score: { E:1, T:1 }, choice: "A" },
-                { text: "忍气吞声，回去再想办法", score: { I:1, F:1 }, choice: "B" },
-                { text: "向皇上告状，让他心疼", score: { F:1, E:1 }, choice: "C" },
-                { text: "拉拢其他嫔妃，一起对付皇后", score: { T:1, P:1 }, choice: "D" }
-            ]},
-            { story: "你怀了龙种。", q: "你：", options: [
-                { text: "小心翼翼，谁都不信", score: { I:1, J:1 }, choice: "A" },
-                { text: "昭告天下，巩固地位", score: { E:1, J:1 }, choice: "B" },
-                { text: "暗中提防，怕人下毒", score: { T:1, J:1 }, choice: "C" },
-                { text: "无所谓，是男是女都一样", score: { P:1, F:1 }, choice: "D" }
-            ]},
-            { story: "皇上渐渐冷落你。", q: "你：", options: [
-                { text: "主动出击，制造偶遇", score: { E:1, T:1 }, choice: "A" },
-                { text: "安静等待，相信他会回来", score: { I:1, F:1 }, choice: "B" },
-                { text: "找新的靠山，另谋出路", score: { T:1, P:1 }, choice: "C" },
-                { text: "看开了，随他去吧", score: { P:1, F:1 }, choice: "D" }
-            ]}
-        ],
-        swordswoman: [
-            { story: "你刚出师门，师父让你选一把兵器。", q: "你选：", options: [
-                { text: "长剑 —— 光明正大，堂堂正正", score: { T:1, J:1 }, choice: "A" },
-                { text: "短刀 —— 灵活隐蔽，一击致命", score: { S:1, P:1 }, choice: "B" },
-                { text: "软鞭 —— 以柔克刚，出其不意", score: { N:1, P:1 }, choice: "C" },
-                { text: "暗器 —— 不讲究，能赢就行", score: { T:1, P:1 }, choice: "D" }
-            ]},
-            { story: "你路见不平，但对方是权贵之子。", q: "你：", options: [
-                { text: "照打不误，管他是谁", score: { E:1, T:1 }, choice: "A" },
-                { text: "先忍下，找机会再收拾他", score: { I:1, J:1 }, choice: "B" },
-                { text: "暗中收集证据，告到官府", score: { T:1, J:1 }, choice: "C" },
-                { text: "算了，惹不起躲得起", score: { P:1, I:1 }, choice: "D" }
-            ]},
-            { story: "你救了个人，对方要重金谢你。", q: "你：", options: [
-                { text: "收下，行走江湖需要盘缠", score: { S:1, E:1 }, choice: "A" },
-                { text: "不收，行侠仗义是本分", score: { F:1, I:1 }, choice: "B" },
-                { text: "收一半，剩下的让她救济穷人", score: { F:1, P:1 }, choice: "C" },
-                { text: "收下，然后转手捐给灾民", score: { F:1, E:1 }, choice: "D" }
-            ]},
-            { story: "你被官府通缉，走投无路。", q: "你：", options: [
-                { text: "隐姓埋名，远走他乡", score: { I:1, P:1 }, choice: "A" },
-                { text: "投靠山寨，落草为寇", score: { E:1, P:1 }, choice: "B" },
-                { text: "主动自首，说明冤情", score: { J:1, S:1 }, choice: "C" },
-                { text: "继续行侠，死也要站着死", score: { E:1, T:1 }, choice: "D" }
-            ]}
-        ],
-        priestess: [
-            { story: "你刚被册封为国师，皇帝问你最擅长什么。", q: "你：", options: [
-                { text: "观星象，测吉凶 —— 用天意说话", score: { N:1, J:1 }, choice: "A" },
-                { text: "炼丹药，求长生 —— 用欲望说话", score: { S:1, P:1 }, choice: "B" },
-                { text: "读人心，断因果 —— 用智慧说话", score: { N:1, F:1 }, choice: "C" },
-                { text: "什么都不说，只微微一笑 —— 用神秘说话", score: { N:1, I:1 }, choice: "D" }
-            ]},
-            { story: "朝中大旱，百姓求你祈雨。", q: "你：", options: [
-                { text: "设坛做法，诚心祈雨", score: { S:1, J:1 }, choice: "A" },
-                { text: "告诉皇帝“天机不可泄露”，让他自己反省", score: { N:1, I:1 }, choice: "B" },
-                { text: "暗中挖渠引水，用实绩服人", score: { S:1, J:1 }, choice: "C" },
-                { text: "说“这是天罚，需皇帝下罪己诏”", score: { N:1, F:1 }, choice: "D" }
-            ]},
-            { story: "一个大臣暗中拉拢你，想让你帮他篡位。", q: "你：", options: [
-                { text: "当场拒绝，并警告他", score: { T:1, J:1 }, choice: "A" },
-                { text: "假意答应，转头告诉皇帝", score: { T:1, P:1 }, choice: "B" },
-                { text: "不拒绝也不答应，看他能开出什么价", score: { P:1, T:1 }, choice: "C" },
-                { text: "用天象吓唬他，让他自己退缩", score: { N:1, F:1 }, choice: "D" }
-            ]},
-            { story: "皇帝越来越依赖你，甚至让你参与朝政。", q: "你：", options: [
-                { text: "谨守本分，只谈天象不谈国事", score: { I:1, J:1 }, choice: "A" },
-                { text: "借机进谏，用天意引导皇帝向善", score: { F:1, J:1 }, choice: "B" },
-                { text: "暗中培养自己的势力", score: { T:1, P:1 }, choice: "C" },
-                { text: "主动请辞，说“国师不该干政”", score: { I:1, P:1 }, choice: "D" }
-            ]}
+      },
+      hard_enter: {
+        scene: "悦来客栈·天字一号房",
+        speaker: state.charName,
+        mood: "阴鸷冷笑",
+        narrative: `你一脚踹开门，摆出苦练三天的魔教经典反派姿势。\n窗边坐着个白衣男人，手里正慢条斯理擦着一柄寒光长剑，剑尖还滴着未干的血。\n他缓缓抬眼，眸光冷得像冰渣子。`,
+        dialogue: `“魔教派你来送死？”`,
+        innerOs: `（等等，这姑娘怎么长这么好看？她踹门姿势好怪……我刚才冷笑是不是太凶了？应该没有吓哭她吧？）`,
+        affectionChange: -2,
+        suspicionChange: 15,
+        choices: [
+          { text: "A. 硬着头皮把毒酒往前一递：“不，我是来给你送走最后一程的。”", next: "offer_wine" },
+          { text: "B. 被剑吓到腿软，直接滑跪：“大侠饶命！我是被逼的！”", next: "kneel" },
+          { text: "C. 强装镇定，反手把门关上：“小声点，别让隔壁听见我杀你。”", next: "close_door" }
         ]
+      },
+      dog_enter: {
+        scene: "悦来客栈·天字一号房",
+        speaker: state.charName,
+        mood: "冷眼打量",
+        narrative: `你端着毒汤，点头哈腰地推门进去。\n白衣剑仙正坐在榻边，衣襟半敞，肩膀缠着绷带，渗出的血把白衣染得像刚灭完门。\n他目光阴森扫过来，你感觉脖子凉飕飕的。`,
+        dialogue: `“放下，滚。”`,
+        innerOs: `（这跑堂小姑娘怎么手抖成这样……莫非是见我受伤心疼？不对，${state.charName}你要冷静，不能随便对陌生姑娘心软！）`,
+        affectionChange: 2,
+        suspicionChange: 5,
+        choices: [
+          { text: "A. 假装没站稳，把毒汤泼向他，顺便扑进他怀里", next: "fall_hug" },
+          { text: "B. 乖巧放下汤，但偷偷瞄他伤口：“你伤这么重，我帮你换药吧？”", next: "bandage" },
+          { text: "C. 脚底抹油准备跑路", next: "try_run" }
+        ]
+      },
+      taste_poison: {
+        scene: "悦来客栈·天字一号房门外",
+        speaker: "旁白",
+        mood: "尴尬偷吃",
+        narrative: `你左右看看没人，抠了一块“含笑半步癫”塞进嘴里。\n甜丝丝，还有股芝麻香。\n你忍不住又抠了一大块，正吧唧嘴，房门吱呀一声从里面打开。\n白衣剑仙低头看着你嘴角的糖渣，陷入沉默。`,
+        dialogue: `“……你在本座门口偷吃什么？”`,
+        innerOs: `（她嘴角沾了糖，像只偷吃的小仓鼠……不对，本座为何盯着她嘴看！）`,
+        affectionChange: 5,
+        suspicionChange: -5,
+        choices: [
+          { text: "A. 把剩下的糖递过去：“魔教新品，大人要不要尝尝？毒死算我的。”", next: "share_candy" },
+          { text: "B. 慌忙藏起油纸包：“没、没什么，我试毒呢！”", next: "bandage" }
+        ]
+      },
+      offer_wine: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "杀意渐起",
+        narrative: `他长剑一横，剑刃贴上你的脖子，凉得你起了一身鸡皮疙瘩。\n但奇怪的是，剑锋看着吓人，却连你一根汗毛都没割断。`,
+        dialogue: `“送终？凭你这三脚猫功夫，也配？”`,
+        innerOs: `（她脖子好细，我可得收着点力……万一真割破了怎么办？她怎么还不哭？）`,
+        affectionChange: 3,
+        suspicionChange: 10,
+        choices: [
+          { text: "A. 破罐破摔：“其实我不是来杀你的，我是来泡你的！”", next: "confess_flirt" },
+          { text: "B. 盯着他拿剑的手：“大侠，你剑拿反了。”", next: "sword_backwards" },
+          { text: "C. 试图把毒酒塞他手里转移注意力", next: "fall_hug" }
+        ]
+      },
+      kneel: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "嫌弃又微妙",
+        narrative: `你扑通一声抱住他的大腿，嚎得整层楼都能听见。\n他明显僵住，握剑的手都抖了一下。`,
+        dialogue: `“松手！成何体统！”`,
+        innerOs: `（啊啊啊她抱我腿了！她怎么这么软！不行，本座是高冷剑仙，不能慌……）`,
+        affectionChange: 6,
+        suspicionChange: -5,
+        choices: [
+          { text: "A. 抱得更紧：“不松！除非你答应不杀我！”", next: "fall_hug" },
+          { text: "B. 抬头泪眼汪汪：“其实我是被迫营业，教主拿我抵债的。”", next: "undercover" }
+        ]
+      },
+      close_door: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "愣住",
+        narrative: `你反手关门，还顺手上了锁。\n他眉头一皱，显然没见过这么理直气壮来刺杀反派的。`,
+        dialogue: `“你倒是不怕死。”`,
+        innerOs: `（孤男寡女共处一室……她锁门干什么？难道要对我图谋不轨？）`,
+        affectionChange: 4,
+        suspicionChange: 5,
+        choices: [
+          { text: "A. 压低声音：“实话告诉你，外面有十几个魔教高手，只有我能救你。”", next: "undercover" },
+          { text: "B. 走近看他伤势：“先别管死不死的，你这绷带都系成死结了。”", next: "bandage" }
+        ]
+      },
+      fall_hug: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "耳根微红",
+        narrative: `你脚下一滑，整个人带着那股甜腻腻的“毒汤”扑过去。\n他下意识伸手接住你，结果被你撞得后退半步，白衣胸前顿时洒了一片。\n他的手掌还僵在你腰侧，整个人像被点了穴。`,
+        dialogue: `“……投怀送抱？你这刺客，路数倒别致。”`,
+        innerOs: `（腰好细……不对！她身上怎么一股桂花糖味？我心跳怎么这么快！肯定是被毒药暗算了！）`,
+        affectionChange: 10,
+        suspicionChange: -5,
+        choices: [
+          { text: "A. 顺势趴他怀里装晕：“毒发了……我没力气了……”", next: "fake_faint" },
+          { text: "B. 盯着他通红的耳朵笑：“剑仙大人，你耳朵怎么红了？”", next: "tease_ear" },
+          { text: "C. 赶紧把洒出来的汤往他嘴边送：“趁热喝！”", next: "share_candy" }
+        ]
+      },
+      bandage: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "强装镇定",
+        narrative: `你凑过去看他肩上的伤，才发现这位江湖闻风丧胆的剑仙，绷带缠得乱七八糟，活像捆粽子。\n你伸手一碰，他整个人瞬间绷紧，连呼吸都停了半拍。`,
+        dialogue: `“别碰……本座自己会弄。”`,
+        innerOs: `（她的手碰到了！男女授受不亲啊！我是不是该推开她？可是她好像真的在帮我包扎……）`,
+        affectionChange: 8,
+        suspicionChange: -10,
+        choices: [
+          { text: "A. 故意贴很近，吹一口气：“别动，再动真歪了。”", next: "tease_ear" },
+          { text: "B. 一边包扎一边吐槽：“你这手法，是拿剑砍人砍多了忘了怎么系活结吧？”", next: "sword_backwards" }
+        ]
+      },
+      try_run: {
+        scene: "客栈走廊",
+        speaker: state.charName,
+        mood: "阴恻恻",
+        narrative: `你刚转身迈出一步，背后一阵风声掠过，长剑横在门框上，直接拦死你的去路。`,
+        dialogue: `“本座让你走了？”`,
+        innerOs: `（差点让她跑了……她鞋带散了，跑出去摔着怎么办。算了，先吓唬吓唬。）`,
+        affectionChange: 1,
+        suspicionChange: 15,
+        choices: [
+          { text: "A. 硬着头皮回头傻笑：“我、我去给您打洗脚水？”", next: "bandage" },
+          { text: "B. 豁出去了：“我实话实说吧，我是魔教派来的，但我现在反悔了！”", next: "undercover" }
+        ]
+      },
+      share_candy: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "无语凝噎",
+        narrative: `他捏起一颗“毒药”放进嘴里，冷峻的脸抽了一下。\n甜得发腻。`,
+        dialogue: `“……这就是魔教用来毒杀本座的含笑半步癫？”`,
+        innerOs: `（她刚才是不是故意让我吃糖？她笑起来还挺好看……不对，我被魔教用麦芽糖收买了？）`,
+        affectionChange: 12,
+        suspicionChange: -15,
+        choices: [
+          { text: "A. 理直气壮：“怎么，瞧不起麦芽糖？甜死你也算一种死法！”", next: "confess_flirt" },
+          { text: "B. 趁机问：“那……任务算我完成一半，你别杀我行不行？”", next: "undercover" }
+        ]
+      },
+      sword_backwards: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "恼羞成怒",
+        narrative: `他低头一看，发现自己因为太紧张，连剑鞘都拿反了。\n空气安静了整整三秒。`,
+        dialogue: `“咳……本座故意的。试探你眼力。”`,
+        innerOs: `（完了完了，高冷形象全没了！都怪她靠太近！）`,
+        affectionChange: 10,
+        suspicionChange: -10,
+        choices: [
+          { text: "A. 憋笑憋到肩膀发抖：“是是是，剑仙大人深不可测。”", next: "tease_ear" },
+          { text: "B. 趁机帮他把剑正过来，手指不小心碰到他手背", next: "tease_ear" }
+        ]
+      },
+      confess_flirt: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "CPU烧了",
+        narrative: `他整个人僵在原地，那张阴鸷冷酷的脸从脖子一路红到耳尖。\n长剑“哐当”一声掉在地上。`,
+        dialogue: `“你、你不知羞耻！谁准你……泡本座的！”`,
+        innerOs: `（她说什么？泡我？她喜欢我？可是我还没准备好！我要不要先整理一下衣服？头发乱没乱？）`,
+        affectionChange: 18,
+        suspicionChange: -20,
+        choices: [
+          { text: "A. 得寸进尺，上前一步：“那你让不让我泡嘛？”", next: "tease_ear" },
+          { text: "B. 见好就收：“开玩笑的，剑仙大人别当真。”", next: "fake_faint" }
+        ]
+      },
+      fake_faint: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "手足无措",
+        narrative: `你闭眼往他怀里一倒，装死装得毫无破绽。\n他瞬间慌了神，冰凉的手指探你鼻息，又急急忙忙把你打横抱起来放床上。`,
+        dialogue: `“喂！醒醒！本座还没审你呢……你别死啊。”`,
+        innerOs: `（她身体好轻，怎么一点防备都没有？我是不是真该先给她找大夫？魔教那群混蛋居然真下毒！）`,
+        affectionChange: 14,
+        suspicionChange: -20,
+        choices: [
+          { text: "A. 偷偷睁开一只眼看他着急的样子", next: "tease_ear" },
+          { text: "B. 继续装睡，想看他还会干嘛", next: "undercover" }
+        ]
+      },
+      tease_ear: {
+        scene: "天字一号房",
+        speaker: state.charName,
+        mood: "纯情破防",
+        narrative: `你抬手戳了戳他通红的耳尖，他像被烫到一样往后仰，结果差点绊到凳子。\n堂堂剑仙，手忙脚乱扶住桌角，还要强撑那副阴冷反派脸，可惜耳朵出卖了他。`,
+        dialogue: `“${state.playerName}！你、你再动手动脚，本座真拔剑了！”`,
+        innerOs: `（她碰我耳朵！耳朵好烫！救命，这妖女到底什么来头，怎么专挑本座弱点下手！）`,
+        affectionChange: 15,
+        suspicionChange: -15,
+        choices: [
+          { text: "A. 笑眯眯递台阶：“好啦不逗你了。重新认识一下，我叫${state.playerName}，魔教临时工，目前想跳槽跟你混。”", next: "undercover" },
+          { text: "B. 掏出魔教传讯符，当着他的面把任务单烧了：“看，我不杀你了。”", next: "ending_sweet" }
+        ]
+      },
+      undercover: {
+        scene: "天字一号房·深夜",
+        speaker: state.charName,
+        mood: "半信半疑",
+        narrative: `你巴拉巴拉一通忽悠，说魔教教主克扣工资、还让你给王八当口粮，自己早就想跑路了。\n他抱臂靠在窗边听你说完，表面依旧冷冰冰，眼神却明显软下来。`,
+        dialogue: `“满嘴胡言。……不过，本座身边确实缺个端茶倒水兼试毒的。”`,
+        innerOs: `（把她留在身边，既能监视魔教动向，又能……咳，本座只是想看看她还会耍什么花招！）`,
+        affectionChange: 10,
+        suspicionChange: -25,
+        choices: [
+          { text: "A. 立刻狗腿抱拳：“老板好！请问包吃包住吗？”", next: "ending_sweet" },
+          { text: "B. 小声嘀咕：“试毒？不会还是试麦芽糖吧……”", next: "ending_sweet" }
+        ]
+      },
+      ending_sweet: {
+        scene: "悦来客栈·天字一号房",
+        speaker: state.charName,
+        mood: "嘴硬心软",
+        narrative: `窗外月光正好，他弯腰捡起地上的长剑，顺手把一件外袍丢到你头上，盖住你乱翘的头发。\n【阶段性结局：成功抱上剑仙大腿！】\n魔教那边暂时糊弄过去了，但右护法的催命飞刀估计明天就到——\n接下来的日子，你打算继续用现代骚话把这个纯情剑仙彻底拿下。`,
+        dialogue: `“看什么看，睡觉。明早起来给本座煮粥……不许放麦芽糖。”`,
+        innerOs: `（她要是能一直留下来……好像也不错。）`,
+        affectionChange: 10,
+        suspicionChange: 0,
+        choices: [
+          { text: "重新开始这段江湖孽缘", next: "start" }
+        ]
+      }
+    };
+
+    function loadDefaultImages() {
+      if (!state.portraitData) {
+        const exts = ["jpg", "png", "jpeg", "webp", "gif"];
+        let i = 0;
+        const img = new Image();
+        img.onload = () => { state.portraitData = img.src; updateUI(); };
+        img.onerror = () => { i++; if (i < exts.length) img.src = "char." + exts[i]; };
+        img.src = "char." + exts[0];
+      }
+      if (!state.bgData) {
+        const exts = ["jpg", "png", "jpeg", "webp", "gif"];
+        let i = 0;
+        const img = new Image();
+        img.onload = () => { state.bgData = img.src; updateUI(); };
+        img.onerror = () => { i++; if (i < exts.length) img.src = "bg." + exts[i]; };
+        img.src = "bg." + exts[0];
+      }
     }
-};
 
-// ===================== 终章题目 =====================
-const FINAL_QUESTION = {
-    story: "多年以后，你改造的王朝走向了不同的结局。",
-    q: "你希望后人如何评价你？",
-    options: [
-        { text: "治世之能臣，乱世之枭雄", score: { E:1, J:1 }, choice: "A" },
-        { text: "一个好人，一个笨人，但问心无愧", score: { F:1, P:1 }, choice: "B" },
-        { text: "他/她来过，改变了一些东西，然后走了", score: { I:1, N:1 }, choice: "C" },
-        { text: "我不在乎后人怎么看我，我只在乎当时的选择", score: { P:1, N:1 }, choice: "D" }
-    ]
-};
+    function updateUI() {
+      el.charNameLabel.textContent = state.charName;
+      el.affectionNum.textContent = state.affection;
+      el.affectionFill.style.width = Math.max(0, Math.min(100, state.affection)) + "%";
+      el.suspicionNum.textContent = state.suspicion;
+      el.sceneTag.textContent = state.scene;
+      el.moodText.textContent = state.mood;
 
-// ===================== 结局数据 =====================
-const ENDINGS = {
-    male: {
-        emperor: {
-            A: { title: "👑 开创盛世", desc: "你铁腕治国，整顿朝纲，开创一代盛世。后人称你“千古一帝”。" },
-            B: { title: "🌸 仁政归心", desc: "你以德服人，轻徭薄赋，天下归心。史书说你“仁德之君”。" },
-            C: { title: "🌫️ 王朝衰落", desc: "你一再退让，权臣当道，王朝在你手中走向衰落。" },
-            D: { title: "🍃 禅位归隐", desc: "你看透了权力的虚无，主动禅位，云游天下。" }
-        },
-        eunuch: {
-            A: { title: "⚡ 权倾朝野", desc: "你从一个倒夜壶的小太监，爬到了权力的顶峰。" },
-            B: { title: "🕊️ 忠仆留名", desc: "你一生忠于主子，虽然位卑，但青史留名。" },
-            C: { title: "💀 不得善终", desc: "你机关算尽，最终被人反算，死在冷宫。" },
-            D: { title: "🌿 安度晚年", desc: "你谁也没得罪，平平安安活到了最后。" }
-        },
-        corrupt: {
-            A: { title: "💰 富可敌国", desc: "你贪了一辈子，富可敌国，但最终被抄家。" },
-            B: { title: "🕯️ 散尽家财", desc: "你良心发现，散尽家财赈灾，百姓为你求情。" },
-            C: { title: "🌪️ 远走他乡", desc: "你连夜跑路，隐姓埋名，在异乡度过余生。" },
-            D: { title: "⚔️ 反噬而死", desc: "你反咬别人，但被更狠的人反噬，死于非命。" }
-        },
-        honest: {
-            A: { title: "☀️ 青天留名", desc: "你一查到底，百姓爱戴，史书称你“青天”。" },
-            B: { title: "🌧️ 含冤而死", desc: "你得罪了太多人，最终被陷害，含冤而死。" },
-            C: { title: "🌫️ 被同化", desc: "你渐渐被官场同化，变成了当初自己最讨厌的人。" },
-            D: { title: "🍂 辞官归田", desc: "你看透了官场，辞官归田，独善其身。" }
-        },
-        monk: {
-            A: { title: "🙏 得道高僧", desc: "你潜心修行，终成一代高僧，普度众生。" },
-            B: { title: "🌊 入世济民", desc: "你下山济世，救民于水火，被称为“活佛”。" },
-            C: { title: "🌪️ 破戒还俗", desc: "你终究没能守住戒律，还俗入红尘。" },
-            D: { title: "🕯️ 一生平凡", desc: "你一辈子撞钟扫地，无人知晓，但你心安。" }
-        }
-    },
-    female: {
-        empress: {
-            A: { title: "👑 开创盛世", desc: "你铁腕治国，整顿朝纲，开创一代盛世。后人称你“千古女帝”。" },
-            B: { title: "🌸 仁政归心", desc: "你以德服人，轻徭薄赋，天下归心。史书说你“仁德女君”。" },
-            C: { title: "🌫️ 王朝衰落", desc: "你一再退让，权臣当道，王朝在你手中走向衰落。" },
-            D: { title: "🍃 禅位归隐", desc: "你看透了权力的虚无，主动禅位，云游天下。" }
-        },
-        maid: {
-            A: { title: "⚡ 权倾后宫", desc: "你从一个扫院子的小宫女，爬到了后宫之主的位置。" },
-            B: { title: "🕊️ 忠仆留名", desc: "你一生忠于主子，虽然位卑，但青史留名。" },
-            C: { title: "💀 不得善终", desc: "你机关算尽，最终被人反算，死在冷宫。" },
-            D: { title: "🌿 安度晚年", desc: "你谁也没得罪，平平安安活到了最后。" }
-        },
-        concubine: {
-            A: { title: "🌹 宠冠六宫", desc: "你艳压群芳，宠冠六宫，但树敌无数。" },
-            B: { title: "👑 母仪天下", desc: "你从宠妃一步步走到皇后，最终母仪天下。" },
-            C: { title: "❄️ 冷宫终老", desc: "你失了宠，被打入冷宫，孤独终老。" },
-            D: { title: "🕊️ 出宫自由", desc: "你设计离开皇宫，隐姓埋名，过上了自由的生活。" }
-        },
-        swordswoman: {
-            A: { title: "⚔️ 侠名远播", desc: "你行侠仗义，百姓爱戴，江湖人称“女侠”。" },
-            B: { title: "🌧️ 含冤而死", desc: "你得罪了太多人，最终被陷害，含冤而死。" },
-            C: { title: "🏯 被招安", desc: "你被朝廷招安，成了官府的人，却失去了初心。" },
-            D: { title: "🍂 归隐山林", desc: "你看透了江湖，归隐山林，独善其身。" }
-        },
-        priestess: {
-            A: { title: "🔮 一代宗师", desc: "你谨守国师本分，上知天文下知地理，皇帝敬你，百姓信你。后人称你“一代宗师”。" },
-            B: { title: "⚡ 权倾朝野", desc: "你从国师变成了实际掌权者，朝中大事小事都要问你。但你也树敌无数。" },
-            C: { title: "✨ 羽化登仙", desc: "你在某一天突然消失，只留下一句话：“天机已泄，我该走了。”后人说你羽化登仙了。" },
-            D: { title: "🍃 被贬民间", desc: "你主动请辞，皇帝挽留不住，你回到民间，继续做一个普通人。" }
-        }
-    }
-};
+      if (state.bgData) {
+        el.stage.style.backgroundImage = `url("${state.bgData}")`;
+      } else {
+        el.stage.style.backgroundImage = "linear-gradient(180deg, #24172b 0%, #120d15 100%)";
+      }
 
-// ===================== 游戏状态 =====================
-let gender = 'male';
-let currentPath = '';
-let currentQuestionIndex = 0;
-let questionList = [];
-let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-let choiceCount = { A: 0, B: 0, C: 0, D: 0 };
+      if (state.portraitData) {
+        el.portraitImg.src = state.portraitData;
+        el.portraitImg.style.display = "block";
+      } else {
+        el.portraitImg.style.display = "none";
+      }
 
-const startScreen = document.getElementById('startScreen');
-const questionScreen = document.getElementById('questionScreen');
-const resultArea = document.getElementById('resultArea');
-const progressFill = document.getElementById('progressFill');
-const storyText = document.getElementById('storyText');
-const questionText = document.getElementById('questionText');
-const optionsArea = document.getElementById('optionsArea');
-const mainFooter = document.getElementById('mainFooter');
-
-// ===================== 选择性别 =====================
-function selectGender(g) {
-    gender = g;
-    startScreen.style.display = 'none';
-    questionScreen.style.display = 'block';
-    resultArea.classList.remove('show');
-    mainFooter.style.display = 'none';
-    currentQuestionIndex = 0;
-    scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-    choiceCount = { A: 0, B: 0, C: 0, D: 0 };
-    currentPath = '';
-    showPathSelection();
-}
-
-// ===================== 选择身份 =====================
-function showPathSelection() {
-    const paths = PATHS[gender];
-    const pathList = Object.keys(paths);
-    
-    storyText.textContent = "你睁开眼，发现自己身处一个腐朽的王朝。系统提示：【请选择你的初始身份】";
-    questionText.innerHTML = `<span class="num">Q1.</span> 你决定以什么身份开局？`;
-    optionsArea.innerHTML = '';
-    
-    pathList.forEach((key, idx) => {
-        const p = paths[key];
-        const div = document.createElement('div');
-        div.className = 'option';
-        div.innerHTML = `${String.fromCharCode(65 + idx)}. ${p.emoji} ${p.name} —— ${
-            gender === 'male' ? 
-            (key === 'emperor' ? '名义上权力最大，但朝堂之上全是老狐狸' :
-             key === 'eunuch' ? '深宫之内，最接近权力也最危险' :
-             key === 'corrupt' ? '浑水摸鱼，先捞一笔再说' :
-             key === 'honest' ? '两袖清风，但处处碰壁' :
-             '跳出红尘，但天下没有清净地') :
-            (key === 'empress' ? '名义上权力最大，但朝堂之上全是老狐狸' :
-             key === 'maid' ? '深宫之内，最接近权力也最危险' :
-             key === 'concubine' ? '靠宠爱活着，贪的是情，也是势' :
-             key === 'swordswoman' ? '两袖清风，但处处碰壁' :
-             '上知天文下知地理，皇帝也要敬你三分')
-        }`;
-        div.onclick = () => {
-            currentPath = key;
-            currentQuestionIndex = 0;
-            const pathQuestions = QUESTIONS[gender][key];
-            questionList = [...pathQuestions, FINAL_QUESTION];
-            questionScreen.style.display = 'block';
-            resultArea.classList.remove('show');
-            renderQuestion();
+      el.choicesBox.innerHTML = "";
+      state.currentChoices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.onclick = () => {
+          if (choice.next) {
+            goOfflineNode(choice.next);
+          } else {
+            sendAction(choice.text);
+          }
         };
-        optionsArea.appendChild(div);
-    });
-    
-    progressFill.style.width = '0%';
-}
+        el.choicesBox.appendChild(btn);
+      });
+    }
 
-// ===================== 渲染题目 =====================
-function renderQuestion() {
-    if (currentQuestionIndex >= questionList.length) {
-        showResult();
+    function goOfflineNode(nodeId) {
+      const sc = offlineScenes[nodeId];
+      if (!sc) return;
+      state.node = nodeId;
+      state.scene = sc.scene;
+      state.mood = sc.mood;
+      if (typeof sc.affectionChange === "number") {
+        state.affection = Math.max(0, Math.min(100, state.affection + sc.affectionChange));
+      }
+      if (typeof sc.suspicionChange === "number") {
+        state.suspicion = Math.max(0, Math.min(100, state.suspicion + sc.suspicionChange));
+      }
+      el.speakerName.textContent = sc.speaker === "旁白" ? "旁白" : state.charName;
+      el.narrativeText.textContent = sc.narrative;
+      el.dialogueText.textContent = sc.dialogue;
+      if (sc.innerOs) {
+        el.innerOsText.style.display = "block";
+        el.innerOsText.textContent = "【内心OS】" + sc.innerOs;
+      } else {
+        el.innerOsText.style.display = "none";
+        el.innerOsText.textContent = "";
+      }
+      state.currentChoices = sc.choices || [];
+      updateUI();
+    }
+
+    function initStory() {
+      state.affection = 0;
+      state.suspicion = 20;
+      state.history = [];
+      el.speakerName.textContent = "旁白";
+      goOfflineNode("start");
+    }
+
+    function restartStory() {
+      if (state.busy) return;
+      initStory();
+    }
+
+    function openCharModal() {
+      document.getElementById("charNameInput").value = state.charName;
+      document.getElementById("charPersonaInput").value = state.charPersona;
+      document.getElementById("playerNameInput").value = state.playerName;
+      document.getElementById("charModal").classList.add("show");
+    }
+
+    function saveCharSettings() {
+      state.charName = document.getElementById("charNameInput").value.trim() || "谢无妄";
+      state.charPersona = document.getElementById("charPersonaInput").value.trim() || "表面阴鸷实际纯情的剑仙";
+      state.playerName = document.getElementById("playerNameInput").value.trim() || "阿九";
+      localStorage.setItem("ym_charName", state.charName);
+      localStorage.setItem("ym_charPersona", state.charPersona);
+      localStorage.setItem("ym_playerName", state.playerName);
+      closeModal("charModal");
+      initStory();
+    }
+
+    function openImageModal() { document.getElementById("imageModal").classList.add("show"); }
+    function openApiModal() {
+      document.getElementById("apiUrlInput").value = state.apiUrl;
+      document.getElementById("apiModelInput").value = state.apiModel;
+      document.getElementById("apiKeyInput").value = state.apiKey;
+      document.getElementById("apiModal").classList.add("show");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    function readAndCompress(file, maxW, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          let dataUrl = canvas.toDataURL("image/webp", 0.85);
+          if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/png");
+          cb(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePortraitUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      readAndCompress(file, 700, dataUrl => {
+        state.portraitData = dataUrl;
+        try { localStorage.setItem("ym_portrait", dataUrl); } catch(err) {}
+        updateUI();
+      });
+    }
+
+    function handleBgUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      readAndCompress(file, 1000, dataUrl => {
+        state.bgData = dataUrl;
+        try { localStorage.setItem("ym_bg", dataUrl); } catch(err) {}
+        updateUI();
+      });
+    }
+
+    function clearImages() {
+      localStorage.removeItem("ym_portrait");
+      localStorage.removeItem("ym_bg");
+      state.portraitData = "";
+      state.bgData = "";
+      loadDefaultImages();
+      updateUI();
+    }
+
+    function saveApiSettings() {
+      state.apiUrl = document.getElementById("apiUrlInput").value.trim();
+      state.apiModel = document.getElementById("apiModelInput").value.trim();
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("ym_apiUrl", state.apiUrl);
+      localStorage.setItem("ym_apiModel", state.apiModel);
+      localStorage.setItem("ym_apiKey", state.apiKey);
+      closeModal("apiModal");
+      alert("AI 设置已保存！");
+    }
+
+    function sendFreeAction() {
+      const text = el.freeInput.value.trim();
+      if (!text) return;
+      el.freeInput.value = "";
+      sendAction(text);
+    }
+
+    async function sendAction(actionText) {
+      if (state.busy) return;
+      state.busy = true;
+      document.querySelector(".app").classList.add("loading");
+
+      if (!state.apiKey) {
+        alert("当前没有填 AI Key，先体验内置剧情吧！想自由输入请点右上角「AI设置」。");
+        state.busy = false;
+        document.querySelector(".app").classList.remove("loading");
         return;
-    }
+      }
 
-    const q = questionList[currentQuestionIndex];
-    storyText.textContent = q.story || '';
-    questionText.innerHTML = `<span class="num">Q${currentQuestionIndex + 2}.</span> ${q.q}`;
+      el.narrativeText.textContent = "剑仙正在组织冷脸（其实内心慌得一批）……";
+      el.dialogueText.textContent = "";
+      el.innerOsText.style.display = "none";
 
-    optionsArea.innerHTML = '';
-    q.options.forEach((opt, idx) => {
-        const div = document.createElement('div');
-        div.className = 'option';
-        div.textContent = `${String.fromCharCode(65 + idx)}. ${opt.text}`;
-        div.onclick = () => selectOption(opt, div);
-        optionsArea.appendChild(div);
-    });
+      const systemPrompt = `你是一个古风搞笑甜宠互动小说主持人，同时扮演男主。
+【故事背景】
+女主（玩家名字：${state.playerName}）是穿越者，穿成魔教底层小喽啰，被派去客栈毒杀剑仙，毒药还是廉价的麦芽糖味“含笑半步癫”。
+【男主设定】
+名字：${state.charName}
+人设：${state.charPersona}
+核心反差：表面是江湖闻风丧胆、阴鸷冷酷像大反派的剑仙；实际纯情得一批，没谈过恋爱，被女主靠近就耳根爆红、内心疯狂脑补，嘴硬心软，经常强撑高冷翻车。
+【当前状态】
+好感度：${state.affection}/100，魔教怀疑度：${state.suspicion}，当前场景：${state.scene}。
+【写作要求】
+1. 文风古风轻喜剧，带吐槽和暧昧拉扯，绝对不要敷衍流水账。
+2. 每次推进一小段剧情，旁白100字左右，男主表面台词要有高冷/阴鸷感，但内心OS必须暴露纯情、慌乱、脑补和反差萌。
+3. 给出3个搞笑或撩人选项。
+4. 只返回 JSON，不要 markdown 代码块，格式：
+{"scene":"场景","mood":"神态四字","narrative":"旁白","dialogue":"男主表面说的话","innerOs":"男主内心纯情OS","affectionChange":整数(-5到15),"suspicionChange":整数(-15到15),"choices":["选项1","选项2","选项3"]}`;
 
-    const progress = ((currentQuestionIndex + 1) / (questionList.length + 1)) * 100;
-    progressFill.style.width = progress + '%';
-}
+      const messages = [
+        { role: "system", content: systemPrompt },
+        ...state.history.slice(-8),
+        { role: "user", content: `玩家行动：${actionText}` }
+      ];
 
-// ===================== 选择选项 =====================
-function selectOption(opt, el) {
-    if (el.classList.contains('selected')) return;
-    el.classList.add('selected');
+      try {
+        const res = await fetch(state.apiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + state.apiKey
+          },
+          body: JSON.stringify({
+            model: state.apiModel,
+            messages,
+            temperature: 0.92
+          })
+        });
 
-    for (let key in opt.score) {
-        if (scores[key] !== undefined) {
-            scores[key] += opt.score[key];
+        if (!res.ok) throw new Error("接口返回错误：" + res.status);
+        const data = await res.json();
+        const raw = data.choices?.[0]?.message?.content || "";
+        let parsed;
+        try {
+          const cleaned = raw.replace(/```json/g, "").replace(/```/g, "").trim();
+          parsed = JSON.parse(cleaned);
+        } catch (e) {
+          parsed = {
+            scene: state.scene,
+            mood: "神色微妙",
+            narrative: "（AI 返回格式不标准，直接展示原文）",
+            dialogue: raw,
+            innerOs: "（剑仙别过脸，耳根有点红。）",
+            affectionChange: 4,
+            suspicionChange: -2,
+            choices: ["继续逗他", "假装正经", "凑近看他反应"]
+          };
         }
-    }
-    
-    if (opt.choice) {
-        choiceCount[opt.choice]++;
-    }
 
-    setTimeout(() => {
-        currentQuestionIndex++;
-        renderQuestion();
-    }, 250);
-}
+        state.scene = parsed.scene || state.scene;
+        state.mood = parsed.mood || "神色微妙";
+        state.affection = Math.max(0, Math.min(100, state.affection + Number(parsed.affectionChange || 0)));
+        state.suspicion = Math.max(0, Math.min(100, state.suspicion + Number(parsed.suspicionChange || 0)));
 
-// ===================== 显示结果 =====================
-function showResult() {
-    questionScreen.style.display = 'none';
-    resultArea.classList.add('show');
-    progressFill.style.width = '100%';
-
-    const type = [
-        scores.E >= scores.I ? 'E' : 'I',
-        scores.S >= scores.N ? 'S' : 'N',
-        scores.T >= scores.F ? 'T' : 'F',
-        scores.J >= scores.P ? 'J' : 'P'
-    ].join('');
-
-    const pool = gender === 'male' ? MALE : FEMALE;
-    const p = pool[type] || pool.INTJ;
-
-    document.getElementById('resultType').textContent = type;
-    document.getElementById('resultPerson').textContent = '你像 ' + p.person;
-    document.getElementById('resultGenderTag').textContent = gender === 'female' ? '♀ 女性历史人物' : '♂ 男性历史人物';
-    document.getElementById('resultQuote').textContent = '“' + p.quote + '”';
-    document.getElementById('resultDesc').textContent = p.desc;
-
-    // 计算结局
-    let maxChoice = 'A';
-    let maxCount = choiceCount.A;
-    for (let c of ['B', 'C', 'D']) {
-        if (choiceCount[c] > maxCount) {
-            maxCount = choiceCount[c];
-            maxChoice = c;
+        el.speakerName.textContent = state.charName;
+        el.narrativeText.textContent = parsed.narrative || "";
+        el.dialogueText.textContent = parsed.dialogue || "";
+        if (parsed.innerOs) {
+          el.innerOsText.style.display = "block";
+          el.innerOsText.textContent = "【内心OS】" + parsed.innerOs;
+        } else {
+          el.innerOsText.style.display = "none";
         }
-    }
-    const ending = ENDINGS[gender][currentPath][maxChoice];
-    document.getElementById('resultEnding').innerHTML = 
-        `<div class="ending-title">🏆 你的专属结局：${ending.title}</div>${ending.desc}`;
-}
 
-// ===================== 重新开始 =====================
-function restart() {
-    currentQuestionIndex = 0;
-    scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-    choiceCount = { A: 0, B: 0, C: 0, D: 0 };
-    currentPath = '';
-    startScreen.style.display = 'block';
-    questionScreen.style.display = 'none';
-    resultArea.classList.remove('show');
-    progressFill.style.width = '0%';
-    mainFooter.style.display = 'block';
-}
-</script>
+        state.currentChoices = (Array.isArray(parsed.choices) && parsed.choices.length)
+          ? parsed.choices.map(c => ({ text: c }))
+          : [{ text: "继续靠近他" }, { text: "故意逗他" }, { text: "观察他反应" }];
+
+        state.history.push({ role: "user", content: actionText });
+        state.history.push({ role: "assistant", content: raw });
+        if (state.history.length > 20) state.history = state.history.slice(-20);
+        updateUI();
+      } catch (err) {
+        el.narrativeText.textContent = "AI 连接失败，可能是 Key 不对或模型名不存在。";
+        el.dialogueText.textContent = "错误信息：" + err.message;
+        el.innerOsText.style.display = "none";
+        state.currentChoices = [{ text: "重新试一次", action: () => sendAction(actionText) }, { text: "返回内置剧情", action: () => initStory() }];
+        updateUI();
+      } finally {
+        state.busy = false;
+        document.querySelector(".app").classList.remove("loading");
+      }
+    }
+
+    loadDefaultImages();
+    initStory();
+  </script>
 </body>
 </html>
