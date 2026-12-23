@@ -1,977 +1,844 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>毒杀剑仙翻车实录</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
-      background: #0f0c12;
-      color: #f5ead6;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 12px;
-    }
-    .app {
-      width: 100%;
-      max-width: 820px;
-      background: #1b141e;
-      border: 2px solid #7a5c43;
-      border-radius: 16px;
-      box-shadow: 0 18px 50px rgba(0,0,0,0.75);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: #261b29;
-      border-bottom: 1px solid #4a3548;
-      font-size: 14px;
-    }
-    .topbar .title { color: #e8c39e; font-weight: bold; letter-spacing: 1px; }
-    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .top-actions button, .btn {
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1px solid #8b6b4f;
-      background: #332536;
-      color: #f5ead6;
-      padding: 6px 10px;
-      font-size: 13px;
-      transition: 0.15s;
-    }
-    .top-actions button:hover, .btn:hover { background: #8b6b4f; color: #fff; }
-    .status-bar {
-      padding: 8px 14px;
-      background: #140e17;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      color: #e8c39e;
-      flex-wrap: wrap;
-    }
-    .bar-wrap {
-      flex: 1;
-      min-width: 100px;
-      height: 10px;
-      background: #3b2a3d;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 5%;
-      background: linear-gradient(90deg, #b84d6b, #ff8fab);
-      transition: width 0.35s ease;
-    }
-    .stage {
-      position: relative;
-      height: 320px;
-      background: linear-gradient(180deg, #24172b 0%, #120d15 100%);
-      background-size: cover;
-      background-position: center;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .stage::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(12,8,14,0.95), rgba(12,8,14,0.05) 65%);
-      pointer-events: none;
-    }
-    .portrait {
-      position: relative;
-      z-index: 2;
-      max-height: 94%;
-      max-width: 75%;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.7));
-    }
-    .scene-tag {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 3;
-      background: rgba(18,12,20,0.78);
-      border: 1px solid #7a5c43;
-      color: #f0d5b5;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 12px;
-    }
-    .dialog-box {
-      padding: 16px 18px;
-      background: #201722;
-      border-top: 1px solid #4a3548;
-      min-height: 165px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .speaker {
-      color: #ffb3c6;
-      font-weight: bold;
-      font-size: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .mood { color: #b89c85; font-size: 12px; font-weight: normal; }
-    .narrative {
-      color: #d8c7b0;
-      font-size: 15px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
-    .dialogue {
-      color: #fff3e0;
-      font-size: 17px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
-    .inner-os {
-      background: #17101a;
-      border-left: 3px solid #b84d6b;
-      padding: 8px 10px;
-      border-radius: 6px;
-      color: #f0b6c7;
-      font-size: 14px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-    }
-    .choices {
-      padding: 12px 14px 16px;
-      background: #191219;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-top: 1px solid #3a293c;
-    }
-    .choice-btn {
-      text-align: left;
-      font-family: inherit;
-      font-size: 15px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid #6c5068;
-      background: #2a1f2e;
-      color: #f7e8d5;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .choice-btn:hover {
-      background: #4d3552;
-      border-color: #e8c39e;
-      transform: translateX(4px);
-    }
-    .free-row {
-      display: flex;
-      gap: 8px;
-      padding: 0 14px 14px;
-      background: #191219;
-    }
-    .free-row input {
-      flex: 1;
-      font-family: inherit;
-      font-size: 15px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #6c5068;
-      background: #241a28;
-      color: #fff;
-      outline: none;
-    }
-    .free-row button {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: none;
-      background: #b84d6b;
-      color: #fff;
-      font-family: inherit;
-      font-size: 15px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .free-row button:hover { background: #d96283; }
-    .hint {
-      font-size: 12px;
-      color: #9c857c;
-      padding: 0 16px 12px;
-      background: #191219;
-      line-height: 1.5;
-    }
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 99;
-    }
-    .modal.show { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #241a26;
-      border: 2px solid #8b6b4f;
-      border-radius: 14px;
-      padding: 18px;
-      color: #f5ead6;
-    }
-    .modal-card h2 {
-      color: #e8c39e;
-      font-size: 20px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-    .form-item { margin-bottom: 12px; font-size: 14px; }
-    .form-item label { display: block; margin-bottom: 5px; color: #d8c0a6; }
-    .form-item input, .form-item select, .form-item textarea {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid #6c5068;
-      background: #18111a;
-      color: #fff;
-      outline: none;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-      margin-top: 16px;
-    }
-    .modal-actions button {
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 1px solid #8b6b4f;
-      background: #332536;
-      color: #f5ead6;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 14px;
-    }
-    .modal-actions .primary {
-      background: #b84d6b;
-      border-color: #b84d6b;
-      color: #fff;
-      font-weight: bold;
-    }
-    .loading { opacity: 0.7; pointer-events: none; }
-    @media (max-width: 520px) {
-      .stage { height: 240px; }
-      .dialogue { font-size: 16px; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>毒杀剑仙翻车实录</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;background:#120d14;color:#f3e7d7;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px}
+  .app{width:100%;max-width:860px;background:#1b131d;border:2px solid #6e503d;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.85);overflow:hidden;display:flex;flex-direction:column}
+  .topbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:9px 12px;background:#261a27;border-bottom:1px solid #463043;font-size:13px}
+  .title{color:#f0cfa0;font-weight:bold;letter-spacing:1px}
+  .top-actions{display:flex;gap:6px;flex-wrap:wrap}
+  button,.btn{font-family:inherit;cursor:pointer;border-radius:7px;border:1px solid #7c5c46;background:#322233;color:#f3e7d7;padding:6px 10px;font-size:13px;transition:.15s}
+  button:hover,.btn:hover{background:#7c5c46;color:#fff}
+  .status{padding:7px 12px;background:#130d16;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#e9c6a1}
+  .barwrap{flex:1;min-width:80px;height:9px;background:#3b283c;border-radius:99px;overflow:hidden}
+  .barfill{height:100%;width:0%;background:linear-gradient(90deg,#c24d70,#ff95b0);transition:.3s}
+  .chapter{color:#ffb5c7;font-weight:bold}
+  .items{padding:5px 12px;background:#181019;font-size:12px;color:#bfa693;display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid #332333}
+  .items span.on{color:#ffd27d;font-weight:bold}
+  .stage{position:relative;height:310px;background:linear-gradient(180deg,#261a2b,#110b13);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,8,14,.96),rgba(12,8,14,.05) 65%);pointer-events:none}
+  .portrait{position:relative;z-index:2;max-height:94%;max-width:75%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.75))}
+  .scene-tag{position:absolute;top:10px;left:10px;z-index:3;background:rgba(18,12,20,.82);border:1px solid #6e503d;color:#f0d5b5;padding:4px 10px;border-radius:99px;font-size:12px}
+  .dialog{padding:15px 17px;background:#201722;border-top:1px solid #463043;min-height:180px;display:flex;flex-direction:column;gap:7px}
+  .speaker{color:#ffb5c7;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+  .mood{color:#b19a88;font-size:12px;font-weight:normal}
+  .narrative{color:#d8c7b3;font-size:15px;line-height:1.8;white-space:pre-wrap}
+  .dialogue{color:#fff4e4;font-size:16.5px;line-height:1.75;white-space:pre-wrap}
+  .inner{background:#17101a;border-left:3px solid #c24d70;padding:8px 10px;border-radius:5px;color:#f2b3c4;font-size:14px;line-height:1.65;white-space:pre-wrap}
+  .choices{padding:11px 14px 15px;background:#191219;display:flex;flex-direction:column;gap:8px;border-top:1px solid #3a293c}
+  .choice-btn{text-align:left;font-family:inherit;font-size:15px;padding:10px 14px;border-radius:9px;border:1px solid #684e66;background:#2a1f2e;color:#f7e8d5;cursor:pointer;transition:.15s;line-height:1.55}
+  .choice-btn:hover{background:#4a324e;border-color:#e8c39e;transform:translateX(4px)}
+  .choice-btn.hidden-choice{border-color:#d9a441;background:#33261c;color:#ffe0a3}
+  .hint{font-size:12px;color:#9c857c;padding:8px 14px 11px;background:#191219;text-align:center}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;padding:14px;z-index:99}
+  .modal.show{display:flex}
+  .modal-card{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#241a26;border:2px solid #7c5c46;border-radius:14px;padding:18px;color:#f3e7d7}
+  .modal-card h2{color:#f0cfa0;font-size:19px;margin-bottom:12px;text-align:center}
+  .form-item{margin-bottom:11px;font-size:14px}
+  .form-item label{display:block;margin-bottom:4px;color:#d8c0a6}
+  .form-item input,.form-item textarea{width:100%;font-family:inherit;font-size:14px;padding:8px 10px;border-radius:7px;border:1px solid #684e66;background:#160f18;color:#fff;outline:none}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+  .modal-actions .primary{background:#c24d70;border-color:#c24d70;color:#fff;font-weight:bold}
+  .ending-list{display:flex;flex-direction:column;gap:7px;margin-top:8px;font-size:14px;color:#e6d2b5;line-height:1.65}
+  @media(max-width:520px){.stage{height:230px}.dialogue{font-size:15px}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div class="title">⚔️ 毒杀剑仙翻车实录</div>
-      <div class="top-actions">
-        <button onclick="openCharModal()">改角色名/设定</button>
-        <button onclick="openImageModal()">换立绘/背景</button>
-        <button onclick="openApiModal()">AI设置</button>
-        <button onclick="restartStory()">重开</button>
-      </div>
-    </div>
-
-    <div class="status-bar">
-      <span>攻略对象：<b id="charNameLabel">谢无妄</b></span>
-      <div class="bar-wrap"><div class="bar-fill" id="affectionFill"></div></div>
-      <span>好感：<b id="affectionNum">0</b>/100</span>
-      <span>| 魔教怀疑度：<b id="suspicionNum">20</b></span>
-    </div>
-
-    <div class="stage" id="stage">
-      <div class="scene-tag" id="sceneTag">悦来客栈·天字一号房门外</div>
-      <img id="portraitImg" class="portrait" style="display:none;" alt="立绘" />
-      <div id="portraitPlaceholder" class="portrait" style="display:none;"></div>
-    </div>
-
-    <div class="dialog-box">
-      <div class="speaker">
-        <span id="speakerName">旁白</span>
-        <span class="mood" id="moodText">月黑风高</span>
-      </div>
-      <div class="narrative" id="narrativeText"></div>
-      <div class="dialogue" id="dialogueText"></div>
-      <div class="inner-os" id="innerOsText" style="display:none;"></div>
-    </div>
-
-    <div class="choices" id="choicesBox"></div>
-
-    <div class="free-row">
-      <input id="freeInput" type="text" placeholder="也可以自己写动作/骚话，例如：假装平地摔把毒酒泼他怀里..." />
-      <button onclick="sendFreeAction()">发送</button>
-    </div>
-    <div class="hint">
-      提示：不填 AI Key 也能玩完整内置多分支剧情；填入硅基流动 Key 后，AI 会实时接戏，你想怎么调戏剑仙都行。
+<div class="app">
+  <div class="topbar">
+    <div class="title">⚔️ 毒杀剑仙翻车实录</div>
+    <div class="top-actions">
+      <button onclick="openEndings()">结局图鉴</button>
+      <button onclick="openChar()">改名字/设定</button>
+      <button onclick="openImg()">换立绘/背景</button>
+      <button onclick="restart()">重开</button>
     </div>
   </div>
 
-  <div class="modal" id="charModal">
-    <div class="modal-card">
-      <h2>攻略对象 / 玩家设定</h2>
-      <div class="form-item">
-        <label>剑仙名字</label>
-        <input id="charNameInput" value="谢无妄" />
-      </div>
-      <div class="form-item">
-        <label>剑仙人设（AI 会按这个演）</label>
-        <textarea id="charPersonaInput" rows="4">玄天宗第一剑仙，表面阴鸷冷酷像大反派，白衣染血，说话冷冰冰；实际纯情得一比，连姑娘手都没牵过，被撩就耳根爆红、内心疯狂脑补，嘴硬心软。</textarea>
-      </div>
-      <div class="form-item">
-        <label>你的名字</label>
-        <input id="playerNameInput" value="阿九" />
-      </div>
-      <div class="modal-actions">
-        <button onclick="closeModal('charModal')">取消</button>
-        <button class="primary" onclick="saveCharSettings()">保存并重开</button>
-      </div>
-    </div>
+  <div class="status">
+    <span class="chapter" id="chapterTag">第1/20章</span>
+    <span>攻略：<b id="charLabel">谢无妄</b></span>
+    <div class="barwrap"><div class="barfill" id="affFill"></div></div>
+    <span>好感 <b id="affNum">0</b> · <b id="stageName">高冷杀神</b></span>
+    <span>| 魔毒 <b id="poisonNum">0</b></span>
   </div>
 
-  <div class="modal" id="imageModal">
-    <div class="modal-card">
-      <h2>更换立绘 / 背景图</h2>
-      <div class="form-item">
-        <label>立绘（默认读取仓库 char.jpg；这里上传只在当前浏览器生效）</label>
-        <input type="file" accept="image/*" onchange="handlePortraitUpload(event)" />
-      </div>
-      <div class="form-item">
-        <label>背景（默认读取仓库 bg.jpg）</label>
-        <input type="file" accept="image/*" onchange="handleBgUpload(event)" />
-      </div>
-      <div class="form-item">
-        <button class="btn" onclick="clearImages()">恢复仓库默认图</button>
-      </div>
-      <div class="modal-actions">
-        <button class="primary" onclick="closeModal('imageModal')">完成</button>
-      </div>
-    </div>
+  <div class="items">
+    <span id="itemCandy">🍬 麦芽糖：未获得</span>
+    <span id="itemTassel">🎀 剑穗：未获得</span>
+    <span id="itemAnti">💊 解药：未获得</span>
   </div>
 
-  <div class="modal" id="apiModal">
-    <div class="modal-card">
-      <h2>AI 接口设置</h2>
-      <div class="form-item">
-        <label>API 地址（硅基流动）</label>
-        <input id="apiUrlInput" value="https://api.siliconflow.cn/v1/chat/completions" />
-      </div>
-      <div class="form-item">
-        <label>模型名称</label>
-        <input id="apiModelInput" value="Qwen/Qwen2.5-7B-Instruct" />
-      </div>
-      <div class="form-item">
-        <label>API Key（只存在你自己浏览器里，不会传到 GitHub）</label>
-        <input id="apiKeyInput" type="password" placeholder="填你的 API Key" />
-      </div>
-      <div class="modal-actions">
-        <button onclick="closeModal('apiModal')">取消</button>
-        <button class="primary" onclick="saveApiSettings()">保存</button>
-      </div>
-    </div>
+  <div class="stage" id="stage">
+    <div class="scene-tag" id="sceneTag">悦来客栈</div>
+    <img id="portraitImg" class="portrait" style="display:none" alt="立绘" />
   </div>
 
-  <script>
-    const state = {
-      charName: localStorage.getItem("ym_charName") || "谢无妄",
-      charPersona: localStorage.getItem("ym_charPersona") || "玄天宗第一剑仙，表面阴鸷冷酷像大反派，实际纯情得一比，被撩就耳根发红、内心疯狂脑补，嘴硬心软。",
-      playerName: localStorage.getItem("ym_playerName") || "阿九",
-      affection: 0,
-      suspicion: 20,
-      scene: "悦来客栈·天字一号房门外",
-      mood: "月黑风高",
-      node: "start",
-      history: [],
-      apiUrl: localStorage.getItem("ym_apiUrl") || "https://api.siliconflow.cn/v1/chat/completions",
-      apiModel: localStorage.getItem("ym_apiModel") || "Qwen/Qwen2.5-7B-Instruct",
-      apiKey: localStorage.getItem("ym_apiKey") || "",
-      portraitData: localStorage.getItem("ym_portrait") || "",
-      bgData: localStorage.getItem("ym_bg") || "",
-      busy: false
+  <div class="dialog">
+    <div class="speaker">
+      <span id="speakerName">旁白</span>
+      <span class="mood" id="moodText">月黑风高</span>
+    </div>
+    <div class="narrative" id="narrativeText"></div>
+    <div class="dialogue" id="dialogueText"></div>
+    <div class="inner" id="innerText" style="display:none"></div>
+  </div>
+
+  <div class="choices" id="choicesBox"></div>
+  <div class="hint">点击选项推进剧情 · 已自动存档 · 隐藏选项需道具/好感触发</div>
+</div>
+
+<div class="modal" id="charModal">
+  <div class="modal-card">
+    <h2>角色设定</h2>
+    <div class="form-item"><label>剑仙名字</label><input id="charInput" value="谢无妄" /></div>
+    <div class="form-item"><label>剑仙人设</label><textarea id="personaInput" rows="3">玄天宗第一剑仙。表面阴鸷高冷像大反派，实际是剥开糖纸的夹心糖：闷骚纯情、嘴硬心软、容易耳红、护短爱吃醋。</textarea></div>
+    <div class="form-item"><label>你的名字</label><input id="playerInput" value="阿九" /></div>
+    <div class="modal-actions"><button onclick="closeM('charModal')">取消</button><button class="primary" onclick="saveChar()">保存并重开</button></div>
+  </div>
+</div>
+
+<div class="modal" id="imgModal">
+  <div class="modal-card">
+    <h2>更换图片</h2>
+    <div class="form-item"><label>立绘（默认读仓库 char.jpg）</label><input type="file" accept="image/*" onchange="uploadPortrait(event)" /></div>
+    <div class="form-item"><label>背景（默认读仓库 bg.jpg）</label><input type="file" accept="image/*" onchange="uploadBg(event)" /></div>
+    <div class="form-item"><button class="btn" onclick="resetImgs()">恢复仓库默认图</button></div>
+    <div class="modal-actions"><button class="primary" onclick="closeM('imgModal')">完成</button></div>
+  </div>
+</div>
+
+<div class="modal" id="endingModal">
+  <div class="modal-card">
+    <h2>结局图鉴</h2>
+    <div class="ending-list" id="endingList"></div>
+    <div class="modal-actions"><button class="primary" onclick="closeM('endingModal')">关闭</button></div>
+  </div>
+</div>
+
+<script>
+const ENDINGS = {
+  end_he: "【纯情HE】剑仙跟回现代：弃仙籍、学做饭、天天吃醋但超宠。",
+  end_widow: "【守寡BE】她只当自己困了：睡着没醒，剑仙守寡一生。",
+  end_silly: "【沙雕翻车】江湖第一糊弄夫妇：双修练成广播体操，飞升劈叉。",
+  end_cult: "【魔教事业线】魔教女魔头与她的压寨夫君兼头号打手。",
+  end_sugar: "【隐藏结局】麦芽糖大亨：毒药变网红糖，剑仙冷脸代言。"
+};
+const DEFAULT_PERSONA = "玄天宗第一剑仙。表面阴鸷高冷像大反派，实际是剥开糖纸的夹心糖：闷骚纯情、嘴硬心软、容易耳红、护短爱吃醋。";
+
+const S = {
+  charName: localStorage.getItem("ym_charName") || "谢无妄",
+  charPersona: localStorage.getItem("ym_charPersona") || DEFAULT_PERSONA,
+  playerName: localStorage.getItem("ym_playerName") || "阿九",
+  node: "c1_1", aff: 0, poison: 0, ch: 1,
+  items: { candy:false, tassel:false, antidote:false },
+  portrait: localStorage.getItem("ym_portrait") || "",
+  bg: localStorage.getItem("ym_bg") || "",
+  unlocked: JSON.parse(localStorage.getItem("ym_unlocked") || "[]")
+};
+
+const el = {
+  chapterTag: document.getElementById("chapterTag"),
+  charLabel: document.getElementById("charLabel"),
+  affFill: document.getElementById("affFill"),
+  affNum: document.getElementById("affNum"),
+  stageName: document.getElementById("stageName"),
+  poisonNum: document.getElementById("poisonNum"),
+  itemCandy: document.getElementById("itemCandy"),
+  itemTassel: document.getElementById("itemTassel"),
+  itemAnti: document.getElementById("itemAnti"),
+  sceneTag: document.getElementById("sceneTag"),
+  stage: document.getElementById("stage"),
+  portraitImg: document.getElementById("portraitImg"),
+  speakerName: document.getElementById("speakerName"),
+  moodText: document.getElementById("moodText"),
+  narrativeText: document.getElementById("narrativeText"),
+  dialogueText: document.getElementById("dialogueText"),
+  innerText: document.getElementById("innerText"),
+  choicesBox: document.getElementById("choicesBox")
+};
+
+const SCENES = {
+
+/* ===== 第1章 穿越+摔碗 ===== */
+c1_1: {
+  ch:1, chapter:"第一章·这毒药怎么一股麦芽糖味",
+  scene:"悦来客栈·天字一号房外", speaker:"旁白", mood:"雨夜作案现场",
+  n:`你穿来这破书才半个时辰，手里就被塞了一包“含笑半步癫”。\n魔教右护法临走前恶狠狠放话：“小九，今晚毒不死楼上那位剑仙，明儿你就去给教主的王八当伴读书童！”\n\n你低头闻了闻毒药——\n好家伙，麦芽糖味，还掺了芝麻。魔教经费已经穷到用年货毒人了？\n\n你刚把药倒进酒碗，脑子里突然“叮”一声炸响：\n【宿主，谢无妄必须活着渡劫飞升，时空裂缝才会开。他死，你一辈子留这儿刷魔教马桶。】\n\n你手一抖，碗在门槛上摔得脆响。\n完了，马桶还是飞升，就看今天了。`,
+  d:`（门内传来剑鞘磕桌角的轻响，冷得像腊月冰碴子。）`,
+  o:``,
+  chs:[
+    {t:"A. 推门就喊：“别喝！这酒有毒，我刚替你试过了！”", n:"c1_2", a:4, p:-3},
+    {t:"B. 假装脚滑把碎片一踢：“哎呀客官，这碗质量不行啊！”", n:"c1_2", a:3},
+    {t:"C. 先把剩下的毒药塞袖子里，毁尸灭迹", n:"c1_2", a:2, p:3}
+  ]
+},
+c1_2: {
+  ch:1, chapter:"第一章·剑仙出场，B格压满整座客栈",
+  scene:"天字一号房", speaker:"{char}", mood:"阴鸷冷血",
+  n:`门一开，你先被屋里的气压得退了半步。\n窗边坐着个白衣男人，衣摆垂地，膝上横着一柄长剑。剑鞘古朴，剑穗都没挂，偏偏杀气一点没遮。\n桌上灯芯没点，窗外一道闪电照亮他半张脸——眉骨极深，眼尾微挑，看人像在看一具已经凉透的尸体。\n\n屋角还跪着两个黑衣人，脖子上一道血线，刚刚断气。\n他连眼皮都没抬：“魔教的？”`,
+  d:`“本座今晚心情不太好。你最好有一句能活命的解释。”`,
+  o:`（她进门先看地上的碗，不是看我。抖成这样，倒不像那些死士。还有……身上怎么一股麦芽糖味？）`,
+  chs:[
+    {t:"A. 双手合十，一脸虔诚：“实不相瞒，我是来应聘你丫鬟的！毒药是我前东家给的入职考验！”", n:"c2_1", a:6},
+    {t:"B. 硬着头皮挺胸：“是魔教派来的，但我现在反水了！我想让你飞升！”", n:"c2_1", a:5},
+    {t:"C. 盯着他脸发呆：“……帅哥你谁？死这么酷的吗？”", n:"c2_1", a:7, hide:{minAff:0, tip:""}}
+  ]
+},
+
+/* ===== 第2章 留命观察 ===== */
+c2_1: {
+  ch:2, chapter:"第二章·他留她端茶倒水",
+  scene:"天字一号房", speaker:"{char}", mood:"冷眼逗猫",
+  n:`剑光一闪，“铮”一声，你鬓边一缕头发飘下来。\n剑尖停在你喉咙前半寸，凉气渗进皮肤。\n你咽了口口水，没敢动。\n他微微歪头打量你，忽然收了剑。`,
+  d:`“嘴挺利索。留下端茶倒水，本座看看你还能演几天。”`,
+  o:`（换作别人，剑架脖子早跪了。她倒好，眼睛还往我脸上瞟。胆子挺肥。）`,
+  chs:[
+    {t:"A. 立刻狗腿倒茶：“老板您坐！以后您就是我亲老板！”", n:"c2_2", a:5},
+    {t:"B. 小声嘀咕：“留我端茶，你晚上可别后悔……”", n:"c2_2", a:4},
+    {t:"C. 掏出袖子里剩下的半块麦芽糖：“老板吃糖消消气？”", n:"c2_2", a:6, item:"candy", hiddenTip:"✨隐藏：递糖保命"}
+  ]
+},
+c2_2: {
+  ch:2, chapter:"第二章·糖纸初裂",
+  scene:"客栈走廊", speaker:"旁白", mood:"鸡飞狗跳",
+  n:`你端着茶壶跟在他身后，嘴里闲不住：“老板，你平时杀人前都先擦剑吗？仪式感挺强啊。”\n他脚步一顿，回头看你，眼神冷飕飕的。\n你立马闭嘴。\n他盯了你两秒，忽然伸手把你歪掉的发簪扶正，动作快得像错觉。`,
+  d:`“话多。再吵，把你舌头割下来泡茶。”`,
+  o:`（这发簪怎么插得跟插秧似的……她平时怎么活这么大的？）`,
+  chs:[
+    {t:"A. 捂着发簪偷笑：“老板手挺稳啊。”", n:"c3_1", a:6},
+    {t:"B. 装作没看见，心里给他贴标签：面冷心热傲娇怪", n:"c3_1", a:4}
+  ]
+},
+
+/* ===== 第3章 催他飞升的日常 ===== */
+c3_1: {
+  ch:3, chapter:"第三章·鸡血丫鬟在线催飞升",
+  scene:"客栈小院", speaker:"旁白", mood:"清晨操练",
+  n:`为了早点回家，你开始给谢无妄安排“飞升冲刺计划”：\n卯时练剑、午时打坐、晚上泡药浴，零食定量发麦芽糖。\n谢无妄收剑时额角薄汗，斜睨你：“你这么盼本座飞升，图什么？”\n你心说图回家，嘴上嘿嘿一笑：“图您成仙了，赏我个长生不老呗。”`,
+  d:`“油嘴滑舌。剑拿起来，本座教你两招。省得出去被人一剑劈了，丢本座的人。”`,
+  o:`（她催得比谁都急。急得不对劲。可看她眼睛亮晶晶的，又不像藏着坏。）`,
+  chs:[
+    {t:"A. 双手接剑，结果太重差点连人带剑栽他怀里", n:"c3_2", a:7},
+    {t:"B. 趁机拍马屁：“老板亲自教？那我是不是你开山大弟子？”", n:"c3_2", a:5},
+    {t:"C. 不学剑，踮脚帮他擦额头汗", n:"c3_2", a:8, hide:{minAff:15, tip:"✨隐藏：近身拭汗"}}
+  ]
+},
+c3_2: {
+  ch:3, chapter:"第三章·飞刀催命",
+  scene:"客栈后院", speaker:"旁白", mood:"暗器嗖嗖",
+  n:`夜里魔教暗桩的飞刀“笃”地钉在窗框上，刀柄绑着黑羽令：\n“三日内不杀谢无妄，断你解药，等死吧废物。”\n\n你撇嘴拔刀：“催催催，催命呢。”\n刚转身，撞上谢无妄。\n他目光落在黑羽令上，又落回你脸上。`,
+  d:`“魔教的催命符？看来你还有事瞒着本座。”`,
+  o:`（她体内有什么东西被魔教捏着？这蠢货怎么一点不慌？）`,
+  chs:[
+    {t:"A. 挠头傻笑：“没啥，前公司催我交周报呢。”", n:"c4_1", a:4},
+    {t:"B. 老实叹气：“我中了魔毒，月底不领解药会嘎。”", n:"c4_1", a:7},
+    {t:"C. 把飞刀塞他手里：“老板，帮我把催债的砍了行不行？”", n:"c4_1", a:6}
+  ]
+},
+
+/* ===== 第4章 偷解药遇险 ===== */
+c4_1: {
+  ch:4, chapter:"第四章·偷鸡摸狗被机关教做人",
+  scene:"剑仙卧房", speaker:"旁白", mood:"偷偷摸摸",
+  n:`你记得他包袱里有个白瓷瓶，趁他沐浴溜进去翻。\n刚碰到暗格，“咔哒”一声，一支袖箭擦着你手臂钉进墙里。\n血丝瞬间冒出来。\n身后门开了，他披着里衣，发梢还滴水，目光扫过袖箭和你。`,
+  d:`“……本座洗澡的功夫，你就能把命送掉半条？”`,
+  o:`（她到底找什么？药瓶？她受伤了怎么不吭声……）`,
+  chs:[
+    {t:"A. 举着流血胳膊干笑：“我说我帮你擦柜子，你信吗？”", n:"c4_2", a:6, p:5},
+    {t:"B. 把药瓶抱怀里：“我拿这个换你一条命，不亏吧！”", n:"c4_2", a:7, p:8},
+    {t:"C. 疼得龇牙：“别骂了别骂了，先给个创可贴！”", n:"c4_2", a:5, p:4}
+  ]
+},
+c4_2: {
+  ch:4, chapter:"第四章·剑仙包扎，嘴毒手轻",
+  scene:"卧房", speaker:"{char}", mood:"冷脸温柔",
+  n:`他把你按在椅子里，剪开袖子，拿药粉撒伤口。\n动作看着凶，真碰到伤口却放得很轻，还拿帕子把你旁边血迹擦了。\n你盯着他垂下来的睫毛看，忽然凑近：“老板，你睫毛挺长。”\n他手一抖，药粉多撒了半勺，疼得你“嗷”一嗓子。`,
+  d:`“闭嘴。再乱动，本座把你胳膊卸了。”`,
+  o:`（她凑这么近做什么！药粉撒多了……咳，是她活该。）`,
+  chs:[
+    {t:"A. 疼得眼泪汪汪：“你故意的吧！”", n:"c5_1", a:5},
+    {t:"B. 盯着他红了的耳尖：“老板，你耳朵红了。”", n:"c5_1", a:8},
+    {t:"C. 乖乖闭嘴，但拿手指轻轻勾了下他袖口", n:"c5_1", a:7, hide:{minAff:20, tip:"✨隐藏：偷偷勾袖"} }
+  ]
+},
+
+/* ===== 第5章 旧伤寒毒与剑穗 ===== */
+c5_1: {
+  ch:5, chapter:"第五章·旧伤发作，人形暖炉上线",
+  scene:"卧房深夜", speaker:"旁白", mood:"寒霜满室",
+  n:`半夜隔壁冷得像冰窖。你推门一看，谢无妄盘坐榻上，眉梢结霜，脸色白得吓人，呼吸都带着寒气。\n听见你进来，他眼都没睁：“出去。本座压不住寒毒时，不认人。”\n你心说你不认人正好，我认钱……呸，我认你飞升。\n直接抱了床被子扑过去，连人带被裹住。`,
+  d:`“……你干什么？”`,
+  o:`（她抱上来了！她抱上来了！本座现在浑身冰冷，她不怕冻死吗？……怎么这么暖。）`,
+  chs:[
+    {t:"A. 理直气壮：“给你当人形暖炉，收费一颗麦芽糖。”", n:"c5_2", a:8},
+    {t:"B. 把糖塞他嘴里：“吃糖，补充热量！”", n:"c5_2", a:9, req:{candy:true}, hiddenTip:"✨隐藏：糖暖寒毒"},
+    {t:"C. 啥也不说，闷头把他抱更紧", n:"c5_2", a:7}
+  ]
+},
+c5_2: {
+  ch:5, chapter:"第五章·歪歪扭扭的剑穗",
+  scene:"卧房", speaker:"{char}", mood:"别扭纯情",
+  n:`寒毒压下去时，天快亮了。他靠在你肩上缓神，难得没嘴硬，只低声哼了句“吵死了”。\n过了会儿，他从枕下摸出个东西丢你怀里——一枚剑穗，绳结歪歪扭扭，边缘还有点毛边。`,
+  d:`“旧物，编得丑，戴着碍事。给你。”\n说完立马别开脸，“不许嫌丑。”`,
+  o:`（本座练剑的手，编这玩意儿编了三晚。她要是敢笑……笑就笑吧。）`,
+  chs:[
+    {t:"A. 举起来仔细看：“哟，老板亲手编的？丑萌丑萌的。”", n:"c6_1", a:8, item:"tassel"},
+    {t:"B. 当场系在腕上：“不嫌，这可是护身符！”", n:"c6_1", a:9, item:"tassel"}
+  ]
+},
+
+/* ===== 第6章 情劫秘密 ===== */
+c6_1: {
+  ch:6, chapter:"第六章·断情绝爱才能飞升？",
+  scene:"客栈书房", speaker:"旁白", mood:"翻书翻出大瓜",
+  n:`你翻他旧书找飞升资料，夹层掉出一行朱批：\n【玄天剑体，断情绝爱方可证道。若动凡心，必引情劫；劫不过，魂飞魄散。】\n\n你瞳孔地震。\n合着这位爷想飞升还得先绝情？那你还怎么回家！\n你一拍桌子：不行，这劫我当定了！`,
+  d:`【系统贴心提示：让他动心渡劫，天门重开。】`,
+  o:``,
+  chs:[
+    {t:"A. 握拳：“不就是谈恋爱吗，我阿九最擅长把铁树撩开花！”", n:"c6_2", a:5},
+    {t:"B. 有点心虚：“骗纯情剑仙感情……应该不算工伤吧？”", n:"c6_2", a:3}
+  ]
+},
+c6_2: {
+  ch:6, chapter:"第六章·开始不务正业地撩",
+  scene:"剑仙房间", speaker:"旁白", mood:"蓄意勾引",
+  n:`之后你端茶送水全变了味：递茶要碰指尖，研墨要贴后背，说话要凑耳朵。\n谢无妄翻书速度越来越慢，终于合上书，抬眼看你：“你脖子落枕了？老往本座这边歪。”\n你：“……”\n纯情剑仙，真难撩。`,
+  d:`“有事说事，别贴这么近。”`,
+  o:`（她再贴过来一点，本座书就拿倒了……不对，已经拿倒了。）`,
+  chs:[
+    {t:"A. 直接坐他书案边，晃着腿笑：“没事，就想看看你。”", n:"c7_1", a:9},
+    {t:"B. 抽走他手里拿倒的书：“老板，书反了。”", n:"c7_1", a:7}
+  ]
+},
+
+/* ===== 第7章 双修试探（高甜暧昧） ===== */
+c7_1: {
+  ch:7, chapter:"第七章·他说双修涨修为",
+  scene:"卧房灯下", speaker:"{char}", mood:"闷骚试探",
+  n:`夜里他忽然叫住你，灯下眉眼显得格外深。\n“你既这么急让本座飞升，可听过一个法子？”他慢条斯理走近，指尖绕起你一缕头发，“双修，涨修为最快。”\n\n他说得风轻云淡，好像讨论今晚吃什么。\n但灯影里，他喉结悄悄动了一下，耳廓也有点红。`,
+  d:`“怎么，怕了？方才不是天天往本座身上贴？”`,
+  o:`（本座就试探一下！她要是怂了，以后就别乱撩；她要是敢答应……本座怎么办？）`,
+  chs:[
+    {t:"A. 迎上去勾住他脖子：“为了飞升，我牺牲一下色相怎么了！”", n:"c7_2", a:12},
+    {t:"B. 指尖顺着他领口慢慢滑：“行啊，剑仙大人别先腿软。”", n:"c7_2", a:14, hide:{minAff:30, tip:"✨隐藏：反客为主"}},
+    {t:"C. 秒怂后退：“双、双修？老板你思想很危险啊！”", n:"c7_2", a:4}
+  ]
+},
+c7_2: {
+  ch:7, chapter:"第七章·糖衣快被咬破了",
+  scene:"帐幔半垂", speaker:"{char}", mood:"呼吸微乱",
+  n:`你贴上去，他反手扣住你后腰，掌心热度隔着衣料烫人。\n灵力顺着背脊往上走，他低头凑近，气息落在你耳侧，一下比一下重。\n你故意偏头，唇擦过他下颌。\n他整个人猛地一僵，呼吸都停了半拍，下一秒却硬生生撤手退开，耳根红得滴血。`,
+  d:`“……今夜先到这。本座去静一静。”\n（说完走路都同手同脚。）`,
+  o:`（差一点！差一点本座就真亲下去了！谢无妄你清醒一点，她说不定是魔教的诡计……可她身上好香。）`,
+  chs:[
+    {t:"A. 趴在榻边笑：“剑仙大人，井在院子里，别掉进去。”", n:"c8_1", a:9},
+    {t:"B. 追出去递外袍：“别着凉，明晚继续啊？”", n:"c8_1", a:8}
+  ]
+},
+
+/* ===== 第8章 魔毒吐血+揭开伏笔 ===== */
+c8_1: {
+  ch:8, chapter:"第八章·黑血染了裙角",
+  scene:"小院", speaker:"旁白", mood:"突变",
+  n:`第二天你正啃着糖催他练剑，胸口忽然像被攥住，喉头一甜，黑血喷在青石板上。\n眼前一黑前，你心想：完蛋，魔教售后服务真差。\n剑落地“当啷”一声，有人几步冲过来把你捞进怀里。`,
+  d:`“阿九！别闭眼！”`,
+  o:`（她怎么吐黑血！这傻子还笑……笑屁啊！）`,
+  chs:[
+    {t:"A. 揪着他袖子嘀咕：“别慌……我就是困了……”", n:"c8_2", a:6, p:6},
+    {t:"B. 还不忘贫嘴：“老板……你这表情……像死了老婆……”", n:"c8_2", a:8, p:6}
+  ]
+},
+c8_2: {
+  ch:8, chapter:"第八章·原来他第一晚就知道",
+  scene:"卧房", speaker:"{char}", mood:"又气又心疼",
+  n:`醒来时，床边放着几封截下的魔教密信，还有那晚客栈的碎瓷片。\n他坐在床边，眼底微红，声音压得很低：“客栈第一晚，本座就闻出酒里有毒了。”\n\n你一愣。\n“留你在身边，本是想钓出魔教后面的人。”他顿了顿，别开眼，“谁知道是个只会气人的蠢货。”`,
+  d:`“本座等你露狐狸尾巴，等到你自己先毒发躺下。阿九，你可真行。”`,
+  o:`（早知她身上有这种毒，本座那晚就该把她绑在身边，一步都不放。）`,
+  chs:[
+    {t:"A. 虚弱笑：“那你现在……还舍得让我死吗？”", n:"c9_1", a:8},
+    {t:"B. 抬手摸他皱紧的眉：“别皱眉，真不好看。”", n:"c9_1", a:9},
+    {t:"C. 扯他袖口：“先别算账……我手冷。”", n:"c9_1", a:9, hide:{minAff:40, tip:"✨隐藏：撒娇取暖"}}
+  ]
+},
+
+/* ===== 第9章 渡气与解药 ===== */
+c9_1: {
+  ch:9, chapter:"第九章·唇对唇渡灵力",
+  scene:"床榻", speaker:"{char}", mood:"克制温柔",
+  n:`夜里毒性又翻上来，你冷得发抖。他把你扶起靠在怀里，低声说：“本座渡灵力替你压毒。闭眼。”\n他顿了顿，耳朵先红了：“……不许乱想。”\n下一瞬，唇畔贴上来，温热灵力缓缓渡入。\n他呼吸明显乱了，睫毛还抖。`,
+  d:`“专心吸纳……别、别咬。”`,
+  o:`（她唇好软……本座道心快裂了。稳住，谢无妄，你是在救人！）`,
+  chs:[
+    {t:"A. 故意轻轻咬一下看他破防", n:"c9_2", a:12},
+    {t:"B. 闭眼乖乖吸收，手指悄悄抓着他衣襟", n:"c9_2", a:8}
+  ]
+},
+c9_2: {
+  ch:9, chapter:"第九章·解药在魔教",
+  scene:"床畔", speaker:"{char}", mood:"冷静护短",
+  n:`渡完灵力，他额头抵着你，呼吸还没平。\n“只能暂压。想根治，得回魔教拿解药。”他起身拿剑，语气冷下来，“你留在这。本座去。”`,
+  d:`“乖乖躺着。再乱跑，回来打断腿。”`,
+  o:`（敢给她种毒，魔教是不想开了。）`,
+  chs:[
+    {t:"A. 拽住他衣角：“魔教高手多，你别一个人去！”", n:"c10_1", a:7},
+    {t:"B. 撑起身：“我去引路，你负责砍人，咱俩合作！”", n:"c10_1", a:8}
+  ]
+},
+
+/* ===== 第10章 细作摊牌 ===== */
+c10_1: {
+  ch:10, chapter:"第十章·魔教老同事上门催KPI",
+  scene:"客栈走廊", speaker:"旁白", mood:"尴尬抓包",
+  n:`魔教暗桩假装伙计摸上来，塞给你一包新毒药和令牌：“右护法说了，再不动手，解药断供，你等死吧。”\n话音没落，楼梯口传来脚步声。\n谢无妄抱臂靠在栏杆边，也不知道听了多久。`,
+  d:`“聊完了？你前东家挺关心你。”`,
+  o:`（她要是敢接那包毒药，本座今天就清理门户……清理完再想办法救。）`,
+  chs:[
+    {t:"A. 反手把毒药塞暗桩嘴里，一脚踹下楼：“滚！老子跳槽了！”", n:"c10_2", a:8},
+    {t:"B. 直接把毒药令牌全上交：“老板你看，这就是我的诚意！”", n:"c10_2", a:7},
+    {t:"C. 晃了晃腕上剑穗：“信我，还是信他？”", n:"c10_2", a:8, req:{tassel:true}, hiddenTip:"✨隐藏：剑穗取信"}
+  ]
+},
+c10_2: {
+  ch:10, chapter:"第十章·本座的人",
+  scene:"走廊", speaker:"{char}", mood:"冷脸护短",
+  n:`谢无妄抬手把暗桩震晕，顺手一袖子把你护到身后。\n“回去告诉你们主子，”他声音不大，杀气却不小，“阿九现在是我的人。想要她的命，先问本座的剑。”`,
+  d:`（转头看你）“走了。去魔教取药，顺便把旧账算一算。”`,
+  o:`（她刚才踹人那脚挺利索。不愧是我的人。）`,
+  chs:[
+    {t:"A. 星星眼鼓掌：“老板霸气！”", n:"c11_1", a:6},
+    {t:"B. 小声嘀咕：“什么叫你的人……占我便宜是吧。”", n:"c11_1", a:7}
+  ]
+},
+
+/* ===== 第11章 魔教总坛 ===== */
+c11_1: {
+  ch:11, chapter:"第十一章·魔主嘴贱，女主开大",
+  scene:"魔教总坛", speaker:"旁白", mood:"阴森大殿",
+  n:`你潜回魔教领药，魔主坐在骨椅上转着解药瓶，笑得阴恻恻：“想要？回去杀了谢无妄。或者留下来，给本座当狗。”\n你翻了个白眼：“当狗还得看你配不配呢。”\n魔主脸一黑，一掌拍下来！`,
+  d:`“不知死活的叛徒！”`,
+  o:``,
+  chs:[
+    {t:"A. 硬吃一掌，死死把解药瓶抢到手", n:"c11_2", a:7, p:10},
+    {t:"B. 边跑边嘴炮：“你发型真丑！骨椅坐着扎屁股吧！”拉满仇恨", n:"c11_2", a:6, p:8},
+    {t:"C. 假意跪下喊“魔主英明”，趁机咬他手腕抢药", n:"c11_2", a:6, p:8, hide:{minAff:45, tip:"✨隐藏：疯批反杀"}}
+  ]
+},
+c11_2: {
+  ch:11, chapter:"第十一章·他来了",
+  scene:"刑堂", speaker:"旁白", mood:"血腥味",
+  n:`你被震飞撞在石柱上，怀里还死死护着解药瓶，嘴角全是血。\n魔主冷笑走来：“骨还挺硬。”\n下一秒，总坛大门“轰”一声炸成碎片。\n白衣染血的人提剑踏进来，满殿杀气压得人喘不过气。\n你眯着眼笑：“老板……你来得还挺及时……”`,
+  d:`“她少一根头发，本座今日就屠了你这总坛。”`,
+  o:`（敢把她伤成这样……很好，今天谁也别想活着出去。）`,
+  chs:[
+    {t:"A. 用尽力气喊：“别管我！他左肋有旧伤，捅那儿！”", n:"c12_1", a:8},
+    {t:"B. 把解药瓶朝他晃：“先接药……我还能撑……”", n:"c12_1", a:7}
+  ]
+},
+
+/* ===== 第12章 斩魔主 ===== */
+c12_1: {
+  ch:12, chapter:"第十二章·一剑斩魔主",
+  scene:"总坛", speaker:"{char}", mood:"杀神降世",
+  n:`剑光如雪，一路横推。\n魔主惊怒：“谢无妄！你为了个魔教小喽啰，敢独闯我总坛？！”\n谢无妄连废话都省了，剑尖一挑，快得只见白虹。\n等你看清时，魔主已经捂着脖子跪下去了。`,
+  d:`“她不是喽啰。本座说了，她是我的人。”`,
+  o:`（伤成这样还敢冲我笑……回去得好好关起来养。）`,
+  chs:[
+    {t:"A. 竖起大拇指：“帅！这波B格我给满分！”", n:"c12_2", a:8},
+    {t:"B. 一口气松下来，眼前一黑往前栽", n:"c12_2", a:7}
+  ]
+},
+c12_2: {
+  ch:12, chapter:"第十二章·解药喂到嘴边",
+  scene:"总坛废墟", speaker:"{char}", mood:"手抖但嘴硬",
+  n:`他收剑回鞘，几步跨过来单膝跪下把你捞怀里，手指却在抖：“药！吞下去。”\n解药入喉，黑气退散。他盯着你半天，忽然屈指弹你脑门：“谁让你一个人回魔教的？蠢死算了。”`,
+  d:`“再有下次，本座亲手把你拴腰带上。”`,
+  o:`（吓死本座了……还好来得及。）`,
+  chs:[
+    {t:"A. 捂着脑门：“我这不是怕你飞升计划耽误嘛……”", n:"c13_1", a:6, item:"antidote"},
+    {t:"B. 顺杆爬往他怀里钻：“头好晕，走不动，抱回去。”", n:"c13_1", a:9, item:"antidote"}
+  ]
+},
+
+/* ===== 第13章 糖纸全剥开了 ===== */
+c13_1: {
+  ch:13, chapter:"第十三章·养伤期间的甜蜜投喂",
+  scene:"回程马车", speaker:"旁白", mood:"甜得发齁",
+  n:`回程路上你彻底成了大爷，躺马车里指挥剑仙：\n“老板，削苹果。”“老板，剥糖纸。”“老板，腿借我枕会儿。”\n谢无妄黑着脸一一照做，削苹果皮薄得透光，就是剥糖纸的时候差点连糖一起捏碎。`,
+  d:`“……本座是你的丫鬟，还是你的剑仙？”`,
+  o:`（她怎么这么会使唤人……算了，伤患最大。糖纸真难剥。）`,
+  chs:[
+    {t:"A. 张嘴吃糖，含糊道：“你是我的专属糖罐子。”", n:"c14_1", a:9},
+    {t:"B. 伸手戳他脸：“别嘴硬了，嘴角都翘起来了。”", n:"c14_1", a:8}
+  ]
+},
+
+/* ===== 第14章 摊牌穿越秘密 ===== */
+c14_1: {
+  ch:14, chapter:"第十四章·我把秘密全招了",
+  scene:"客栈屋顶", speaker:"旁白", mood:"月明星稀",
+  n:`伤好得差不多，你决定不瞒了，坐屋顶上把穿越、回家、他飞升才能开门的事全抖了。\n说完心虚偷瞄他。\n他沉默很久，风把白衣吹得微动，半晌才开口，声音有点低：“所以……你一开始催本座飞升，只是为回家？”`,
+  d:`“那这些天，你贴本座那么近，也是算计？”`,
+  o:`（如果只是算计，本座该生气的。可为什么心里发闷。）`,
+  chs:[
+    {t:"A. 赶紧摆手：“一开始是！后来不是了！我现在真觉得你人特好！”", n:"c14_2", a:7},
+    {t:"B. 心大直球：“半真半假吧。家要回，但你我也真喜欢！”", n:"c14_2", a:9}
+  ]
+},
+c14_2: {
+  ch:14, chapter:"第十四章·情劫提前来了",
+  scene:"屋顶", speaker:"{char}", mood:"无奈又纵容",
+  n:`他还没答话，夜空忽然紫云翻滚，雷声轰隆，天威压下来。\n他脸色一变，起身把你挡在身后：“情劫提前。本座动了凡心，天道来劈了。”\n你在他背后探头：“那怎么办？”\n他回头看你一眼，忽然笑了下，很浅：“凉拌。躲好。”`,
+  d:`“本座扛雷。你敢乱跑，劈死你。”`,
+  o:`（栽都栽了，劈就劈吧。）`,
+  chs:[
+    {t:"A. 抱住他胳膊：“不躲！要劈一起劈，劈成情侣款！”", n:"c15_1", a:10},
+    {t:"B. 亮出腕上剑穗：“我拿定情信物挡！”", n:"c15_1", a:9, req:{tassel:true}, hiddenTip:"✨隐藏：剑穗挡劫"}
+  ]
+},
+
+/* ===== 第15章 共渡情劫 ===== */
+c15_1: {
+  ch:15, chapter:"第十五章·雷劫下的表白",
+  scene:"雷云下", speaker:"旁白", mood:"雷电交加",
+  n:`劫雷劈落，他横剑硬接，血顺嘴角流下来，还凶你：“让你躲开！”\n你心一横，揪住他衣领踮脚亲上去，嗓门比雷还大：“谢无妄！我喜欢你！不是为了回家！”\n劫雷在天上硬生生拐了个弯。\n他愣愣看着你，耳根红到脖子。`,
+  d:`“……你、你这时候说这个，想让本座被雷劈成傻子？”`,
+  o:`（她亲我了！她当着天道的面说喜欢我！）`,
+  chs:[
+    {t:"A. 搂紧他脖子：“所以你不能死，听见没！”", n:"c15_2", a:9},
+    {t:"B. 塞颗麦芽糖进他嘴里：“补点糖，继续扛！”", n:"c15_2", a:8, req:{candy:true}, hiddenTip:"✨隐藏：糖续命"}
+  ]
+},
+c15_2: {
+  ch:15, chapter:"第十五章·糖化了，人也是",
+  scene:"雷散之后", speaker:"{char}", mood:"温柔得一塌糊涂",
+  n:`雷云散开，金光落下来。他浑身是伤还把你圈怀里，低头把脸埋进你颈窝，闷声说：“……本座也是。”\n“第一晚你摔碗，本座就想，这姑娘怎么这么有意思。”`,
+  d:`“以后不许骗我。也不许一个人偷偷想回家。”`,
+  o:`（情劫算个屁。她在就行。）`,
+  chs:[
+    {t:"A. 摸摸他的头：“那你飞升，带我一起走！”", n:"c16_1", a:8},
+    {t:"B. 笑话他：“原来剑仙大人第一天就暗恋我，啧。”", n:"c16_1", a:7}
+  ]
+},
+
+/* ===== 第16章 天门开与拐回现代 ===== */
+c16_1: {
+  ch:16, chapter:"第十六章·天门开了，但他不按套路飞升",
+  scene:"玄天宗祭剑台", speaker:"旁白", mood:"金光闪闪",
+  n:`情劫一过，天门洞开，金光照得人睁不开眼。\n谢无妄站在光里，白衣翻飞，回头看你：“天门只开一炷香。过来。”\n你刚跑两步，他忽然反手一剑劈向天门侧边，硬生生劈开一道时空裂缝！`,
+  d:`“仙界本座不稀罕。你从哪来，本座跟你回哪去。”`,
+  o:`（飞升哪有她重要。万一她那边没人给她撑腰怎么办。）`,
+  chs:[
+    {t:"A. 扑过去抓住他手：“走！带你体验现代生活！”", n:"c16_2", a:8},
+    {t:"B. 目瞪口呆：“不是，你真把天劈了啊！”", n:"c16_2", a:7}
+  ]
+},
+c16_2: {
+  ch:16, chapter:"第十六章·啪叽掉进现代街头",
+  scene:"现代·马路牙子", speaker:"旁白", mood:"社死现场",
+  n:`白光一闪，“啪叽”两声，你俩摔在马路牙子上。\n霓虹灯闪烁，汽车“嘀嘀”乱叫，路人举着手机围观。\n谢无妄一身古装白衣，拔剑挡你前面，警惕盯着路灯：“何方妖物？竟会发光！”\n你捂脸：“祖宗，把剑收起来！”`,
+  d:`“此界灵气稀薄，妖物遍地……阿九，你平日就住这？”`,
+  o:`（那个会跑的盒子没马也能跑，还有天上飞的铁鸟……得护好她。）`,
+  chs:[
+    {t:"A. 对围观群众干笑：“拍戏呢，cosplay，大家散了吧。”", n:"c17_1", a:6},
+    {t:"B. 拉着他狂奔：“快跑！不然要上同城热搜了！”", n:"c17_1", a:7}
+  ]
+},
+
+/* ===== 第17章 现代社死日常 ===== */
+c17_1: {
+  ch:17, chapter:"第十七章·剑仙现代生存实录",
+  scene:"出租屋", speaker:"{char}", mood:"世界观碎一地",
+  n:`你给他套了件宽大卫衣，他扯着领口皱眉：“如此暴露，成何体统。”\n把电梯当传送阵，把扫码支付当邪术，把手机当照妖镜。\n晚上你教他用菜刀，他拿得像拿剑，案板差点被劈成两半。`,
+  d:`“那个会跑的盒子，为何没有马？”\n“此镜（手机）里怎会有小人跳舞？”`,
+  o:`（现代好怪。但她在旁边笑得直不起腰，还挺好看。）`,
+  chs:[
+    {t:"A. 手把手教他扫码买糖水", n:"c17_2", a:7},
+    {t:"B. 带他坐地铁，看他全程手按剑柄", n:"c17_2", a:8}
+  ]
+},
+c17_2: {
+  ch:17, chapter:"第十七章·现代醋王上线",
+  scene:"出租屋门口", speaker:"{char}", mood:"冷脸吃醋",
+  n:`隔壁小哥来借酱油，顺口夸了你一句“妹妹真可爱”。\n谢无妄往门框一靠，手按在剑柄上，眼神跟看死人似的：“你叫她什么？”\n小哥连滚带爬跑了。\n他回头还嘴硬：“此人眼神不轨，本座替你防患未然。”`,
+  d:`“以后少跟陌生男子笑。”`,
+  o:`（现代男人怎么都这么轻浮……烦。）`,
+  chs:[
+    {t:"A. 凑近戳他脸：“吃醋啦？剑仙大人？”", n:"c18_1", a:8},
+    {t:"B. 叹气：“现代不兴杀人，收收你的杀气。”", n:"c18_1", a:6}
+  ]
+},
+
+/* ===== 第18章 烟火气与余毒 ===== */
+c18_1: {
+  ch:18, chapter:"第十八章·洗手作羹汤",
+  scene:"出租屋厨房", speaker:"旁白", mood:"温馨搞笑",
+  n:`谢无妄很快学会用电饭煲，虽然第一次差点炸了厨房。\n后来每天研究菜谱等你下班。今天你推门，看见他系着粉围裙，拿剑削苹果，皮薄得透光。`,
+  d:`“回来得正好。尝尝本座新学的糖醋排骨。”`,
+  o:`（这样的日子，比当神仙快活。）`,
+  chs:[
+    {t:"A. 从背后抱住他：“贤惠啊老板！”", n:"c18_2", a:8},
+    {t:"B. 拍视频发朋友圈：“我家剑仙做饭了。”", n:"c18_2", a:7}
+  ]
+},
+c18_2: {
+  ch:18, chapter:"第十八章·余毒未清",
+  scene:"出租屋", speaker:"旁白", mood:"暗流",
+  n:`你正笑着，心口忽然一抽。魔教解药只解了表层，余毒还藏在骨缝里。\n抽屉里跟来的魔教令牌也隐隐发亮。\n谢无妄立刻扣住你手腕，脸色沉下来：“余毒没清干净。别怕，本座在。”`,
+  d:`“能治。就是得散些修为。”`,
+  o:`（修为算什么。她要是没了，本座要修为干什么。）`,
+  chs:[
+    {t:"A. 乖乖让他渡灵力压毒", n:"c19_1", a:8},
+    {t:"B. 抓住他手：“散修为你以后怎么办？”", n:"c19_1", a:7}
+  ]
+},
+
+/* ===== 第19章 终局抉择 ===== */
+c19_1: {
+  ch:19, chapter:"第十九章·终局抉择",
+  scene:"窗边", speaker:"{char}", mood:"平静坚定",
+  n:`他准备用仙力配合现代医术彻底拔毒，代价是散去大半修为，从此留在现代。他几乎没犹豫。\n施法前，魔教令牌亮了：只要愿意，可以借它重建魔教，一统两界。\n同时你眼皮忽然发沉，困得厉害。`,
+  d:`“选吧。无论你选什么，本座都陪你。”`,
+  o:`（平安开心就好。当凡人、当压寨夫君都行。）`,
+  chs:[
+    {t:"A. 握住他手：“散就散，我养你！好好过日子！” → 纯情HE", n:"end_he", a:8},
+    {t:"B. 拿起令牌：“当魔主教主搞事业也不错，你当压寨夫君！” → 魔教事业线", n:"end_cult", a:5},
+    {t:"C. 突发奇想把麦芽糖量产上市 → 隐藏结局", n:"end_sugar", a:6, req:{candy:true}, hiddenTip:"✨隐藏：麦芽糖创业"},
+    {t:"D. 太困了，摆手：“先睡一觉，明儿再说……” → 守寡BE", n:"end_widow", a:2}
+  ]
+},
+
+/* ===== 20章结局 ===== */
+end_he: {
+  ch:20, chapter:"第二十章·纯情HE：剑仙入赘现代",
+  scene:"现代·小家", speaker:"旁白", mood:"甜香四溢",
+  n:`谢无妄散了仙力，彻底留在现代。\n学会了点外卖、挤地铁、给你做糖醋排骨。你下班晚，他就站在小区门口，黑风衣把白衣换下，冷着脸把外套披你肩上。\n邻居都说你对象看起来凶，只有你知道他围裙上印着小熊，晚上还会偷偷把剥好的糖塞你枕头边。`,
+  d:`“走，回家。本座今天学了新菜……不许笑。”`,
+  o:`（神仙哪有她重要。这人间烟火，本座认了。）`,
+  ending:"end_he",
+  chs:[{t:"重新开始", n:"c1_1"}]
+},
+end_cult: {
+  ch:20, chapter:"第二十章·魔教事业线：女魔头与压寨夫君",
+  scene:"跨界总部", speaker:"旁白", mood:"威风凛凛",
+  n:`你接掌令牌，把魔教改造成跨时空集团，KPI、考勤、五险一金全安排。\n谢无妄成了首席保镖兼压寨夫君，每天拎剑在办公室巡逻，谁敢让你加班他就看谁。同事私下叫他“教主夫人”，他脸黑但没反驳。`,
+  d:`“教主，开会了。” “叫夫君。”`,
+  o:`（她开心就好。本座负责镇场子。）`,
+  ending:"end_cult",
+  chs:[{t:"重新开始", n:"c1_1"}]
+},
+end_silly: {
+  ch:20, chapter:"第二十章·沙雕翻车：江湖第一糊弄夫妇",
+  scene:"江湖·某屋顶", speaker:"旁白", mood:"鸡飞狗跳",
+  n:`你俩试图合体双修冲飞升，结果灵力走岔，双双劈叉挂在城楼上。\n天道看了都沉默。后来你们干脆放弃飞升，开夫妻店接江湖搞笑委托，一个负责嘴炮忽悠，一个负责拔剑摆酷。`,
+  d:`“今天赚的银子归我。” “……行，糖糕钱留够。”`,
+  o:`（只要跟她在一起，丢脸就丢脸吧。）`,
+  ending:"end_silly",
+  chs:[{t:"重新开始", n:"c1_1"}]
+},
+end_sugar: {
+  ch:20, chapter:"第二十章·隐藏结局：麦芽糖大亨",
+  scene:"现代·公司", speaker:"旁白", mood:"财源滚滚",
+  n:`你把“含笑半步癫”改名“半步甜心”，做成网红麦芽糖，火遍全网。\n谢无妄被你拉去当代言人，冷脸咬糖的视频点赞破亿。从此你负责数钱，他负责试吃和瞪走搭讪男客户。`,
+  d:`“本座只是试吃，不是爱吃。”`,
+  o:`（草莓味再留两盒。）`,
+  ending:"end_sugar",
+  chs:[{t:"重新开始", n:"c1_1"}]
+},
+end_widow: {
+  ch:20, chapter:"第二十章·守寡BE：她只当自己困了",
+  scene:"现代·卧室", speaker:"旁白", mood:"安静得让人心碎",
+  n:`你实在太困了，摆摆手说睡一觉明天再说。\n蜷进被子里时还迷迷糊糊想：就是困了，睡醒还能吃他做的糖醋排骨。\n可余毒在睡梦里悄悄封了心脉。谢无妄握着你手渡了整夜灵力，只看着那点温度一点点凉下去。\n你到最后都以为自己只是睡着了。\n此后很多年，他一个人坐在窗边，桌上摆两副碗筷，剑穗压在枕下，剥好的糖放你那边。`,
+  d:`“……阿九，醒醒。糖剥好了。”`,
+  o:`（本座说过护你一生。是本座没护住。）`,
+  ending:"end_widow",
+  chs:[{t:"重新开始", n:"c1_1"}]
+}
+};
+
+function stageName(a){
+  if(a<15) return "高冷杀神";
+  if(a<35) return "糖纸微裂";
+  if(a<55) return "嘴硬护短";
+  if(a<75) return "内馅超甜";
+  return "甜到齁人";
+}
+function unlockEnding(id){
+  if(!id) return;
+  if(!S.unlocked.includes(id)){
+    S.unlocked.push(id);
+    localStorage.setItem("ym_unlocked", JSON.stringify(S.unlocked));
+  }
+}
+function save(){
+  localStorage.setItem("ym_state", JSON.stringify({
+    node:S.node, aff:S.aff, poison:S.poison, ch:S.ch, items:S.items
+  }));
+}
+function applyText(str){
+  return (str||"").replace(/\{char\}/g,S.charName).replace(/\{player\}/g,S.playerName);
+}
+function loadImgs(){
+  if(!S.portrait){
+    const exts=["jpg","png","jpeg","webp","gif"];
+    let i=0; const im=new Image();
+    im.onload=()=>{S.portrait=im.src;updateUI();};
+    im.onerror=()=>{i++; if(i<exts.length) im.src="char."+exts[i];};
+    im.src="char."+exts[0];
+  }
+  if(!S.bg){
+    const exts=["jpg","png","jpeg","webp","gif"];
+    let i=0; const im=new Image();
+    im.onload=()=>{S.bg=im.src;updateUI();};
+    im.onerror=()=>{i++; if(i<exts.length) im.src="bg."+exts[i];};
+    im.src="bg."+exts[0];
+  }
+}
+function updateUI(){
+  const sc=SCENES[S.node];
+  if(!sc) return;
+  el.chapterTag.textContent="第"+(sc.ch||1)+"/20章";
+  el.charLabel.textContent=S.charName;
+  el.affNum.textContent=S.aff;
+  el.affFill.style.width=Math.max(0,Math.min(100,S.aff))+"%";
+  el.stageName.textContent=stageName(S.aff);
+  el.poisonNum.textContent=S.poison;
+  el.sceneTag.textContent=applyText(sc.scene||"");
+  el.moodText.textContent=sc.mood||"";
+
+  el.itemCandy.textContent=S.items.candy?"🍬 麦芽糖：已获得":"🍬 麦芽糖：未获得";
+  el.itemCandy.className=S.items.candy?"on":"";
+  el.itemTassel.textContent=S.items.tassel?"🎀 剑穗：已获得":"🎀 剑穗：未获得";
+  el.itemTassel.className=S.items.tassel?"on":"";
+  el.itemAnti.textContent=S.items.antidote?"💊 解药：已获得":"💊 解药：未获得";
+  el.itemAnti.className=S.items.antidote?"on":"";
+
+  if(S.bg) el.stage.style.backgroundImage='url("'+S.bg+'")';
+  else el.stage.style.backgroundImage="linear-gradient(180deg,#261a2b,#110b13)";
+  if(S.portrait){ el.portraitImg.src=S.portrait; el.portraitImg.style.display="block"; }
+  else el.portraitImg.style.display="none";
+
+  el.speakerName.textContent=(sc.speaker==="旁白"?"旁白":S.charName);
+  el.narrativeText.textContent=applyText(sc.n||"");
+  el.dialogueText.textContent=applyText(sc.d||"");
+  if(sc.o){ el.innerText.style.display="block"; el.innerText.textContent="【内心OS】"+applyText(sc.o); }
+  else { el.innerText.style.display="none"; el.innerText.textContent=""; }
+
+  if(sc.ending) unlockEnding(sc.ending);
+
+  el.choicesBox.innerHTML="";
+  (sc.chs||[]).forEach(opt=>{
+    if(opt.req){
+      if(opt.req.candy&&!S.items.candy) return;
+      if(opt.req.tassel&&!S.items.tassel) return;
+    }
+    if(opt.hide&&S.aff<(opt.hide.minAff||0)) return;
+    const b=document.createElement("button");
+    b.className="choice-btn"+((opt.req||(opt.hide&&opt.hide.tip))?" hidden-choice":"");
+    const prefix=opt.hiddenTip||(opt.hide&&opt.hide.tip)||"";
+    b.textContent=(prefix?prefix+" | ":"")+applyText(opt.t);
+    b.onclick=()=>go(opt);
+    el.choicesBox.appendChild(b);
+  });
+  save();
+}
+function go(opt){
+  if(typeof opt.a==="number") S.aff=Math.max(0,Math.min(100,S.aff+opt.a));
+  if(typeof opt.p==="number") S.poison=Math.max(0,Math.min(100,S.poison+opt.p));
+  if(opt.item&&!S.items[opt.item]) S.items[opt.item]=true;
+  if(opt.n==="c1_1"){
+    S.aff=0; S.poison=0; S.items={candy:false,tassel:false,antidote:false};
+  }
+  S.node=opt.n;
+  const nextSc=SCENES[S.node];
+  if(nextSc&&nextSc.ch) S.ch=nextSc.ch;
+  save();
+  updateUI();
+}
+function restart(){
+  S.node="c1_1"; S.aff=0; S.poison=0;
+  S.items={candy:false,tassel:false,antidote:false};
+  localStorage.removeItem("ym_state");
+  updateUI();
+}
+function openChar(){
+  document.getElementById("charInput").value=S.charName;
+  document.getElementById("personaInput").value=S.charPersona;
+  document.getElementById("playerInput").value=S.playerName;
+  document.getElementById("charModal").classList.add("show");
+}
+function saveChar(){
+  S.charName=document.getElementById("charInput").value.trim()||"谢无妄";
+  S.charPersona=document.getElementById("personaInput").value.trim()||DEFAULT_PERSONA;
+  S.playerName=document.getElementById("playerInput").value.trim()||"阿九";
+  localStorage.setItem("ym_charName",S.charName);
+  localStorage.setItem("ym_charPersona",S.charPersona);
+  localStorage.setItem("ym_playerName",S.playerName);
+  closeM("charModal");
+  restart();
+}
+function openImg(){ document.getElementById("imgModal").classList.add("show"); }
+function closeM(id){ document.getElementById(id).classList.remove("show"); }
+function readCompress(file,maxW,cb){
+  const r=new FileReader();
+  r.onload=e=>{
+    const im=new Image();
+    im.onload=()=>{
+      const scale=Math.min(1,maxW/im.width);
+      const c=document.createElement("canvas");
+      c.width=Math.round(im.width*scale);
+      c.height=Math.round(im.height*scale);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      let d=c.toDataURL("image/webp",0.85);
+      if(!d.startsWith("data:image/webp")) d=c.toDataURL("image/png");
+      cb(d);
     };
-
-    const el = {
-      charNameLabel: document.getElementById("charNameLabel"),
-      affectionFill: document.getElementById("affectionFill"),
-      affectionNum: document.getElementById("affectionNum"),
-      suspicionNum: document.getElementById("suspicionNum"),
-      sceneTag: document.getElementById("sceneTag"),
-      stage: document.getElementById("stage"),
-      portraitImg: document.getElementById("portraitImg"),
-      speakerName: document.getElementById("speakerName"),
-      moodText: document.getElementById("moodText"),
-      narrativeText: document.getElementById("narrativeText"),
-      dialogueText: document.getElementById("dialogueText"),
-      innerOsText: document.getElementById("innerOsText"),
-      choicesBox: document.getElementById("choicesBox"),
-      freeInput: document.getElementById("freeInput")
-    };
-
-    const offlineScenes = {
-      start: {
-        scene: "悦来客栈·天字一号房门外",
-        speaker: "旁白",
-        mood: "月黑风高",
-        narrative: `你上一秒还在熬夜吐槽烂尾小说，下一秒手里就被塞了一包油纸包的“含笑半步癫”，耳边还回荡着魔教右护法的传音：\n“小九，三天内不毒死楼上那位剑仙，你就去给教主的王八当口粮！”\n\n你低头闻了闻毒药，一股浓郁的麦芽糖香。\n……魔教经费已经穷成这样了吗？`,
-        dialogue: `【系统提示】当前身份：魔教底层炮灰小喽啰。目标：${state.charName}（江湖传言杀人不眨眼的阴鸷剑仙）。`,
-        innerOs: "",
-        choices: [
-          { text: "A. 踹门硬刚，露出魔教反派标准邪魅一笑：“剑仙，喝药了。”", next: "hard_enter" },
-          { text: "B. 怂一点，假装客栈跑堂送醒酒汤，先混进去再说", next: "dog_enter" },
-          { text: "C. 先自己尝一口试试是不是真毒药（反正闻着像糖）", next: "taste_poison" }
-        ]
-      },
-      hard_enter: {
-        scene: "悦来客栈·天字一号房",
-        speaker: state.charName,
-        mood: "阴鸷冷笑",
-        narrative: `你一脚踹开门，摆出苦练三天的魔教经典反派姿势。\n窗边坐着个白衣男人，手里正慢条斯理擦着一柄寒光长剑，剑尖还滴着未干的血。\n他缓缓抬眼，眸光冷得像冰渣子。`,
-        dialogue: `“魔教派你来送死？”`,
-        innerOs: `（等等，这姑娘怎么长这么好看？她踹门姿势好怪……我刚才冷笑是不是太凶了？应该没有吓哭她吧？）`,
-        affectionChange: -2,
-        suspicionChange: 15,
-        choices: [
-          { text: "A. 硬着头皮把毒酒往前一递：“不，我是来给你送走最后一程的。”", next: "offer_wine" },
-          { text: "B. 被剑吓到腿软，直接滑跪：“大侠饶命！我是被逼的！”", next: "kneel" },
-          { text: "C. 强装镇定，反手把门关上：“小声点，别让隔壁听见我杀你。”", next: "close_door" }
-        ]
-      },
-      dog_enter: {
-        scene: "悦来客栈·天字一号房",
-        speaker: state.charName,
-        mood: "冷眼打量",
-        narrative: `你端着毒汤，点头哈腰地推门进去。\n白衣剑仙正坐在榻边，衣襟半敞，肩膀缠着绷带，渗出的血把白衣染得像刚灭完门。\n他目光阴森扫过来，你感觉脖子凉飕飕的。`,
-        dialogue: `“放下，滚。”`,
-        innerOs: `（这跑堂小姑娘怎么手抖成这样……莫非是见我受伤心疼？不对，${state.charName}你要冷静，不能随便对陌生姑娘心软！）`,
-        affectionChange: 2,
-        suspicionChange: 5,
-        choices: [
-          { text: "A. 假装没站稳，把毒汤泼向他，顺便扑进他怀里", next: "fall_hug" },
-          { text: "B. 乖巧放下汤，但偷偷瞄他伤口：“你伤这么重，我帮你换药吧？”", next: "bandage" },
-          { text: "C. 脚底抹油准备跑路", next: "try_run" }
-        ]
-      },
-      taste_poison: {
-        scene: "悦来客栈·天字一号房门外",
-        speaker: "旁白",
-        mood: "尴尬偷吃",
-        narrative: `你左右看看没人，抠了一块“含笑半步癫”塞进嘴里。\n甜丝丝，还有股芝麻香。\n你忍不住又抠了一大块，正吧唧嘴，房门吱呀一声从里面打开。\n白衣剑仙低头看着你嘴角的糖渣，陷入沉默。`,
-        dialogue: `“……你在本座门口偷吃什么？”`,
-        innerOs: `（她嘴角沾了糖，像只偷吃的小仓鼠……不对，本座为何盯着她嘴看！）`,
-        affectionChange: 5,
-        suspicionChange: -5,
-        choices: [
-          { text: "A. 把剩下的糖递过去：“魔教新品，大人要不要尝尝？毒死算我的。”", next: "share_candy" },
-          { text: "B. 慌忙藏起油纸包：“没、没什么，我试毒呢！”", next: "bandage" }
-        ]
-      },
-      offer_wine: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "杀意渐起",
-        narrative: `他长剑一横，剑刃贴上你的脖子，凉得你起了一身鸡皮疙瘩。\n但奇怪的是，剑锋看着吓人，却连你一根汗毛都没割断。`,
-        dialogue: `“送终？凭你这三脚猫功夫，也配？”`,
-        innerOs: `（她脖子好细，我可得收着点力……万一真割破了怎么办？她怎么还不哭？）`,
-        affectionChange: 3,
-        suspicionChange: 10,
-        choices: [
-          { text: "A. 破罐破摔：“其实我不是来杀你的，我是来泡你的！”", next: "confess_flirt" },
-          { text: "B. 盯着他拿剑的手：“大侠，你剑拿反了。”", next: "sword_backwards" },
-          { text: "C. 试图把毒酒塞他手里转移注意力", next: "fall_hug" }
-        ]
-      },
-      kneel: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "嫌弃又微妙",
-        narrative: `你扑通一声抱住他的大腿，嚎得整层楼都能听见。\n他明显僵住，握剑的手都抖了一下。`,
-        dialogue: `“松手！成何体统！”`,
-        innerOs: `（啊啊啊她抱我腿了！她怎么这么软！不行，本座是高冷剑仙，不能慌……）`,
-        affectionChange: 6,
-        suspicionChange: -5,
-        choices: [
-          { text: "A. 抱得更紧：“不松！除非你答应不杀我！”", next: "fall_hug" },
-          { text: "B. 抬头泪眼汪汪：“其实我是被迫营业，教主拿我抵债的。”", next: "undercover" }
-        ]
-      },
-      close_door: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "愣住",
-        narrative: `你反手关门，还顺手上了锁。\n他眉头一皱，显然没见过这么理直气壮来刺杀反派的。`,
-        dialogue: `“你倒是不怕死。”`,
-        innerOs: `（孤男寡女共处一室……她锁门干什么？难道要对我图谋不轨？）`,
-        affectionChange: 4,
-        suspicionChange: 5,
-        choices: [
-          { text: "A. 压低声音：“实话告诉你，外面有十几个魔教高手，只有我能救你。”", next: "undercover" },
-          { text: "B. 走近看他伤势：“先别管死不死的，你这绷带都系成死结了。”", next: "bandage" }
-        ]
-      },
-      fall_hug: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "耳根微红",
-        narrative: `你脚下一滑，整个人带着那股甜腻腻的“毒汤”扑过去。\n他下意识伸手接住你，结果被你撞得后退半步，白衣胸前顿时洒了一片。\n他的手掌还僵在你腰侧，整个人像被点了穴。`,
-        dialogue: `“……投怀送抱？你这刺客，路数倒别致。”`,
-        innerOs: `（腰好细……不对！她身上怎么一股桂花糖味？我心跳怎么这么快！肯定是被毒药暗算了！）`,
-        affectionChange: 10,
-        suspicionChange: -5,
-        choices: [
-          { text: "A. 顺势趴他怀里装晕：“毒发了……我没力气了……”", next: "fake_faint" },
-          { text: "B. 盯着他通红的耳朵笑：“剑仙大人，你耳朵怎么红了？”", next: "tease_ear" },
-          { text: "C. 赶紧把洒出来的汤往他嘴边送：“趁热喝！”", next: "share_candy" }
-        ]
-      },
-      bandage: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "强装镇定",
-        narrative: `你凑过去看他肩上的伤，才发现这位江湖闻风丧胆的剑仙，绷带缠得乱七八糟，活像捆粽子。\n你伸手一碰，他整个人瞬间绷紧，连呼吸都停了半拍。`,
-        dialogue: `“别碰……本座自己会弄。”`,
-        innerOs: `（她的手碰到了！男女授受不亲啊！我是不是该推开她？可是她好像真的在帮我包扎……）`,
-        affectionChange: 8,
-        suspicionChange: -10,
-        choices: [
-          { text: "A. 故意贴很近，吹一口气：“别动，再动真歪了。”", next: "tease_ear" },
-          { text: "B. 一边包扎一边吐槽：“你这手法，是拿剑砍人砍多了忘了怎么系活结吧？”", next: "sword_backwards" }
-        ]
-      },
-      try_run: {
-        scene: "客栈走廊",
-        speaker: state.charName,
-        mood: "阴恻恻",
-        narrative: `你刚转身迈出一步，背后一阵风声掠过，长剑横在门框上，直接拦死你的去路。`,
-        dialogue: `“本座让你走了？”`,
-        innerOs: `（差点让她跑了……她鞋带散了，跑出去摔着怎么办。算了，先吓唬吓唬。）`,
-        affectionChange: 1,
-        suspicionChange: 15,
-        choices: [
-          { text: "A. 硬着头皮回头傻笑：“我、我去给您打洗脚水？”", next: "bandage" },
-          { text: "B. 豁出去了：“我实话实说吧，我是魔教派来的，但我现在反悔了！”", next: "undercover" }
-        ]
-      },
-      share_candy: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "无语凝噎",
-        narrative: `他捏起一颗“毒药”放进嘴里，冷峻的脸抽了一下。\n甜得发腻。`,
-        dialogue: `“……这就是魔教用来毒杀本座的含笑半步癫？”`,
-        innerOs: `（她刚才是不是故意让我吃糖？她笑起来还挺好看……不对，我被魔教用麦芽糖收买了？）`,
-        affectionChange: 12,
-        suspicionChange: -15,
-        choices: [
-          { text: "A. 理直气壮：“怎么，瞧不起麦芽糖？甜死你也算一种死法！”", next: "confess_flirt" },
-          { text: "B. 趁机问：“那……任务算我完成一半，你别杀我行不行？”", next: "undercover" }
-        ]
-      },
-      sword_backwards: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "恼羞成怒",
-        narrative: `他低头一看，发现自己因为太紧张，连剑鞘都拿反了。\n空气安静了整整三秒。`,
-        dialogue: `“咳……本座故意的。试探你眼力。”`,
-        innerOs: `（完了完了，高冷形象全没了！都怪她靠太近！）`,
-        affectionChange: 10,
-        suspicionChange: -10,
-        choices: [
-          { text: "A. 憋笑憋到肩膀发抖：“是是是，剑仙大人深不可测。”", next: "tease_ear" },
-          { text: "B. 趁机帮他把剑正过来，手指不小心碰到他手背", next: "tease_ear" }
-        ]
-      },
-      confess_flirt: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "CPU烧了",
-        narrative: `他整个人僵在原地，那张阴鸷冷酷的脸从脖子一路红到耳尖。\n长剑“哐当”一声掉在地上。`,
-        dialogue: `“你、你不知羞耻！谁准你……泡本座的！”`,
-        innerOs: `（她说什么？泡我？她喜欢我？可是我还没准备好！我要不要先整理一下衣服？头发乱没乱？）`,
-        affectionChange: 18,
-        suspicionChange: -20,
-        choices: [
-          { text: "A. 得寸进尺，上前一步：“那你让不让我泡嘛？”", next: "tease_ear" },
-          { text: "B. 见好就收：“开玩笑的，剑仙大人别当真。”", next: "fake_faint" }
-        ]
-      },
-      fake_faint: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "手足无措",
-        narrative: `你闭眼往他怀里一倒，装死装得毫无破绽。\n他瞬间慌了神，冰凉的手指探你鼻息，又急急忙忙把你打横抱起来放床上。`,
-        dialogue: `“喂！醒醒！本座还没审你呢……你别死啊。”`,
-        innerOs: `（她身体好轻，怎么一点防备都没有？我是不是真该先给她找大夫？魔教那群混蛋居然真下毒！）`,
-        affectionChange: 14,
-        suspicionChange: -20,
-        choices: [
-          { text: "A. 偷偷睁开一只眼看他着急的样子", next: "tease_ear" },
-          { text: "B. 继续装睡，想看他还会干嘛", next: "undercover" }
-        ]
-      },
-      tease_ear: {
-        scene: "天字一号房",
-        speaker: state.charName,
-        mood: "纯情破防",
-        narrative: `你抬手戳了戳他通红的耳尖，他像被烫到一样往后仰，结果差点绊到凳子。\n堂堂剑仙，手忙脚乱扶住桌角，还要强撑那副阴冷反派脸，可惜耳朵出卖了他。`,
-        dialogue: `“${state.playerName}！你、你再动手动脚，本座真拔剑了！”`,
-        innerOs: `（她碰我耳朵！耳朵好烫！救命，这妖女到底什么来头，怎么专挑本座弱点下手！）`,
-        affectionChange: 15,
-        suspicionChange: -15,
-        choices: [
-          { text: "A. 笑眯眯递台阶：“好啦不逗你了。重新认识一下，我叫${state.playerName}，魔教临时工，目前想跳槽跟你混。”", next: "undercover" },
-          { text: "B. 掏出魔教传讯符，当着他的面把任务单烧了：“看，我不杀你了。”", next: "ending_sweet" }
-        ]
-      },
-      undercover: {
-        scene: "天字一号房·深夜",
-        speaker: state.charName,
-        mood: "半信半疑",
-        narrative: `你巴拉巴拉一通忽悠，说魔教教主克扣工资、还让你给王八当口粮，自己早就想跑路了。\n他抱臂靠在窗边听你说完，表面依旧冷冰冰，眼神却明显软下来。`,
-        dialogue: `“满嘴胡言。……不过，本座身边确实缺个端茶倒水兼试毒的。”`,
-        innerOs: `（把她留在身边，既能监视魔教动向，又能……咳，本座只是想看看她还会耍什么花招！）`,
-        affectionChange: 10,
-        suspicionChange: -25,
-        choices: [
-          { text: "A. 立刻狗腿抱拳：“老板好！请问包吃包住吗？”", next: "ending_sweet" },
-          { text: "B. 小声嘀咕：“试毒？不会还是试麦芽糖吧……”", next: "ending_sweet" }
-        ]
-      },
-      ending_sweet: {
-        scene: "悦来客栈·天字一号房",
-        speaker: state.charName,
-        mood: "嘴硬心软",
-        narrative: `窗外月光正好，他弯腰捡起地上的长剑，顺手把一件外袍丢到你头上，盖住你乱翘的头发。\n【阶段性结局：成功抱上剑仙大腿！】\n魔教那边暂时糊弄过去了，但右护法的催命飞刀估计明天就到——\n接下来的日子，你打算继续用现代骚话把这个纯情剑仙彻底拿下。`,
-        dialogue: `“看什么看，睡觉。明早起来给本座煮粥……不许放麦芽糖。”`,
-        innerOs: `（她要是能一直留下来……好像也不错。）`,
-        affectionChange: 10,
-        suspicionChange: 0,
-        choices: [
-          { text: "重新开始这段江湖孽缘", next: "start" }
-        ]
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+function uploadPortrait(e){
+  const f=e.target.files[0]; if(!f) return;
+  readCompress(f,700,d=>{S.portrait=d; try{localStorage.setItem("ym_portrait",d);}catch(err){} updateUI();});
+}
+function uploadBg(e){
+  const f=e.target.files[0]; if(!f) return;
+  readCompress(f,1000,d=>{S.bg=d; try{localStorage.setItem("ym_bg",d);}catch(err){} updateUI();});
+}
+function resetImgs(){
+  localStorage.removeItem("ym_portrait");
+  localStorage.removeItem("ym_bg");
+  S.portrait=""; S.bg="";
+  loadImgs(); updateUI();
+}
+function openEndings(){
+  const box=document.getElementById("endingList");
+  box.innerHTML="";
+  Object.keys(ENDINGS).forEach(k=>{
+    const d=document.createElement("div");
+    d.textContent=S.unlocked.includes(k)?"✅ "+ENDINGS[k]:"🔒 未解锁结局";
+    box.appendChild(d);
+  });
+  document.getElementById("endingModal").classList.add("show");
+}
+(function init(){
+  const saved=localStorage.getItem("ym_state");
+  if(saved){
+    try{
+      const d=JSON.parse(saved);
+      if(d.node&&SCENES[d.node]){
+        S.node=d.node; S.aff=d.aff||0; S.poison=d.poison||0; S.ch=d.ch||1;
+        S.items=d.items||{candy:false,tassel:false,antidote:false};
       }
-    };
-
-    function loadDefaultImages() {
-      if (!state.portraitData) {
-        const exts = ["jpg", "png", "jpeg", "webp", "gif"];
-        let i = 0;
-        const img = new Image();
-        img.onload = () => { state.portraitData = img.src; updateUI(); };
-        img.onerror = () => { i++; if (i < exts.length) img.src = "char." + exts[i]; };
-        img.src = "char." + exts[0];
-      }
-      if (!state.bgData) {
-        const exts = ["jpg", "png", "jpeg", "webp", "gif"];
-        let i = 0;
-        const img = new Image();
-        img.onload = () => { state.bgData = img.src; updateUI(); };
-        img.onerror = () => { i++; if (i < exts.length) img.src = "bg." + exts[i]; };
-        img.src = "bg." + exts[0];
-      }
-    }
-
-    function updateUI() {
-      el.charNameLabel.textContent = state.charName;
-      el.affectionNum.textContent = state.affection;
-      el.affectionFill.style.width = Math.max(0, Math.min(100, state.affection)) + "%";
-      el.suspicionNum.textContent = state.suspicion;
-      el.sceneTag.textContent = state.scene;
-      el.moodText.textContent = state.mood;
-
-      if (state.bgData) {
-        el.stage.style.backgroundImage = `url("${state.bgData}")`;
-      } else {
-        el.stage.style.backgroundImage = "linear-gradient(180deg, #24172b 0%, #120d15 100%)";
-      }
-
-      if (state.portraitData) {
-        el.portraitImg.src = state.portraitData;
-        el.portraitImg.style.display = "block";
-      } else {
-        el.portraitImg.style.display = "none";
-      }
-
-      el.choicesBox.innerHTML = "";
-      state.currentChoices.forEach((choice, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "choice-btn";
-        btn.textContent = choice.text;
-        btn.onclick = () => {
-          if (choice.next) {
-            goOfflineNode(choice.next);
-          } else {
-            sendAction(choice.text);
-          }
-        };
-        el.choicesBox.appendChild(btn);
-      });
-    }
-
-    function goOfflineNode(nodeId) {
-      const sc = offlineScenes[nodeId];
-      if (!sc) return;
-      state.node = nodeId;
-      state.scene = sc.scene;
-      state.mood = sc.mood;
-      if (typeof sc.affectionChange === "number") {
-        state.affection = Math.max(0, Math.min(100, state.affection + sc.affectionChange));
-      }
-      if (typeof sc.suspicionChange === "number") {
-        state.suspicion = Math.max(0, Math.min(100, state.suspicion + sc.suspicionChange));
-      }
-      el.speakerName.textContent = sc.speaker === "旁白" ? "旁白" : state.charName;
-      el.narrativeText.textContent = sc.narrative;
-      el.dialogueText.textContent = sc.dialogue;
-      if (sc.innerOs) {
-        el.innerOsText.style.display = "block";
-        el.innerOsText.textContent = "【内心OS】" + sc.innerOs;
-      } else {
-        el.innerOsText.style.display = "none";
-        el.innerOsText.textContent = "";
-      }
-      state.currentChoices = sc.choices || [];
-      updateUI();
-    }
-
-    function initStory() {
-      state.affection = 0;
-      state.suspicion = 20;
-      state.history = [];
-      el.speakerName.textContent = "旁白";
-      goOfflineNode("start");
-    }
-
-    function restartStory() {
-      if (state.busy) return;
-      initStory();
-    }
-
-    function openCharModal() {
-      document.getElementById("charNameInput").value = state.charName;
-      document.getElementById("charPersonaInput").value = state.charPersona;
-      document.getElementById("playerNameInput").value = state.playerName;
-      document.getElementById("charModal").classList.add("show");
-    }
-
-    function saveCharSettings() {
-      state.charName = document.getElementById("charNameInput").value.trim() || "谢无妄";
-      state.charPersona = document.getElementById("charPersonaInput").value.trim() || "表面阴鸷实际纯情的剑仙";
-      state.playerName = document.getElementById("playerNameInput").value.trim() || "阿九";
-      localStorage.setItem("ym_charName", state.charName);
-      localStorage.setItem("ym_charPersona", state.charPersona);
-      localStorage.setItem("ym_playerName", state.playerName);
-      closeModal("charModal");
-      initStory();
-    }
-
-    function openImageModal() { document.getElementById("imageModal").classList.add("show"); }
-    function openApiModal() {
-      document.getElementById("apiUrlInput").value = state.apiUrl;
-      document.getElementById("apiModelInput").value = state.apiModel;
-      document.getElementById("apiKeyInput").value = state.apiKey;
-      document.getElementById("apiModal").classList.add("show");
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
-
-    function readAndCompress(file, maxW, cb) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          let dataUrl = canvas.toDataURL("image/webp", 0.85);
-          if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/png");
-          cb(dataUrl);
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handlePortraitUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      readAndCompress(file, 700, dataUrl => {
-        state.portraitData = dataUrl;
-        try { localStorage.setItem("ym_portrait", dataUrl); } catch(err) {}
-        updateUI();
-      });
-    }
-
-    function handleBgUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      readAndCompress(file, 1000, dataUrl => {
-        state.bgData = dataUrl;
-        try { localStorage.setItem("ym_bg", dataUrl); } catch(err) {}
-        updateUI();
-      });
-    }
-
-    function clearImages() {
-      localStorage.removeItem("ym_portrait");
-      localStorage.removeItem("ym_bg");
-      state.portraitData = "";
-      state.bgData = "";
-      loadDefaultImages();
-      updateUI();
-    }
-
-    function saveApiSettings() {
-      state.apiUrl = document.getElementById("apiUrlInput").value.trim();
-      state.apiModel = document.getElementById("apiModelInput").value.trim();
-      state.apiKey = document.getElementById("apiKeyInput").value.trim();
-      localStorage.setItem("ym_apiUrl", state.apiUrl);
-      localStorage.setItem("ym_apiModel", state.apiModel);
-      localStorage.setItem("ym_apiKey", state.apiKey);
-      closeModal("apiModal");
-      alert("AI 设置已保存！");
-    }
-
-    function sendFreeAction() {
-      const text = el.freeInput.value.trim();
-      if (!text) return;
-      el.freeInput.value = "";
-      sendAction(text);
-    }
-
-    async function sendAction(actionText) {
-      if (state.busy) return;
-      state.busy = true;
-      document.querySelector(".app").classList.add("loading");
-
-      if (!state.apiKey) {
-        alert("当前没有填 AI Key，先体验内置剧情吧！想自由输入请点右上角「AI设置」。");
-        state.busy = false;
-        document.querySelector(".app").classList.remove("loading");
-        return;
-      }
-
-      el.narrativeText.textContent = "剑仙正在组织冷脸（其实内心慌得一批）……";
-      el.dialogueText.textContent = "";
-      el.innerOsText.style.display = "none";
-
-      const systemPrompt = `你是一个古风搞笑甜宠互动小说主持人，同时扮演男主。
-【故事背景】
-女主（玩家名字：${state.playerName}）是穿越者，穿成魔教底层小喽啰，被派去客栈毒杀剑仙，毒药还是廉价的麦芽糖味“含笑半步癫”。
-【男主设定】
-名字：${state.charName}
-人设：${state.charPersona}
-核心反差：表面是江湖闻风丧胆、阴鸷冷酷像大反派的剑仙；实际纯情得一批，没谈过恋爱，被女主靠近就耳根爆红、内心疯狂脑补，嘴硬心软，经常强撑高冷翻车。
-【当前状态】
-好感度：${state.affection}/100，魔教怀疑度：${state.suspicion}，当前场景：${state.scene}。
-【写作要求】
-1. 文风古风轻喜剧，带吐槽和暧昧拉扯，绝对不要敷衍流水账。
-2. 每次推进一小段剧情，旁白100字左右，男主表面台词要有高冷/阴鸷感，但内心OS必须暴露纯情、慌乱、脑补和反差萌。
-3. 给出3个搞笑或撩人选项。
-4. 只返回 JSON，不要 markdown 代码块，格式：
-{"scene":"场景","mood":"神态四字","narrative":"旁白","dialogue":"男主表面说的话","innerOs":"男主内心纯情OS","affectionChange":整数(-5到15),"suspicionChange":整数(-15到15),"choices":["选项1","选项2","选项3"]}`;
-
-      const messages = [
-        { role: "system", content: systemPrompt },
-        ...state.history.slice(-8),
-        { role: "user", content: `玩家行动：${actionText}` }
-      ];
-
-      try {
-        const res = await fetch(state.apiUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + state.apiKey
-          },
-          body: JSON.stringify({
-            model: state.apiModel,
-            messages,
-            temperature: 0.92
-          })
-        });
-
-        if (!res.ok) throw new Error("接口返回错误：" + res.status);
-        const data = await res.json();
-        const raw = data.choices?.[0]?.message?.content || "";
-        let parsed;
-        try {
-          const cleaned = raw.replace(/```json/g, "").replace(/```/g, "").trim();
-          parsed = JSON.parse(cleaned);
-        } catch (e) {
-          parsed = {
-            scene: state.scene,
-            mood: "神色微妙",
-            narrative: "（AI 返回格式不标准，直接展示原文）",
-            dialogue: raw,
-            innerOs: "（剑仙别过脸，耳根有点红。）",
-            affectionChange: 4,
-            suspicionChange: -2,
-            choices: ["继续逗他", "假装正经", "凑近看他反应"]
-          };
-        }
-
-        state.scene = parsed.scene || state.scene;
-        state.mood = parsed.mood || "神色微妙";
-        state.affection = Math.max(0, Math.min(100, state.affection + Number(parsed.affectionChange || 0)));
-        state.suspicion = Math.max(0, Math.min(100, state.suspicion + Number(parsed.suspicionChange || 0)));
-
-        el.speakerName.textContent = state.charName;
-        el.narrativeText.textContent = parsed.narrative || "";
-        el.dialogueText.textContent = parsed.dialogue || "";
-        if (parsed.innerOs) {
-          el.innerOsText.style.display = "block";
-          el.innerOsText.textContent = "【内心OS】" + parsed.innerOs;
-        } else {
-          el.innerOsText.style.display = "none";
-        }
-
-        state.currentChoices = (Array.isArray(parsed.choices) && parsed.choices.length)
-          ? parsed.choices.map(c => ({ text: c }))
-          : [{ text: "继续靠近他" }, { text: "故意逗他" }, { text: "观察他反应" }];
-
-        state.history.push({ role: "user", content: actionText });
-        state.history.push({ role: "assistant", content: raw });
-        if (state.history.length > 20) state.history = state.history.slice(-20);
-        updateUI();
-      } catch (err) {
-        el.narrativeText.textContent = "AI 连接失败，可能是 Key 不对或模型名不存在。";
-        el.dialogueText.textContent = "错误信息：" + err.message;
-        el.innerOsText.style.display = "none";
-        state.currentChoices = [{ text: "重新试一次", action: () => sendAction(actionText) }, { text: "返回内置剧情", action: () => initStory() }];
-        updateUI();
-      } finally {
-        state.busy = false;
-        document.querySelector(".app").classList.remove("loading");
-      }
-    }
-
-    loadDefaultImages();
-    initStory();
-  </script>
+    }catch(e){}
+  }
+  loadImgs();
+  updateUI();
+})();
+</script>
 </body>
 </html>
