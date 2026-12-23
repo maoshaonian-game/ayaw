@@ -1,325 +1,846 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>少侠请留步：江湖糊弄学</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
-      background: #2b2118 url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233d2f23' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-      color: #2c221e;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-    .scroll {
-      width: 100%;
-      max-width: 680px;
-      background: #f9f1df;
-      border: 6px double #7a5230;
-      border-radius: 8px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-      padding: 24px;
-      position: relative;
-    }
-    .seal {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      background: #b33a3a;
-      color: #fff3e0;
-      font-size: 12px;
-      padding: 4px 6px;
-      border-radius: 4px;
-      transform: rotate(6deg);
-      letter-spacing: 2px;
-      opacity: 0.9;
-    }
-    h1 {
-      text-align: center;
-      font-size: 26px;
-      color: #5c3317;
-      margin-bottom: 8px;
-      letter-spacing: 2px;
-    }
-    .subtitle {
-      text-align: center;
-      font-size: 13px;
-      color: #8c6b4a;
-      margin-bottom: 16px;
-    }
-    .stats {
-      display: flex;
-      justify-content: space-around;
-      background: #efe2c6;
-      border: 1px solid #cbb58b;
-      padding: 8px;
-      border-radius: 6px;
-      font-size: 15px;
-      font-weight: bold;
-      margin-bottom: 18px;
-    }
-    .story {
-      min-height: 150px;
-      font-size: 18px;
-      line-height: 1.8;
-      padding: 12px 6px;
-      border-top: 1px dashed #cbb58b;
-      border-bottom: 1px dashed #cbb58b;
-      margin-bottom: 18px;
-      white-space: pre-wrap;
-      animation: fadeIn 0.4s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .choices {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    button {
-      font-family: inherit;
-      font-size: 16px;
-      padding: 12px 16px;
-      background: #fffaf0;
-      border: 2px solid #8b5e3c;
-      border-radius: 6px;
-      color: #3b2618;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s;
-    }
-    button:hover {
-      background: #8b5e3c;
-      color: #fffaf0;
-      transform: translateX(4px);
-    }
-    .restart {
-      text-align: center;
-      background: #b33a3a;
-      color: #fff;
-      border-color: #8a2525;
-      text-align: center;
-      margin-top: 8px;
-    }
-    .restart:hover {
-      background: #8a2525;
-      color: #fff;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>少侠请留步：江湖糊弄学（攻防战斗版）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;background:#1c1510;color:#f5ead6;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px}
+  .app{width:100%;max-width:860px;background:#261d16;border:2px solid #8b6239;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.85);overflow:hidden;display:flex;flex-direction:column}
+  .app.shake{animation:shake .28s}
+  @keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,2px)}50%{transform:translate(6px,-2px)}75%{transform:translate(-4px,1px)}}
+  .topbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:9px 12px;background:#33261b;border-bottom:1px solid #5c432c;font-size:13px}
+  .title{color:#f3cd8b;font-weight:bold;letter-spacing:1px}
+  .top-actions{display:flex;gap:6px;flex-wrap:wrap}
+  button,.btn{font-family:inherit;cursor:pointer;border-radius:7px;border:1px solid #9c7247;background:#402f21;color:#f5ead6;padding:6px 10px;font-size:13px;transition:.15s}
+  button:hover,.btn:hover{background:#9c7247;color:#fff}
+  .status{padding:7px 12px;background:#1a130d;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px;color:#e8c38d}
+  .chapter{color:#ffca7a;font-weight:bold}
+  .items{padding:5px 12px;background:#211811;font-size:12px;color:#c7af93;display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid #443222}
+  .items span.on{color:#ffd67a;font-weight:bold}
+  .stage{position:relative;height:270px;background:linear-gradient(180deg,#35271a,#17100a);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(15,10,6,.95),rgba(15,10,6,.05) 65%);pointer-events:none}
+  .portrait{position:relative;z-index:2;max-height:94%;max-width:75%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.75))}
+  .scene-tag{position:absolute;top:10px;left:10px;z-index:3;background:rgba(24,16,10,.82);border:1px solid #8b6239;color:#f0d5b5;padding:4px 10px;border-radius:99px;font-size:12px}
+  .dialog{padding:15px 17px;background:#2c2118;border-top:1px solid #5c432c;min-height:170px;display:flex;flex-direction:column;gap:7px}
+  .speaker{color:#ffca7a;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+  .mood{color:#b89f84;font-size:12px;font-weight:normal}
+  .narrative{color:#dccbb3;font-size:15px;line-height:1.8;white-space:pre-wrap}
+  .dialogue{color:#fff5e4;font-size:16.5px;line-height:1.75;white-space:pre-wrap}
+  .choices{padding:11px 14px 15px;background:#211811;display:flex;flex-direction:column;gap:8px;border-top:1px solid #443222}
+  .choice-btn{text-align:left;font-family:inherit;font-size:15px;padding:10px 14px;border-radius:9px;border:1px solid #78583c;background:#33261b;color:#f7e8d5;cursor:pointer;transition:.15s;line-height:1.55}
+  .choice-btn:hover{background:#5c4229;border-color:#f0c48b;transform:translateX(4px)}
+  .choice-btn.hidden-choice{border-color:#ffd067;background:#3d2d16;color:#ffe4a3}
+  .hint{font-size:12px;color:#a18971;padding:8px 14px 11px;background:#211811;text-align:center}
+
+  /* 战斗界面 */
+  .battle-box{padding:14px 16px;background:#241911;border-top:1px solid #5c432c;display:none;flex-direction:column;gap:10px}
+  .battle-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#ffca7a;font-weight:bold}
+  .hp-row{display:flex;align-items:center;gap:8px;font-size:13px}
+  .hp-bar{flex:1;height:14px;background:#3d2a1d;border-radius:99px;overflow:hidden;border:1px solid #6e4e33}
+  .hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#e67e22);transition:width .25s}
+  .enemy-hp .hp-fill{background:linear-gradient(90deg,#8e44ad,#c0392b)}
+  .intent{background:#332114;border:1px dashed #d48c3a;padding:8px 10px;border-radius:8px;color:#ffd899;font-size:14px}
+  .intent.danger{border-color:#ff5252;color:#ff9b9b;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+  .battle-log{height:82px;overflow-y:auto;background:#170f0a;border:1px solid #443222;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;color:#d8c3a5}
+  .battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .battle-actions button{padding:10px;font-size:14px;font-weight:bold;text-align:center}
+  .atk-btn{background:#5c2d24;border-color:#c0392b;color:#ffe0d0}
+  .def-btn{background:#233b45;border-color:#3f7c96;color:#d4f0ff}
+  .bluff-btn{background:#4a3b18;border-color:#d4a017;color:#ffe9a8}
+  .item-btn{background:#2e3d24;border-color:#5c8a3c;color:#dcf2c8}
+  .float-text{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:26px;font-weight:bold;color:#ffd067;text-shadow:0 3px 8px #000;pointer-events:none;z-index:10;animation:floatUp .8s forwards}
+  @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(.8)}100%{opacity:0;transform:translate(-50%,-60px) scale(1.25)}}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;padding:14px;z-index:99}
+  .modal.show{display:flex}
+  .modal-card{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#2e2218;border:2px solid #9c7247;border-radius:14px;padding:18px;color:#f5ead6}
+  .modal-card h2{color:#f3cd8b;font-size:19px;margin-bottom:12px;text-align:center}
+  .ending-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:14px;color:#e6d2b5;line-height:1.65}
+  @media(max-width:520px){.stage{height:210px}.dialogue{font-size:15px}}
+</style>
 </head>
 <body>
-  <div class="scroll">
-    <div class="seal">江湖糊弄</div>
-    <h1>少侠请留步</h1>
-    <div class="subtitle">—— 古风搞笑文字冒险 ——</div>
-
-    <div class="stats">
-      <span>银两：<span id="money">0</span></span>
-      <span>武功：<span id="martial">5</span></span>
-      <span>节操：<span id="moral">50</span></span>
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="title">🗡️ 少侠请留步：江湖糊弄学</div>
+    <div class="top-actions">
+      <button onclick="openEndings()">结局图鉴</button>
+      <button onclick="openImg()">换图</button>
+      <button onclick="restart()">重开</button>
     </div>
-
-    <div class="story" id="story"></div>
-    <div class="choices" id="choices"></div>
   </div>
 
-  <script>
-    const state = {
-      money: 0,
-      martial: 5,
-      moral: 50,
-      current: "start"
-    };
+  <div class="status">
+    <span class="chapter" id="chapterTag">第1/12章</span>
+    <span>银两 <b id="moneyNum">0</b></span>
+    <span>武功 <b id="martialNum">5</b></span>
+    <span>节操 <b id="moralNum">60</b></span>
+    <span>糊弄值 <b id="bluffNum">10</b></span>
+  </div>
 
-    const scenes = {
-      start: {
-        text: `你猛地睁眼，发现自己穿成了武侠小说里的穷剑客。\n手里只有一把生锈的铁剑，半张发硬的煎饼，还欠着悦来客栈三天饭钱。\n\n老板娘正拎着鸡毛掸子朝你走来：“客官，今儿这账，是结现银还是留条腿？”`,
-        choices: [
-          { text: "A. 装失忆：“我是谁？我在哪？我是秦始皇吗？”", next: "amnesia" },
-          { text: "B. 拔剑耍一套糊弄剑法抵债", next: "sword" },
-          { text: "C. 把半张煎饼郑重抵押给老板娘", next: "pancake" }
-        ]
-      },
-      amnesia: {
-        text: `你眼神空洞，一脸深沉。\n老板娘冷笑：“秦始皇是吧？那正好，先皇欠的饭钱，连本带利一共十两！”\n周围的江湖好汉纷纷鼓掌，夸你演得像。`,
-        effect: () => { state.moral -= 10; state.money -= 10; },
-        choices: [
-          { text: "顺势认亲：“其实我是你失散多年的二大爷！”", next: "uncle" },
-          { text: "趁大家鼓掌，撒腿就跑", next: "street" }
-        ]
-      },
-      sword: {
-        text: `你拔剑一挥，使出一招“食堂抢饭剑法”。\n只听“哐当”一声，剑柄飞出去砸中了邻桌的光头大汉。\n大汉缓缓站起：“小兄弟，你是在给我挠痒痒吗？”`,
-        effect: () => { state.martial += 2; },
-        choices: [
-          { text: "A. 恭敬抱拳：“实不相瞒，我这是在给前辈表演助兴。”", next: "street" },
-          { text: "B. 捡起剑柄，继续硬着头皮砍过去", next: "fight" }
-        ]
-      },
-      pancake: {
-        text: `你双手捧出半张煎饼，神情庄重：“此乃西域进贡之玄铁大饼，价值连城！”\n老板娘拿起来闻了闻，又掰了一块扔给狗。\n狗闻了一下，连夜扛着包袱跑了。`,
-        effect: () => { state.moral -= 5; },
-        choices: [
-          { text: "A. 一本正经：“看，连狗都识货，不好意思拿您的了。”", next: "street" },
-          { text: "B. 趁狗跑了，立刻跟着狗一起跑", next: "street" }
-        ]
-      },
-      uncle: {
-        text: `老板娘愣住三秒，随后抄起擀面杖：“好啊，二大爷！那今天连本带利一块算！”\n你被追出三条街，意外捡到路边一个沉甸甸的钱袋。`,
-        effect: () => { state.money += 15; state.moral -= 5; },
-        choices: [
-          { text: "把钱袋揣进怀里，继续浪迹江湖", next: "street" }
-        ]
-      },
-      fight: {
-        text: `你冲上去一通王八拳，光头大汉竟然被你打懵了。\n他捂住脸哭道：“二十年了，终于有人肯陪我切磋了！”\n原来他是江湖第一帮派的二当家，硬塞给你五两银子当陪练费。`,
-        effect: () => { state.money += 5; state.martial += 4; },
-        choices: [
-          { text: "收下银子，潇洒离开客栈", next: "street" }
-        ]
-      },
-      street: {
-        text: `你逃到长安大街，肚子饿得咕咕叫。\n前面支着一个算命摊，招牌写着：“不准不要钱，准了倒贴钱。”\n算命瞎子正冲你招手：“少侠，我看你印堂发黑，头顶隐隐有韭菜之光。”`,
-        choices: [
-          { text: "A. 坐下算命，顺便看看能不能倒赚一笔", next: "fortune" },
-          { text: "B. 去旁边比武招亲擂台凑热闹", next: "arena" },
-          { text: "C. 去桥洞底下应聘丐帮临时工", next: "beggar" }
-        ]
-      },
-      fortune: {
-        text: `你刚坐下，瞎子一拍大腿：“你命里缺钱啊！”\n你：“废话，这还用算？”\n瞎子尴尬一笑：“那我再算算姻缘……你命里缺对象，要不我把我闺女介绍给你？她可是江湖第一母老虎。”`,
-        effect: () => { state.moral -= 5; },
-        choices: [
-          { text: "A. 婉拒：“大侠不必了，我命里缺的是清静。”", next: "arena" },
-          { text: "B. 好奇问一句：“你闺女给多少嫁妆？”", next: "tiger_wife" }
-        ]
-      },
-      tiger_wife: {
-        text: `瞎子伸出五根手指：“倒贴五十两，外加三亩水田！”\n你当场心动。\n下一秒，一个身高八尺、手提两把大铁锤的姑娘从天而降：“爹！你又拿我骗彩礼？！”\n你吓得连夜练成轻功。`,
-        effect: () => { state.martial += 5; state.moral -= 10; },
-        choices: [
-          { text: "溜到擂台那边躲躲", next: "arena" }
-        ]
-      },
-      arena: {
-        text: `擂台之上，恶霸正在叫嚣：“谁敢上来？打赢我，赏银百两，还能娶走知府千金！”\n台下众人纷纷后退，因为那恶霸重达三百斤，手里还拿着两把大葱。\n知府千金在楼上用扇子遮脸，小声冲你比口型：“救、命、啊——”`,
-        choices: [
-          { text: "A. 跳上擂台，用嘴遁感化他", next: "talk_boss" },
-          { text: "B. 捡起一块香蕉皮，发动暗器", next: "banana" },
-          { text: "C. 假装肚子疼，原地躺下", next: "faint" }
-        ]
-      },
-      talk_boss: {
-        text: `你跳上台，拱手道：“兄台，大葱蘸酱固然好吃，但你拿它当兵器，考虑过大葱的感受吗？”\n恶霸一愣，嚎啕大哭：“其实我不想打架，我娘非让我来相亲！”\n最后你们俩蹲在擂台边，一起吃大葱聊人生。`,
-        effect: () => { state.moral += 15; state.money += 10; },
-        choices: [
-          { text: "和平收场，领赏银去", next: "ending_good" }
-        ]
-      },
-      banana: {
-        text: `你使出“天外飞蕉”，香蕉皮精准落在恶霸脚下。\n恶霸脚底一滑，三百斤的身躯腾空而起，刚好砸翻了台下的算命摊。\n全场震惊：“好一招借力打力！”`,
-        effect: () => { state.martial += 8; state.money += 20; },
-        choices: [
-          { text: "趁乱摆个宗师造型", next: "ending_master" }
-        ]
-      },
-      faint: {
-        text: `你刚躺下，恶霸以为你碰瓷，吓得赶紧跳下擂台跑了。\n全场欢呼：“少侠不战而屈人之兵！”\n知府千金扔下一锭银子：“赏给这位碰瓷奇才。”`,
-        effect: () => { state.money += 30; state.moral -= 15; },
-        choices: [
-          { text: "揣好银子，低调离场", next: "ending_trick" }
-        ]
-      },
-      beggar: {
-        text: `桥洞底下，丐帮长老打量你：“想入帮？先展示才艺。”\n你掏出生锈铁剑，正想舞一段，结果铁剑掉地上砸了自己的脚。\n长老热泪盈眶：“好！这惨劲儿，天生就是吃这碗饭的！”`,
-        effect: () => { state.money += 2; state.moral -= 20; },
-        choices: [
-          { text: "正式加入丐帮，开启摆烂人生", next: "ending_beggar" }
-        ]
-      },
-      ending_good: {
-        text: `【结局：江湖和事佬】\n你靠嘴皮子化解擂台风波，恶霸请你吃了三天大葱卷饼。\n虽然没发财，但江湖上多了一个传说：有位少侠，靠聊天差点统一武林。\n（银两：${state.money}，武功：${state.martial}，节操：${state.moral}）`,
-        ending: true
-      },
-      ending_master: {
-        text: `【结局：香蕉皮宗师】\n你凭借一块香蕉皮名震长安，江湖人称“蕉下客”。\n各大门派纷纷派人去菜市场收购香蕉，导致江南香蕉价格暴涨。\n（银两：${state.money}，武功：${state.martial}，节操：${state.moral}）`,
-        ending: true
-      },
-      ending_trick: {
-        text: `【结局：碰瓷界新星】\n你躺着赚了三十两，震惊整个知府衙门。\n从此长安城多了一条规矩：比武之前先确认对手有没有旧伤。\n（银两：${state.money}，武功：${state.martial}，节操：${state.moral}）`,
-        ending: true
-      },
-      ending_beggar: {
-        text: `【结局：丐帮荣誉摸鱼王】\n你成功加入丐帮，每天晒太阳、啃烧饼、给人讲穿越故事。\n皇帝微服私访听到你的故事，笑到龙冠掉地，封你为“御前搞笑艺人”。\n（银两：${state.money}，武功：${state.martial}，节操：${state.moral}）`,
-        ending: true
+  <div class="items">
+    <span id="itemPancake">🥞 煎饼：有</span>
+    <span id="itemSword">🗡️ 铁剑：有</span>
+    <span id="itemScallion">🧅 大葱：无</span>
+    <span id="itemManual">📜 假秘籍：无</span>
+    <span id="itemStaff">🎋 竹竿：无</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="scene-tag" id="sceneTag">悦来客栈</div>
+    <img id="portraitImg" class="portrait" style="display:none" alt="立绘" />
+  </div>
+
+  <!-- 剧情对话框 -->
+  <div class="dialog" id="dialogBox">
+    <div class="speaker">
+      <span id="speakerName">旁白</span>
+      <span class="mood" id="moodText">鸡飞狗跳</span>
+    </div>
+    <div class="narrative" id="narrativeText"></div>
+    <div class="dialogue" id="dialogueText"></div>
+  </div>
+
+  <!-- 战斗面板 -->
+  <div class="battle-box" id="battleBox">
+    <div class="battle-head">
+      <span id="enemyName">对手</span>
+      <span id="turnTag">第 1 回合</span>
+    </div>
+    <div class="hp-row enemy-hp">
+      <span>敌方气势</span>
+      <div class="hp-bar"><div class="hp-fill" id="enemyHpFill"></div></div>
+      <span id="enemyHpText">60/60</span>
+    </div>
+    <div class="hp-row">
+      <span>少侠体力</span>
+      <div class="hp-bar"><div class="hp-fill" id="playerHpFill"></div></div>
+      <span id="playerHpText">100/100</span>
+    </div>
+    <div class="intent" id="intentBox">对手正在观察你……</div>
+    <div class="battle-log" id="battleLog"></div>
+    <div class="battle-actions">
+      <button class="atk-btn" onclick="battleAction('attack')">⚔️ 攻击</button>
+      <button class="def-btn" onclick="battleAction('defend')">🛡️ 防御/抱头</button>
+      <button class="bluff-btn" onclick="battleAction('bluff')">🗣️ 糊弄嘴炮</button>
+      <button class="item-btn" onclick="battleAction('weapon')">🎒 亮兵器/道具</button>
+      <button class="item-btn" onclick="battleAction('flee')" style="grid-column:span 2;background:#3a2a2a;border-color:#7a5050">🏃 认输/装死跑路</button>
+    </div>
+  </div>
+
+  <div class="choices" id="choicesBox"></div>
+  <div class="hint" id="hintBox">点击选项推进 · 遇到战斗可用攻防/嘴炮/武器</div>
+</div>
+
+<div class="modal" id="imgModal">
+  <div class="modal-card">
+    <h2>更换图片</h2>
+    <div style="margin-bottom:12px">
+      <label style="display:block;margin-bottom:5px;color:#d8c0a6">立绘（默认读仓库 char.jpg）</label>
+      <input type="file" accept="image/*" onchange="uploadPortrait(event)" />
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="display:block;margin-bottom:5px;color:#d8c0a6">背景（默认读仓库 bg.jpg）</label>
+      <input type="file" accept="image/*" onchange="uploadBg(event)" />
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+      <button onclick="resetImgs()">恢复仓库默认图</button>
+      <button onclick="closeM('imgModal')" style="background:#d48c3a;border-color:#d48c3a;color:#fff">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="endingModal">
+  <div class="modal-card">
+    <h2>江湖结局图鉴</h2>
+    <div class="ending-list" id="endingList"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button onclick="closeM('endingModal')" style="background:#d48c3a;border-color:#d48c3a;color:#fff">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ENDINGS = {
+  end_good: "【江湖和事佬】靠嘴皮子平息正邪大战，成立江湖调解委员会。",
+  end_master: "【蕉下客宗师】大葱+铁剑打遍天下，江南大葱价格暴涨。",
+  end_trick: "【碰瓷界新星】打架不行但躺得快，躺着赚银子。",
+  end_beggar: "【丐帮摸鱼王】加入丐帮混吃等死，被封御前搞笑艺人。",
+  end_secret: "【糊弄学祖师】把假秘籍和客栈打包成江湖第一股。"
+};
+
+const S = {
+  node: "c1_1", ch: 1, money: 0, martial: 5, moral: 60, bluff: 10,
+  items: { pancake:true, sword:true, scallion:false, manual:false, staff:false },
+  portrait: localStorage.getItem("jh_portrait") || "",
+  bg: localStorage.getItem("jh_bg") || "",
+  unlocked: JSON.parse(localStorage.getItem("jh_unlocked") || "[]")
+};
+
+const el = {
+  app: document.getElementById("app"),
+  chapterTag: document.getElementById("chapterTag"),
+  moneyNum: document.getElementById("moneyNum"),
+  martialNum: document.getElementById("martialNum"),
+  moralNum: document.getElementById("moralNum"),
+  bluffNum: document.getElementById("bluffNum"),
+  itemPancake: document.getElementById("itemPancake"),
+  itemSword: document.getElementById("itemSword"),
+  itemScallion: document.getElementById("itemScallion"),
+  itemManual: document.getElementById("itemManual"),
+  itemStaff: document.getElementById("itemStaff"),
+  sceneTag: document.getElementById("sceneTag"),
+  stage: document.getElementById("stage"),
+  portraitImg: document.getElementById("portraitImg"),
+  speakerName: document.getElementById("speakerName"),
+  moodText: document.getElementById("moodText"),
+  narrativeText: document.getElementById("narrativeText"),
+  dialogueText: document.getElementById("dialogueText"),
+  dialogBox: document.getElementById("dialogBox"),
+  battleBox: document.getElementById("battleBox"),
+  choicesBox: document.getElementById("choicesBox"),
+  hintBox: document.getElementById("hintBox"),
+  enemyName: document.getElementById("enemyName"),
+  turnTag: document.getElementById("turnTag"),
+  enemyHpFill: document.getElementById("enemyHpFill"),
+  enemyHpText: document.getElementById("enemyHpText"),
+  playerHpFill: document.getElementById("playerHpFill"),
+  playerHpText: document.getElementById("playerHpText"),
+  intentBox: document.getElementById("intentBox"),
+  battleLog: document.getElementById("battleLog")
+};
+
+/* ================= 战斗配置 ================= */
+const ENEMIES = {
+  bully: {
+    name: "三百斤大葱恶霸",
+    maxHp: 70,
+    onWin: "c3_arena2",
+    onLose: "c3_lose",
+    intents: [
+      { type: "normal", name: "大葱横扫", dmg: 12, tip: "恶霸挥舞两把大葱，准备【大葱横扫】！" },
+      { type: "charge", name: "泰山压顶", dmg: 26, tip: "⚠️ 恶霸深吸一口气，准备蓄力大招【泰山压顶】！建议防御、用大葱呛他或竹竿打断！" }
+    ]
+  },
+  dartBoss: {
+    name: "威远黑镖总镖头",
+    maxHp: 85,
+    onWin: "c4_win",
+    onLose: "c4_lose",
+    intents: [
+      { type: "normal", name: "黑虎掏心", dmg: 14, tip: "总镖头亮出短刀，准备【黑虎掏心】。" },
+      { type: "charge", name: "阴险飞镖阵", dmg: 28, tip: "⚠️ 总镖头摸向腰间暗器，准备【阴险飞镖阵】！快防御或用竹竿打断！" }
+    ]
+  },
+  monk: {
+    name: "横肉大和尚",
+    maxHp: 95,
+    onWin: "c6_win",
+    onLose: "c6_lose",
+    intents: [
+      { type: "normal", name: "禅杖横扫", dmg: 15, tip: "大和尚挥起禅杖，准备【禅杖横扫】。" },
+      { type: "charge", name: "狮子吼·震耳版", dmg: 30, tip: "⚠️ 大和尚气沉丹田，准备【狮子吼】！防御/塞大葱/糊弄打断！" }
+    ]
+  }
+};
+
+let B = null; // 当前战斗状态
+
+/* ================= 剧情节点 ================= */
+const SCENES = {
+c1_1: {
+  ch:1, chapter:"第一章·半张煎饼抵三天房钱", scene:"悦来客栈·大堂", mood:"鸡飞狗跳",
+  n:`你穿成了武侠话本里的穷剑客。手里一把生锈铁剑，怀里半张硬得能防身的煎饼，还欠着悦来客栈三天饭钱。\n老板娘拎着鸡毛掸子走来：“客官，今儿这账，是结现银还是留条腿？”`,
+  d:`“别装死！老娘数到三！”`, o:``,
+  chs:[
+    {t:"A. 装失忆：“我是谁？我在哪？我是秦始皇吗？”", n:"c1_2", m:-5, bl:5},
+    {t:"B. 拔铁剑耍一套“食堂抢饭剑法”抵债", n:"c1_2", ma:2, bl:3},
+    {t:"C. 把半张煎饼拍桌上：“西域玄铁大饼，先押着！”", n:"c1_2", m:-8, bl:8}
+  ]
+},
+c1_2: {
+  ch:1, chapter:"第一章·跑路去长安街", scene:"长安大街", mood:"逃出生天",
+  n:`趁老板娘被整懵，你撒腿冲出客栈。长安街左边算命摊“不准不要钱”，中间比武招亲擂台，右边桥洞丐帮正晒太阳。`,
+  d:`【系统：没钱没武功，但你有嘴，江湖糊弄学开启。】`, o:``,
+  chs:[
+    {t:"A. 去算命摊倒赚一笔", n:"c2_fortune", bl:5},
+    {t:"B. 直接去比武招亲擂台", n:"c2_arena", ma:2},
+    {t:"C. 去桥洞应聘丐帮临时工", n:"c2_beggar", m:-10, bl:3},
+    {t:"D. 先把半张煎饼啃了补充体力（需要煎饼）", n:"c2_eat", req:{pancake:true}, hiddenTip:"✨隐藏：干饭"}
+  ]
+},
+c2_eat: {
+  ch:2, chapter:"第二章·干饭送竹竿", scene:"长安街角", mood:"硌牙",
+  n:`你把煎饼啃了，差点崩掉门牙。旁边老道盯着油纸咽口水：“能分我一口纸吗？”\n你递过油纸，老道热泪盈眶塞你一根油光水滑竹竿：“此乃丐帮信物，结个善缘！”`,
+  d:`【获得道具：竹竿打狗棒】`, o:``,
+  chs:[
+    {t:"A. 拿竹竿去擂台凑热闹", n:"c2_arena", item:"staff"},
+    {t:"B. 去算命摊", n:"c2_fortune", item:"staff"}
+  ]
+},
+c2_fortune: {
+  ch:2, chapter:"第二章·不准不要钱", scene:"算命摊", mood:"故弄玄虚",
+  n:`瞎子一拍桌：“少侠印堂发黑，头顶有韭菜之光！我闺女待字闺中，倒贴五十两！”\n一个身高八尺提双锤的姑娘站起来：“爹你又卖我？”`,
+  d:`双锤姑娘抡锤就要试你人品。`, o:``,
+  chs:[
+    {t:"A. 婉拒：“我命里缺清静！”", n:"c2_fortune2", m:5},
+    {t:"B. 眼睛一亮：“五十两能细谈！”", n:"c2_fortune2", money:10, bl:6},
+    {t:"C. 拿竹竿装丐帮长老：“本长老法号不娶！”", n:"c2_fortune2", req:{staff:true}, hiddenTip:"✨隐藏：竹竿装长老", item:"staff"}
+  ]
+},
+c2_fortune2: {
+  ch:2, chapter:"第二章·误打误撞练轻功", scene:"长安街口", mood:"逃命",
+  n:`你绕算命摊跑出残影，误打误撞练出点轻功皮毛，甩掉双锤姑娘，停在擂台边。`,
+  d:`【武功+3】`, o:``,
+  chs:[{t:"A. 去看比武招亲", n:"c2_arena", ma:3}]
+},
+c2_beggar: {
+  ch:2, chapter:"第二章·丐帮面试", scene:"桥洞", mood:"摆烂",
+  n:`长老让你展示才艺。你举铁剑一舞，剑头掉了砸自己脚面。\n长老拍腿：“好！这惨劲儿，天生吃这碗饭！”`,
+  d:`【获得道具：竹竿打狗棒】`, o:``,
+  chs:[
+    {t:"A. 入帮混饭，然后去擂台看热闹", n:"c2_arena", m:-10, item:"staff"},
+    {t:"B. 拿竹竿就跑", n:"c2_arena", m:-5, item:"staff"}
+  ]
+},
+c2_arena: {
+  ch:3, chapter:"第三章·三百斤大葱恶霸", scene:"比武擂台", mood:"锣鼓喧天",
+  n:`擂台上三百斤恶霸拎两把大葱叫嚣：“打赢我，赏银百两，娶知府千金！”\n千金在楼上比口型：“救、命、啊——”`,
+  d:`恶霸怒吼：“还有谁！”`, o:``,
+  chs:[
+    {t:"A. 跳上台跟他硬碰硬打一场！（进入攻防战斗）", n:"BATTLE:bully", ma:3},
+    {t:"B. 不打架，捡香蕉皮用嘴遁/碰瓷智取", n:"c3_smart", bl:8, m:3, money:15}
+  ]
+},
+c3_smart: {
+  ch:3, chapter:"第三章·不战而屈人之兵", scene:"擂台", mood:"全场震惊",
+  n:`你一番骚操作，恶霸脚滑自己摔下台，哭着把两把大葱塞你手里：“兄弟，你太能扯了！”\n知府千金扔下一锭银子。`,
+  d:`【获得大葱、银两】`, o:``,
+  chs:[{t:"A. 潇洒下台", n:"c4_1", money:20, item:"scallion", bl:5}]
+},
+c3_arena2: {
+  ch:3, chapter:"第三章·打服三百斤恶霸", scene:"擂台", mood:"气喘吁吁但爽",
+  n:`恶霸被你揍得鼻青脸肿，跪地抱拳：“大哥别打了！这两把大葱送您当兵器！以后您就是我亲哥！”\n知府千金笑得直拍栏杆，赏银二十两。`,
+  d:`【战斗胜利！获得大葱、银两+20，武功提升】`, o:``,
+  chs:[{t:"A. 收下战利品下台", n:"c4_1", money:20, item:"scallion", ma:4, bl:6}]
+},
+c3_lose: {
+  ch:3, chapter:"第三章·被大葱拍飞", scene:"擂台边", mood:"鼻青脸肿",
+  n:`你被恶霸两把大葱拍下擂台，躺在地上装死。\n恶霸挠头：“这就倒了？”全场嘘声一片。\n不过你趁乱顺走了他掉地上的一根大葱。`,
+  d:`【战斗失败：损失5两，但捡到大葱】`, o:``,
+  chs:[{t:"A. 拍拍灰爬起来继续混", n:"c4_1", money:-5, item:"scallion", m:-5}]
+},
+c4_1: {
+  ch:4, chapter:"第四章·误入黑店镖局", scene:"威远镖局", mood:"阴森",
+  n:`你晃到郊外，看见威远镖局招临时镖头，一天二两。进去发现镖师个个凶神恶煞，后院蒙黑布镖车不对劲。\n总镖头拍你肩：“兄弟，押一趟，分你十两。”`,
+  d:`【你总觉得这镖不正经。】`, o:``,
+  chs:[
+    {t:"A. 有钱不赚王八蛋，直接接镖", n:"c4_2", money:5, m:-5},
+    {t:"B. 掏出大葱拍桌：“我大葱派只接正经镖！”", n:"c4_2", req:{scallion:true}, hiddenTip:"✨隐藏：大葱镇场"}
+  ]
+},
+c4_2: {
+  ch:4, chapter:"第四章·山道劫镖竟是熟人", scene:"山道", mood:"黄沙漫天",
+  n:`半路跳出蒙面劫匪，领头一扯面巾——正是大葱恶霸：“恩公？你咋改行押黑镖了？”\n总镖头脸色一变：“抄家伙！”`,
+  d:`总镖头亮刀扑来，必须打一场！`, o:``,
+  chs:[
+    {t:"A. 迎战总镖头！（进入攻防战斗）", n:"BATTLE:dartBoss", ma:3},
+    {t:"B. 趁乱抱头蹲下装临时工", n:"c4_lose", m:-5, bl:4}
+  ]
+},
+c4_win: {
+  ch:4, chapter:"第四章·端了黑镖局", scene:"山道", mood:"扬眉吐气",
+  n:`总镖头被你揍得跪地求饶，黑镖车一掀开全是赃物。恶霸兄弟帮着你把镖局端了，分了你十五两。`,
+  d:`【战斗胜利！银两+15，武功+4，节操回升】`, o:``,
+  chs:[{t:"A. 揣银子去鬼市淘宝", n:"c5_1", money:15, ma:4, m:10}]
+},
+c4_lose: {
+  ch:4, chapter:"第四章·被打成临时工", scene:"山道", mood:"狼狈",
+  n:`你被总镖头一脚踹进草丛，装死躲过一劫。恶霸兄弟救下你，塞了两块碎银。`,
+  d:`【战斗失败：银两+2，灰头土脸】`, o:``,
+  chs:[{t:"A. 去鬼市压压惊", n:"c5_1", money:2, m:-3}]
+},
+c5_1: {
+  ch:5, chapter:"第五章·地摊假秘籍", scene:"长安鬼市", mood:"人声鼎沸",
+  n:`摊主拉住你：“少侠骨骼清奇，《绝世神功》十两卖你！”\n翻开第一页：《如何把白菜炒出肉味》。`,
+  d:`摊主：“大隐隐于市！厨艺兼内功！”`, o:``,
+  chs:[
+    {t:"A. 花十两买下赌它是宝", n:"c5_2", money:-10, item:"manual"},
+    {t:"B. 砍价到一两买下", n:"c5_2", money:-1, item:"manual", bl:8},
+    {t:"C. 不买，抄下菜谱", n:"c5_2", bl:4}
+  ]
+},
+c5_2: {
+  ch:5, chapter:"第五章·白菜炒出肉味", scene:"悦来客栈后厨", mood:"真香",
+  n:`你借后厨炒白菜，香飘三条街。后院劈柴老头尝一口眼神一凛：“百味归一功！老夫前武林盟主，可愿学两招？”`,
+  d:`老头捋须：“拜师，或者加钱。”`, o:``,
+  chs:[
+    {t:"A. 纳头便拜", n:"c6_1", ma:8},
+    {t:"B. 先端走白菜：“拜师可以，得加钱。”", n:"c6_1", ma:5, money:10, bl:5}
+  ]
+},
+c6_1: {
+  ch:6, chapter:"第六章·武林大会海选", scene:"嵩山脚下", mood:"人山人海",
+  n:`师父一脚把你踹去武林大会：“糊弄个名次回来！”\n你抽到满脸横肉大和尚，禅杖比你人高。`,
+  d:`大和尚：“施主请。”`, o:``,
+  chs:[
+    {t:"A. 跟他打一场！（进入攻防战斗）", n:"BATTLE:monk", ma:3},
+    {t:"B. 直接抱拳认输但求合影", n:"c6_lose", bl:5},
+    {t:"C. 用大葱/假秘籍/竹竿花式整活智取", n:"c6_win", bl:10, m:3}
+  ]
+},
+c6_win: {
+  ch:6, chapter:"第六章·混进十六强", scene:"擂台边", mood:"玄学晋级",
+  n:`大和尚被你整得服气认输，裁判揉眼：“算你赢！”你稀里糊涂进十六强，台下还有小姑娘喊加油。`,
+  d:`【糊弄值大涨，武功提升】`, o:``,
+  chs:[{t:"A. 挥手享受明星待遇", n:"c7_1", bl:6, ma:4}]
+},
+c6_lose: {
+  ch:6, chapter:"第六章·被禅杖挑飞", scene:"擂台外", mood:"灰头土脸",
+  n:`你被一禅杖挑飞进观众席，砸翻一筐萝卜。全场哄笑，但你脸皮厚，爬起来拍拍土，还是混进了复活赛。`,
+  d:`【战斗失败：损失3两医药费】`, o:``,
+  chs:[{t:"A. 继续混", n:"c7_1", money:-3, bl:3}]
+},
+c7_1: {
+  ch:7, chapter:"第七章·正邪两道都来递话", scene:"嵩山客栈", mood:"暗流涌动",
+  n:`进了十六强，正道让你认输保平安，魔教妖女让你加入给撑腰。`,
+  d:`你坐中间啃鸡腿：这江湖也没那么难混。`, o:``,
+  chs:[
+    {t:"A. 两边先答应，看谁给得多", n:"c7_2", bl:8, m:-8, money:10},
+    {t:"B. 拉两边一起吃火锅提议团建", n:"c7_2", bl:10, m:3}
+  ]
+},
+c7_2: {
+  ch:7, chapter:"第七章·八强赛嗑瓜子妖女", scene:"比武台", mood:"香风阵阵",
+  n:`红衣妖女边嗑瓜子边笑：“逗笑我，我就认输。”`,
+  d:`“开始你的表演。”`, o:``,
+  chs:[
+    {t:"A. 讲穿越前冷笑话", n:"c8_1", bl:8},
+    {t:"B. 大葱吹唢呐", n:"c8_1", req:{scallion:true}, bl:10, hiddenTip:"✨隐藏：大葱唢呐"},
+    {t:"C. 把菜谱念成情诗", n:"c8_1", req:{manual:true}, bl:9, hiddenTip:"✨隐藏：菜谱情诗"}
+  ]
+},
+c8_1: {
+  ch:8, chapter:"第八章·决赛前夜正邪对峙", scene:"嵩山广场", mood:"剑拔弩张",
+  n:`妖女笑到认输，你进四强。决赛前夜，正道盟主和魔教教主广场对峙，眼看火并，两边都喊：“少侠你站哪边？”`,
+  d:`【全场几百双眼睛盯着你。】`, o:``,
+  chs:[
+    {t:"A. 掏大葱当话筒：“大家先别打，听我说两句！”", n:"c9_1", req:{scallion:true}, bl:12, hiddenTip:"✨隐藏：大葱话筒"},
+    {t:"B. 硬着头皮讲道理劝和", n:"c9_1", m:8, bl:5},
+    {t:"C. 假秘籍拍卖：“谁先停手卖给谁！”", n:"c9_1", req:{manual:true}, bl:15, money:20, hiddenTip:"✨隐藏：奇货可居"}
+  ]
+},
+c9_1: {
+  ch:9, chapter:"第九章·把大战变成招商会", scene:"嵩山广场", mood:"离谱至极",
+  n:`你站中间：“打架多没意思，不如搞江湖连锁客栈！正道出人，魔教出药，丐帮宣传，我出商业模式！”\n全场安静，正道盟主开始算账，魔教教主竟觉有道理。`,
+  d:`有人嘀咕：“好像比抢地盘划算？”`, o:``,
+  chs:[
+    {t:"A. 宣布成立江湖调解委员会", n:"c10_1", bl:10, m:10},
+    {t:"B. 拍卖假秘籍筹资", n:"c10_1", req:{manual:true}, money:40, bl:10},
+    {t:"C. 请大家吃大葱炒白菜冷静", n:"c10_1", req:{scallion:true}, ma:3, bl:8}
+  ]
+},
+c10_1: {
+  ch:10, chapter:"第十章·江湖第一忽悠", scene:"嵩山主位", mood:"春风得意",
+  n:`正邪两派真坐下来讨论分红了。你面前金银令牌锦旗堆成山。江湖传言：“别跟那位少侠讲道理，他能把你忽悠成股份制。”`,
+  d:`【终局抉择将至】`, o:``,
+  chs:[
+    {t:"A. 留下来当和事佬", n:"c11_1", bl:5},
+    {t:"B. 带着钱归隐开饭馆", n:"c11_1", money:30},
+    {t:"C. 再忽悠一波大的", n:"c11_1", bl:12, m:-10}
+  ]
+},
+c11_1: {
+  ch:11, chapter:"第十一章·终局：你想成为什么", scene:"嵩山屋顶", mood:"月色正好",
+  n:`夜里你坐屋顶，怀里揣着大葱、假秘籍、竹竿和一兜银子。明天怎么收场？`,
+  d:`【选择你的江湖结局】`, o:``,
+  chs:[
+    {t:"A. 当江湖和事佬 → 江湖和事佬", n:"end_good", m:10, bl:5},
+    {t:"B. 靠大葱铁剑威震武林 → 蕉下客宗师", n:"end_master", ma:5, bl:8, req:{scallion:true}, hiddenTip:"✨隐藏：宗师之路"},
+    {t:"C. 原地躺平碰瓷各大掌门 → 碰瓷界新星", n:"end_trick", m:-15, money:50, bl:8},
+    {t:"D. 拿竹竿回丐帮当长老 → 丐帮摸鱼王", n:"end_beggar", req:{staff:true}, bl:5, hiddenTip:"✨隐藏：丐帮归宿"},
+    {t:"E. 假秘籍打包上市 → 糊弄学祖师", n:"end_secret", req:{manual:true}, money:60, bl:15, hiddenTip:"✨隐藏：商业鬼才"}
+  ]
+},
+end_good: {
+  ch:12, chapter:"第十二章·结局：江湖和事佬", scene:"江湖调解委员会", mood:"皆大欢喜",
+  n:`你成立江湖调解委员会，正邪每月开联席会，吵急了拉你讲段子冷静。谁见你都递糖葫芦：“少侠帮劝劝隔壁掌门呗。”`,
+  d:`【结局达成：江湖和事佬】`, o:``, ending:"end_good",
+  chs:[{t:"重新闯荡江湖", n:"c1_1"}]
+},
+end_master: {
+  ch:12, chapter:"第十二章·结局：蕉下客宗师", scene:"武林名人堂", mood:"威名远扬",
+  n:`你凭大葱加铁剑打遍武林，江湖人称蕉下客。江南大葱价格暴涨，你每天签名签到手抽筋。`,
+  d:`【结局达成：蕉下客宗师】`, o:``, ending:"end_master",
+  chs:[{t:"重新闯荡江湖", n:"c1_1"}]
+},
+end_trick: {
+  ch:12, chapter:"第十二章·结局：碰瓷界新星", scene:"长安街口", mood:"躺着赚钱",
+  n:`你开创江湖碰瓷学，专挑大人物比武往地上一躺。各大掌门见你绕道走，生怕赔得裤衩不剩。`,
+  d:`【结局达成：碰瓷界新星】`, o:``, ending:"end_trick",
+  chs:[{t:"重新闯荡江湖", n:"c1_1"}]
+},
+end_beggar: {
+  ch:12, chapter:"第十二章·结局：丐帮摸鱼王", scene:"丐帮总舵", mood:"晒太阳",
+  n:`你回丐帮当荣誉长老，每天晒太阳讲穿越故事。皇上微服听到笑掉龙冠，封你御前搞笑艺人。`,
+  d:`【结局达成：丐帮摸鱼王】`, o:``, ending:"end_beggar",
+  chs:[{t:"重新闯荡江湖", n:"c1_1"}]
+},
+end_secret: {
+  ch:12, chapter:"第十二章·结局：糊弄学祖师", scene:"江湖集团总部", mood:"财源滚滚",
+  n:`你把假秘籍和连锁客栈打包成江湖第一股，魔教教主都入股。武林大会改年度股东大会，你挥手：“明年开到朝廷去！”`,
+  d:`【结局达成：糊弄学祖师】`, o:``, ending:"end_secret",
+  chs:[{t:"重新闯荡江湖", n:"c1_1"}]
+}
+};
+
+/* ================= 战斗逻辑 ================= */
+function startBattle(enemyKey){
+  const cfg = ENEMIES[enemyKey];
+  B = {
+    key: enemyKey, cfg,
+    enemyHp: cfg.maxHp, enemyMax: cfg.maxHp,
+    playerHp: 100, playerMax: 100,
+    turn: 1,
+    intent: cfg.intents[0],
+    stunned: false,
+    guard: false,
+    log: [`⚔️ 遭遇【${cfg.name}】！`]
+  };
+  el.dialogBox.style.display = "none";
+  el.battleBox.style.display = "flex";
+  el.choicesBox.style.display = "none";
+  el.hintBox.textContent = "回合制攻防：看敌人出招预警，选择攻击/防御/糊弄/亮兵器！";
+  renderBattle();
+}
+
+function renderBattle(){
+  if(!B) return;
+  el.enemyName.textContent = `对手：${B.cfg.name}`;
+  el.turnTag.textContent = `第 ${B.turn} 回合`;
+  el.enemyHpFill.style.width = Math.max(0, B.enemyHp / B.enemyMax * 100) + "%";
+  el.enemyHpText.textContent = `${Math.max(0,B.enemyHp)}/${B.enemyMax}`;
+  el.playerHpFill.style.width = Math.max(0, B.playerHp / B.playerMax * 100) + "%";
+  el.playerHpText.textContent = `${Math.max(0,B.playerHp)}/${B.playerMax}`;
+  el.intentBox.textContent = B.stunned ? "敌人被整懵了，本回合无法出招！" : B.intent.tip;
+  el.intentBox.className = "intent" + (B.intent.type === "charge" && !B.stunned ? " danger" : "");
+  el.battleLog.innerHTML = B.log.slice(-8).map(t=>`<div>${t}</div>`).join("");
+  el.battleLog.scrollTop = el.battleLog.scrollHeight;
+}
+
+function floatText(text){
+  const d = document.createElement("div");
+  d.className = "float-text";
+  d.textContent = text;
+  el.stage.appendChild(d);
+  setTimeout(()=>d.remove(), 850);
+}
+
+function battleAction(kind){
+  if(!B) return;
+  B.log.push(`—— 第 ${B.turn} 回合 ——`);
+  B.guard = false;
+
+  if(kind === "attack"){
+    let dmg = 8 + Math.floor(S.martial * 0.6) + Math.floor(Math.random()*6);
+    if(S.items.sword){
+      dmg += 4;
+      if(Math.random() < 0.18){
+        B.log.push(`🗡️ 你挥剑猛砍，结果生锈剑头飞出去砸了自己脚！`);
+        B.playerHp -= 5;
+        floatText("剑头掉了！-5");
+        dmg = Math.floor(dmg * 0.5);
       }
+    }
+    B.enemyHp -= dmg;
+    el.app.classList.add("shake");
+    setTimeout(()=>el.app.classList.remove("shake"), 280);
+    floatText(`-${dmg} 物理攻击`);
+    B.log.push(`⚔️ 你抡起家伙猛敲，造成 ${dmg} 点伤害！`);
+  }
+
+  if(kind === "defend"){
+    B.guard = true;
+    if(B.intent.type === "charge" && !B.stunned){
+      const counter = 10 + Math.floor(S.bluff * 0.3);
+      B.enemyHp -= counter;
+      B.log.push(`🛡️ 你精准防御，还顺势原地一躺碰瓷，反弹了 ${counter} 点伤害！敌人气得直跳脚！`);
+      floatText(`完美防反 -${counter}`);
+    } else {
+      B.log.push(`🛡️ 你抱头蹲防，摆出“你打死我吧反正我没钱”的架势，本回合减伤。`);
+    }
+  }
+
+  if(kind === "bluff"){
+    let dmg = 5 + Math.floor(S.bluff * 0.25) + Math.floor(Math.random()*5);
+    B.enemyHp -= dmg;
+    floatText(`-${dmg} 精神攻击`);
+    B.log.push(`🗣️ 你开始一本正经胡说八道，把敌人绕得脑仁疼，造成 ${dmg} 点精神伤害！`);
+    if(Math.random() < 0.35){
+      B.stunned = true;
+      B.log.push(`🌀 敌人被你的嘴炮绕晕了，下回合无法行动！`);
+    }
+  }
+
+  if(kind === "weapon"){
+    if(S.items.scallion){
+      let dmg = 12 + Math.floor(Math.random()*6);
+      B.enemyHp -= dmg;
+      B.stunned = true;
+      B.log.push(`🧅 你掏出大葱怼到敌人鼻子底下猛晃！辣眼呛鼻造成 ${dmg} 点伤害，敌人当场泪流满面，眩晕一回合！`);
+      floatText(`葱味暴击 -${dmg}`);
+    } else if(S.items.staff){
+      let dmg = 11 + Math.floor(Math.random()*5);
+      B.enemyHp -= dmg;
+      if(B.intent.type === "charge") B.stunned = true;
+      B.log.push(`🎋 你抡起竹竿打狗棒当头一棒！造成 ${dmg} 点伤害${B.stunned?"，成功打断敌人蓄力！":""}`);
+      floatText(`竹竿敲头 -${dmg}`);
+    } else if(S.items.manual){
+      let dmg = 10;
+      B.enemyHp -= dmg;
+      B.stunned = true;
+      B.log.push(`📜 你把《白菜炒肉》假秘籍当板砖拍过去，还顺便念了一段菜谱，敌人CPU烧了！造成 ${dmg} 点伤害并眩晕！`);
+      floatText(`秘籍拍脸 -${dmg}`);
+    } else {
+      B.log.push(`🎒 你摸了摸口袋，只有一把生锈铁剑，还是用普通攻击吧！`);
+    }
+  }
+
+  if(kind === "flee"){
+    B.log.push(`🏃 你果断往地上一躺，开始装死碰瓷。`);
+    endBattle(false, true);
+    return;
+  }
+
+  if(B.enemyHp <= 0){
+    endBattle(true);
+    return;
+  }
+
+  // 敌人行动
+  if(B.stunned){
+    B.log.push(`💫 ${B.cfg.name} 还在发懵/揉眼睛，本回合跳过！`);
+    B.stunned = false;
+  } else {
+    let dmg = B.intent.dmg + Math.floor(Math.random()*4);
+    if(B.guard) dmg = Math.floor(dmg * 0.3);
+    if(kind === "bluff" && B.intent.type === "charge" && Math.random() < 0.3){
+      dmg = Math.floor(dmg * 0.5);
+      B.log.push(`🗣️ 你的骚话让敌人蓄力泄了一半！`);
+    }
+    B.playerHp -= dmg;
+    el.app.classList.add("shake");
+    setTimeout(()=>el.app.classList.remove("shake"), 280);
+    floatText(`你挨打 -${dmg}`);
+    B.log.push(`💥 ${B.cfg.name} 使出【${B.intent.name}】，你受到 ${dmg} 点伤害${B.guard?"（防御减伤）":""}！`);
+  }
+
+  if(B.playerHp <= 0){
+    endBattle(false);
+    return;
+  }
+
+  B.turn++;
+  const pool = B.cfg.intents;
+  B.intent = pool[B.turn % pool.length === 0 ? 1 : 0];
+  if(B.cfg.intents.length > 1){
+    B.intent = pool[Math.floor(Math.random()*pool.length)];
+  }
+  renderBattle();
+}
+
+function endBattle(win, fled=false){
+  const cfg = B.cfg;
+  const target = win ? cfg.onWin : cfg.onLose;
+  el.battleBox.style.display = "none";
+  el.dialogBox.style.display = "flex";
+  el.choicesBox.style.display = "flex";
+  el.hintBox.textContent = "点击选项推进 · 自动存档";
+  B = null;
+  if(fled){
+    goNode(cfg.onLose);
+  } else {
+    goNode(target);
+  }
+}
+
+/* ================= 通用逻辑 ================= */
+function unlockEnding(id){
+  if(!id) return;
+  if(!S.unlocked.includes(id)){
+    S.unlocked.push(id);
+    localStorage.setItem("jh_unlocked", JSON.stringify(S.unlocked));
+  }
+}
+function save(){
+  localStorage.setItem("jh_state", JSON.stringify({
+    node:S.node, ch:S.ch, money:S.money, martial:S.martial, moral:S.moral, bluff:S.bluff, items:S.items
+  }));
+}
+function loadImgs(){
+  if(!S.portrait){
+    const exts=["jpg","png","jpeg","webp","gif"];
+    let i=0; const im=new Image();
+    im.onload=()=>{S.portrait=im.src;updateUI();};
+    im.onerror=()=>{i++; if(i<exts.length) im.src="char."+exts[i];};
+    im.src="char."+exts[0];
+  }
+  if(!S.bg){
+    const exts=["jpg","png","jpeg","webp","gif"];
+    let i=0; const im=new Image();
+    im.onload=()=>{S.bg=im.src;updateUI();};
+    im.onerror=()=>{i++; if(i<exts.length) im.src="bg."+exts[i];};
+    im.src="bg."+exts[0];
+  }
+}
+function updateUI(){
+  const sc=SCENES[S.node];
+  if(!sc) return;
+  el.chapterTag.textContent="第"+(sc.ch||1)+"/12章";
+  el.moneyNum.textContent=S.money;
+  el.martialNum.textContent=S.martial;
+  el.moralNum.textContent=S.moral;
+  el.bluffNum.textContent=S.bluff;
+  el.sceneTag.textContent=sc.scene||"";
+  el.moodText.textContent=sc.mood||"";
+
+  el.itemPancake.textContent=S.items.pancake?"🥞 煎饼：有":"🥞 煎饼：无";
+  el.itemPancake.className=S.items.pancake?"on":"";
+  el.itemSword.textContent=S.items.sword?"🗡️ 铁剑：有":"🗡️ 铁剑：无";
+  el.itemSword.className=S.items.sword?"on":"";
+  el.itemScallion.textContent=S.items.scallion?"🧅 大葱：有":"🧅 大葱：无";
+  el.itemScallion.className=S.items.scallion?"on":"";
+  el.itemManual.textContent=S.items.manual?"📜 假秘籍：有":"📜 假秘籍：无";
+  el.itemManual.className=S.items.manual?"on":"";
+  el.itemStaff.textContent=S.items.staff?"🎋 竹竿：有":"🎋 竹竿：无";
+  el.itemStaff.className=S.items.staff?"on":"";
+
+  if(S.bg) el.stage.style.backgroundImage='url("'+S.bg+'")';
+  else el.stage.style.backgroundImage="linear-gradient(180deg,#35271a,#17100a)";
+  if(S.portrait){ el.portraitImg.src=S.portrait; el.portraitImg.style.display="block"; }
+  else el.portraitImg.style.display="none";
+
+  el.speakerName.textContent=sc.speaker||"旁白";
+  el.narrativeText.textContent=sc.n||"";
+  el.dialogueText.textContent=sc.d||"";
+
+  if(sc.ending) unlockEnding(sc.ending);
+
+  el.choicesBox.innerHTML="";
+  (sc.chs||[]).forEach(opt=>{
+    if(opt.req){
+      if(opt.req.pancake&&!S.items.pancake) return;
+      if(opt.req.scallion&&!S.items.scallion) return;
+      if(opt.req.manual&&!S.items.manual) return;
+      if(opt.req.staff&&!S.items.staff) return;
+      if(opt.req.sword&&!S.items.sword) return;
+    }
+    const b=document.createElement("button");
+    b.className="choice-btn"+(opt.req?" hidden-choice":"");
+    b.textContent=(opt.hiddenTip?opt.hiddenTip+" | ":"")+opt.t;
+    b.onclick=()=>go(opt);
+    el.choicesBox.appendChild(b);
+  });
+  save();
+}
+function go(opt){
+  if(typeof opt.money==="number") S.money+=opt.money;
+  if(typeof opt.ma==="number") S.martial=Math.max(0,Math.min(100,S.martial+opt.ma));
+  if(typeof opt.m==="number") S.moral=Math.max(0,Math.min(100,S.moral+opt.m));
+  if(typeof opt.bl==="number") S.bluff=Math.max(0,S.bluff+opt.bl);
+  if(opt.item) S.items[opt.item]=true;
+
+  if(opt.n && opt.n.startsWith("BATTLE:")){
+    const key = opt.n.split(":")[1];
+    save();
+    startBattle(key);
+    return;
+  }
+  if(opt.n==="c1_1"){
+    S.money=0; S.martial=5; S.moral=60; S.bluff=10;
+    S.items={pancake:true,sword:true,scallion:false,manual:false,staff:false};
+  }
+  goNode(opt.n);
+}
+function goNode(nodeId){
+  S.node=nodeId;
+  const nextSc=SCENES[S.node];
+  if(nextSc&&nextSc.ch) S.ch=nextSc.ch;
+  save();
+  updateUI();
+}
+function restart(){
+  S.node="c1_1"; S.ch=1; S.money=0; S.martial=5; S.moral=60; S.bluff=10;
+  S.items={pancake:true,sword:true,scallion:false,manual:false,staff:false};
+  localStorage.removeItem("jh_state");
+  B=null;
+  el.battleBox.style.display="none";
+  el.dialogBox.style.display="flex";
+  el.choicesBox.style.display="flex";
+  updateUI();
+}
+function openImg(){ document.getElementById("imgModal").classList.add("show"); }
+function closeM(id){ document.getElementById(id).classList.remove("show"); }
+function readCompress(file,maxW,cb){
+  const r=new FileReader();
+  r.onload=e=>{
+    const im=new Image();
+    im.onload=()=>{
+      const scale=Math.min(1,maxW/im.width);
+      const c=document.createElement("canvas");
+      c.width=Math.round(im.width*scale);
+      c.height=Math.round(im.height*scale);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      let d=c.toDataURL("image/webp",0.85);
+      if(!d.startsWith("data:image/webp")) d=c.toDataURL("image/png");
+      cb(d);
     };
-
-    const storyEl = document.getElementById("story");
-    const choicesEl = document.getElementById("choices");
-    const moneyEl = document.getElementById("money");
-    const martialEl = document.getElementById("martial");
-    const moralEl = document.getElementById("moral");
-
-    function updateStats() {
-      moneyEl.textContent = state.money;
-      martialEl.textContent = state.martial;
-      moralEl.textContent = state.moral;
-    }
-
-    function render(sceneId) {
-      const scene = scenes[sceneId];
-      if (!scene) return;
-
-      if (scene.effect) scene.effect();
-      updateStats();
-
-      // 把数值动态塞进结局文本
-      const text = scene.text
-        .replace("${state.money}", state.money)
-        .replace("${state.martial}", state.martial)
-        .replace("${state.moral}", state.moral);
-
-      storyEl.textContent = text;
-      choicesEl.innerHTML = "";
-
-      if (scene.ending) {
-        const btn = document.createElement("button");
-        btn.className = "restart";
-        btn.textContent = "重新闯荡江湖";
-        btn.onclick = restart;
-        choicesEl.appendChild(btn);
-        return;
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+function uploadPortrait(e){
+  const f=e.target.files[0]; if(!f) return;
+  readCompress(f,700,d=>{S.portrait=d; try{localStorage.setItem("jh_portrait",d);}catch(err){} updateUI();});
+}
+function uploadBg(e){
+  const f=e.target.files[0]; if(!f) return;
+  readCompress(f,1000,d=>{S.bg=d; try{localStorage.setItem("jh_bg",d);}catch(err){} updateUI();});
+}
+function resetImgs(){
+  localStorage.removeItem("jh_portrait");
+  localStorage.removeItem("jh_bg");
+  S.portrait=""; S.bg="";
+  loadImgs(); updateUI();
+}
+function openEndings(){
+  const box=document.getElementById("endingList");
+  box.innerHTML="";
+  Object.keys(ENDINGS).forEach(k=>{
+    const d=document.createElement("div");
+    d.textContent=S.unlocked.includes(k)?"✅ "+ENDINGS[k]:"🔒 未解锁结局";
+    box.appendChild(d);
+  });
+  document.getElementById("endingModal").classList.add("show");
+}
+(function init(){
+  const saved=localStorage.getItem("jh_state");
+  if(saved){
+    try{
+      const d=JSON.parse(saved);
+      if(d.node&&SCENES[d.node]){
+        S.node=d.node; S.ch=d.ch||1; S.money=d.money||0; S.martial=d.martial||5;
+        S.moral=d.moral||60; S.bluff=d.bluff||10;
+        S.items=d.items||{pancake:true,sword:true,scallion:false,manual:false,staff:false};
       }
-
-      scene.choices.forEach(c => {
-        const btn = document.createElement("button");
-        btn.textContent = c.text;
-        btn.onclick = () => {
-          state.current = c.next;
-          render(c.next);
-        };
-        choicesEl.appendChild(btn);
-      });
-    }
-
-    function restart() {
-      state.money = 0;
-      state.martial = 5;
-      state.moral = 50;
-      state.current = "start";
-      updateStats();
-      render("start");
-    }
-
-    render("start");
-  </script>
+    }catch(e){}
+  }
+  loadImgs();
+  updateUI();
+})();
+</script>
 </body>
 </html>
