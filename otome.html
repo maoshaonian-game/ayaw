@@ -912,7 +912,6 @@ function renderBattle(){
   if(B.intent.type === "guard") cls += " guard-intent";
   el.intentBox.className = cls;
 
-  /* 显示最近3条并自动滚到底部，避免裁切 */
   el.battleLog.innerHTML = B.log.slice(-3).map(t=>`<div>${t}</div>`).join("");
   el.battleLog.scrollTop = el.battleLog.scrollHeight;
 
@@ -1403,3 +1402,27 @@ function openEndings(){
     const d=document.createElement("div");
     d.textContent=S.unlocked.includes(k)?"✅ "+ENDINGS[k]:"🔒 未解锁结局";
     box.appendChild(d);
+  });
+  document.getElementById("endingModal").classList.add("show");
+}
+(function init(){
+  const saved=localStorage.getItem("jh_state");
+  if(saved){
+    try{
+      const d=JSON.parse(saved);
+      if(d.node&&SCENES[d.node]){
+        S.node=d.node; S.ch=d.ch||1; S.money=d.money||0; S.exp=d.exp||0;
+        S.atk=d.atk||12; S.def=d.def||0; S.hpBonus=d.hpBonus||0; S.bluff=d.bluff||10;
+        S.items=d.items||{ scallion:false, manual:false, staff:false };
+        S.pills=d.pills||0; S.mirror=!!d.mirror; S.swordLv=d.swordLv||1; S.revives=d.revives||0;
+        S.lastBoss=d.lastBoss||null;
+      }
+    }catch(e){}
+  }
+  loadImgs();
+  updateUI();
+  setTimeout(fitDialog, 120);
+})();
+</script>
+</body>
+</html>
