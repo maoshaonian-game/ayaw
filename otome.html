@@ -22,11 +22,11 @@
   .power-tag{background:#3b1d1d;border:1px solid #e05252;color:#ffb3b3;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:bold}
   .items{padding:5px 12px;background:#211811;font-size:12px;color:#c7af93;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid #443222}
   .items span.on{color:#ffd67a;font-weight:bold}
-  .stage{position:relative;height:260px;background:linear-gradient(180deg,#35271a,#17100a);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .stage{position:relative;height:250px;background:linear-gradient(180deg,#35271a,#17100a);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
   .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(15,10,6,.95),rgba(15,10,6,.05) 65%);pointer-events:none}
   .portrait{position:relative;z-index:2;max-height:94%;max-width:75%;object-fit:contain;border-radius:10px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.75))}
   .scene-tag{position:absolute;top:10px;left:10px;z-index:3;background:rgba(24,16,10,.82);border:1px solid #8b6239;color:#f0d5b5;padding:4px 10px;border-radius:99px;font-size:12px}
-  .dialog{padding:15px 17px;background:#2c2118;border-top:1px solid #5c432c;min-height:165px;display:flex;flex-direction:column;gap:7px}
+  .dialog{padding:15px 17px;background:#2c2118;border-top:1px solid #5c432c;min-height:160px;display:flex;flex-direction:column;gap:7px}
   .speaker{color:#ffca7a;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center}
   .mood{color:#b89f84;font-size:12px;font-weight:normal}
   .narrative{color:#dccbb3;font-size:15px;line-height:1.82;white-space:pre-wrap}
@@ -35,7 +35,6 @@
   .choice-btn{text-align:left;font-family:inherit;font-size:14.5px;padding:10px 14px;border-radius:9px;border:1px solid #78583c;background:#33261b;color:#f7e8d5;cursor:pointer;transition:.15s;line-height:1.55}
   .choice-btn:hover{background:#5c4229;border-color:#f0c48b;transform:translateX(4px)}
   .choice-btn.hidden-choice{border-color:#ffd067;background:#3d2d16;color:#ffe4a3}
-  .choice-btn.death-choice{border-color:#ef4444;background:#3b1717;color:#ffb4b4}
   .hint{font-size:12px;color:#a18971;padding:7px 14px 10px;background:#211811;text-align:center}
 
   .battle-box{padding:14px 16px;background:#241911;border-top:1px solid #5c432c;display:none;flex-direction:column;gap:9px}
@@ -73,7 +72,7 @@
   .shop-item button{white-space:nowrap;background:#5c3b1e;border-color:#d48c3a;color:#fff;font-weight:bold;font-size:12.5px;padding:7px 10px}
   .shop-item button:disabled{background:#33261b;border-color:#5c432c}
   .ending-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:14px;color:#e6d2b5;line-height:1.65}
-  @media(max-width:560px){.stage{height:200px}.dialogue{font-size:14.5px}.battle-actions{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.stage{height:195px}.dialogue{font-size:14.5px}.battle-actions{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -95,8 +94,8 @@
     <span>银两 <b id="moneyNum">0</b></span>
     <span>攻 <b id="atkNum">12</b></span>
     <span>防 <b id="defNum">4</b></span>
-    <span>气血上限 <b id="hpMaxNum">120</b></span>
-    <span>🛡️ <b id="mirrorTag">无</b> · 🧿符 <b id="reviveTag">0</b></span>
+    <span>血上限 <b id="hpMaxNum">124</b></span>
+    <span>🛡️ <b id="mirrorTag">无</b> · 🧿 <b id="reviveTag">0</b></span>
   </div>
 
   <div class="items">
@@ -151,7 +150,7 @@
   </div>
 
   <div class="choices" id="choicesBox"></div>
-  <div class="hint" id="hintBox">强制战斗变多 · 看意图防御/打断 · 作死选项会直接暴毙重开</div>
+  <div class="hint" id="hintBox">强制战斗 · 注意敌人意图 · 选错可能当场暴毙</div>
 </div>
 
 <div class="modal" id="imgModal">
@@ -173,7 +172,7 @@
     <h2>🛒 爽文系统商城</h2>
     <div class="shop-bar">
       <span>银两：<b id="shopMoney" style="color:#ffd067">0</b> 两</span>
-      <span>攻 <b id="shopAtk">12</b> · 防 <b id="shopDef">4</b> · 血 <b id="shopHp">120</b></span>
+      <span>攻 <b id="shopAtk">12</b> · 防 <b id="shopDef">4</b> · 血 <b id="shopHp">124</b></span>
     </div>
     <div class="shop-msg" id="shopMsg"></div>
     <div id="shopList"></div>
@@ -291,89 +290,109 @@ const el = {
   shopMsg: document.getElementById("shopMsg")
 };
 
-/* ================= 9场强制战斗配置 ================= */
+/* ================= 10场强制硬核战斗 ================= */
 const ENEMIES = {
   bouncer: {
-    name: "客栈护院壮汉", maxHp: 65, onWin: "c1_2", bonusMoney: 100, rewardExp: 6, rewardAtk: 2, rewardDef: 1,
+    name: "客栈护院壮汉", maxHp: 95, onWin: "c1_2", bonusMoney: 100, rewardExp: 6, rewardAtk: 2, rewardDef: 1,
     seq: [
-      { type:"normal", name:"沙包大拳", dmg:10, tip:"壮汉挥拳，准备【沙包大拳】约10点伤害。" },
-      { type:"charge", name:"蓄力·蛮牛冲撞", dmg:0, tip:"⚠️壮汉后退两步蓄力！下回合【蛮牛冲撞】约26点伤害！记得防御或打断！" },
-      { type:"release", name:"蛮牛冲撞", dmg:26, tip:"🔥壮汉冲撞过来！立刻防御或碰瓷反伤/嘴炮打断！" }
+      { type:"normal", name:"沙包大拳", dmg:15, tip:"壮汉挥拳，准备【沙包大拳】约15点伤害。" },
+      { type:"guard", name:"双臂交叉反震", dmg:13, tip:"🛡️壮汉双臂交叉护体反伤！硬砍会被震伤且伤害减半，建议嘴炮/碰瓷反伤破防或防御。" },
+      { type:"charge", name:"蓄力·蛮牛冲撞", dmg:0, tip:"⚠️壮汉后退两步蓄力！下回合【蛮牛冲撞】约46点伤害！记得防御或打断！" },
+      { type:"release", name:"蛮牛冲撞", dmg:46, tip:"🔥壮汉冲撞过来！立刻防御、碰瓷反伤或葱爆领域/嘴炮打断！" }
     ]
   },
   hammerGirl: {
-    name: "双锤女将", maxHp: 90, onWin: "c2_arena", bonusMoney: 150, rewardExp: 8, rewardAtk: 3, rewardDef: 1,
+    name: "双锤女将", maxHp: 125, onWin: "c2_arena", bonusMoney: 150, rewardExp: 8, rewardAtk: 3, rewardDef: 1,
     seq: [
-      { type:"normal", name:"流星双锤", dmg:12, tip:"女将抡锤，准备【流星双锤】。" },
-      { type:"guard", name:"铁锤格挡", dmg:8, tip:"🛡️女将双锤交叉护体反伤！别硬砍，用嘴炮/碰瓷反伤破防！" },
-      { type:"charge", name:"蓄力·泰山双锤", dmg:0, tip:"⚠️女将高举起双锤蓄力！下回合【泰山双锤】约34点伤害！" },
-      { type:"release", name:"泰山双锤", dmg:34, tip:"🔥双锤砸落！防御/打断！" }
+      { type:"normal", name:"流星双锤", dmg:17, tip:"女将抡锤，准备【流星双锤】约17点伤害。" },
+      { type:"guard", name:"铁锤格挡", dmg:15, tip:"🛡️女将双锤交叉护体反伤！别硬砍，用嘴炮/碰瓷反伤破防！" },
+      { type:"charge", name:"蓄力·泰山双锤", dmg:0, tip:"⚠️女将高举起双锤蓄力！下回合【泰山双锤】约54点伤害！" },
+      { type:"release", name:"泰山双锤", dmg:54, tip:"🔥双锤砸落！防御/打断！" }
+    ]
+  },
+  beggarTrial: {
+    name: "丐帮试炼长老", maxHp: 120, onWin: "c2_arena", bonusMoney: 150, rewardExp: 8, rewardAtk: 3, rewardDef: 1,
+    seq: [
+      { type:"normal", name:"打狗棒点穴", dmg:16, tip:"长老挥棒点穴，准备【打狗棒点穴】。" },
+      { type:"guard", name:"缠丝反打", dmg:14, tip:"🛡️长老摆出缠丝护体反伤！别硬砍，嘴炮/碰瓷破防。" },
+      { type:"charge", name:"蓄力·棒打双犬", dmg:0, tip:"⚠️长老蓄力【棒打双犬】！下回合约52点伤害！" },
+      { type:"release", name:"棒打双犬", dmg:52, tip:"🔥棍影劈来！立刻防御或打断！" }
     ]
   },
   bully: {
-    name: "三百斤大葱恶霸", maxHp: 115, onWin: "c3_win", bonusMoney: 300, rewardExp: 12, rewardAtk: 4, rewardDef: 2,
+    name: "三百斤大葱恶霸", maxHp: 180, onWin: "c3_win", bonusMoney: 300, rewardExp: 12, rewardAtk: 4, rewardDef: 2,
     seq: [
-      { type:"normal", name:"大葱横扫", dmg:14, tip:"恶霸挥舞两把大葱，准备【大葱横扫】约14点伤害。" },
-      { type:"charge", name:"蓄力·泰山压顶", dmg:0, tip:"⚠️恶霸深吸一口气！下回合将释放【泰山压顶】约44点伤害！快防御/打断！" },
-      { type:"release", name:"泰山压顶", dmg:44, tip:"🔥泰山压顶即将砸落！必须防御、碰瓷反伤、葱爆领域打断！" },
-      { type:"normal", name:"葱叶抽脸", dmg:16, tip:"恶霸恼羞成怒，准备【葱叶抽脸】。" }
+      { type:"normal", name:"大葱横扫", dmg:20, tip:"恶霸挥舞两把大葱，准备【大葱横扫】约20点伤害。" },
+      { type:"guard", name:"肥肉反震", dmg:16, tip:"🛡️恶霸肚子一挺护体反伤！硬砍吃亏，建议嘴炮/碰瓷破防。" },
+      { type:"charge", name:"蓄力·泰山压顶", dmg:0, tip:"⚠️恶霸深吸一口气！下回合【泰山压顶】约62点伤害！" },
+      { type:"release", name:"泰山压顶", dmg:62, tip:"🔥泰山压顶即将砸落！必须防御、碰瓷反伤、葱爆领域打断！" },
+      { type:"normal", name:"葱叶抽脸", dmg:22, tip:"恶霸恼羞成怒，准备【葱叶抽脸】。" }
     ]
   },
-  guard: {
-    name: "黑镖局守门镖师", maxHp: 130, onWin: "c4_2", bonusMoney: 350, rewardExp: 14, rewardAtk: 4, rewardDef: 2,
+  doorman: {
+    name: "黑镖局守门镖师", maxHp: 155, onWin: "c4_2", bonusMoney: 350, rewardExp: 14, rewardAtk: 4, rewardDef: 2,
     seq: [
-      { type:"normal", name:"鬼头大刀", dmg:15, tip:"守门镖师举刀，准备【鬼头大刀】。" },
-      { type:"guard", name:"横刀护体", dmg:9, tip:"🛡️守门镖师横刀护体反伤！用嘴炮或碰瓷反伤破防！" },
-      { type:"charge", name:"蓄力·乱披风刀法", dmg:0, tip:"⚠️守门镖师蓄力！下回合【乱披风刀法】约42点伤害！" },
-      { type:"release", name:"乱披风刀法", dmg:42, tip:"🔥刀光劈来！防御或打断！" }
+      { type:"normal", name:"鬼头大刀", dmg:20, tip:"守门镖师举刀，准备【鬼头大刀】。" },
+      { type:"guard", name:"横刀护体", dmg:17, tip:"🛡️守门镖师横刀护体反伤！用嘴炮或碰瓷反伤破防！" },
+      { type:"charge", name:"蓄力·乱披风刀法", dmg:0, tip:"⚠️守门镖师蓄力！下回合【乱披风刀法】约58点伤害！" },
+      { type:"release", name:"乱披风刀法", dmg:58, tip:"🔥刀光劈来！防御或打断！" }
     ]
   },
   dartBoss: {
-    name: "威远黑镖总镖头", maxHp: 155, onWin: "c4_win", bonusMoney: 1000, rewardExp: 20, rewardAtk: 6, rewardDef: 3,
+    name: "威远黑镖总镖头", maxHp: 220, onWin: "c4_win", bonusMoney: 1000, rewardExp: 20, rewardAtk: 6, rewardDef: 3,
     seq: [
-      { type:"normal", name:"黑虎掏心", dmg:17, tip:"总镖头亮短刀，准备【黑虎掏心】。" },
-      { type:"guard", name:"铁布衫反伤", dmg:11, tip:"🛡️总镖头摆出反伤架势！硬砍会掉血且伤害减半，用嘴炮/碰瓷反伤破防！" },
-      { type:"charge", name:"蓄力·阴险飞镖阵", dmg:0, tip:"⚠️总镖头摸向腰间暗器！下回合【阴险飞镖阵】约52点伤害！" },
-      { type:"release", name:"阴险飞镖阵", dmg:52, tip:"🔥漫天飞镖将落下！防御可大幅减伤并反伤，或直接打断！" }
+      { type:"normal", name:"黑虎掏心", dmg:22, tip:"总镖头亮短刀，准备【黑虎掏心】。" },
+      { type:"guard", name:"铁布衫反伤", dmg:19, tip:"🛡️总镖头摆出反伤架势！硬砍掉血且伤害减半，用嘴炮/碰瓷反伤破防！" },
+      { type:"charge", name:"蓄力·阴险飞镖阵", dmg:0, tip:"⚠️总镖头摸向腰间暗器！下回合【阴险飞镖阵】约68点伤害！" },
+      { type:"release", name:"阴险飞镖阵", dmg:68, tip:"🔥漫天飞镖将落下！防御可减伤并反伤，或直接打断！" }
+    ]
+  },
+  stallThug: {
+    name: "鬼市抢书恶汉", maxHp: 170, onWin: "c5_2", bonusMoney: 400, rewardExp: 15, rewardAtk: 4, rewardDef: 2,
+    seq: [
+      { type:"normal", name:"开山拳", dmg:20, tip:"恶汉挥拳，准备【开山拳】。" },
+      { type:"guard", name:"横肉护体", dmg:16, tip:"🛡️恶汉鼓气护体反伤！别硬砍，嘴炮破防。" },
+      { type:"charge", name:"蓄力·崩山拳", dmg:0, tip:"⚠️恶汉蓄力！下回合【崩山拳】约60点伤害！" },
+      { type:"release", name:"崩山拳", dmg:60, tip:"🔥重拳砸来！防御或打断！" }
     ]
   },
   monk: {
-    name: "横肉大和尚", maxHp: 185, onWin: "c6_win", bonusMoney: 1200, rewardExp: 24, rewardAtk: 7, rewardDef: 3,
+    name: "横肉大和尚", maxHp: 265, onWin: "c6_win", bonusMoney: 1200, rewardExp: 24, rewardAtk: 7, rewardDef: 3,
     seq: [
-      { type:"normal", name:"禅杖横扫", dmg:18, tip:"大和尚挥禅杖，准备【禅杖横扫】。" },
-      { type:"combo", name:"罗汉连击", dmg:28, tip:"大和尚双掌蓄势，准备【罗汉连击】约28点伤害，建议防御。" },
-      { type:"charge", name:"蓄力·狮子吼", dmg:0, tip:"⚠️大和尚气沉丹田！下回合【狮子吼】约56点伤害！必须防御/打断！" },
-      { type:"release", name:"狮子吼·震耳版", dmg:56, tip:"🔥狮子吼即将爆发！防御减伤碰瓷，或葱爆领域/道具打断！" },
-      { type:"normal", name:"袈裟拍人", dmg:20, tip:"大和尚恼羞成怒，准备【袈裟拍人】。" }
+      { type:"normal", name:"禅杖横扫", dmg:24, tip:"大和尚挥禅杖，准备【禅杖横扫】。" },
+      { type:"combo", name:"罗汉连击", dmg:34, tip:"大和尚双掌蓄势，准备【罗汉连击】约34点伤害，建议防御。" },
+      { type:"charge", name:"蓄力·狮子吼", dmg:0, tip:"⚠️大和尚气沉丹田！下回合【狮子吼】约76点伤害！必须防御/打断！" },
+      { type:"release", name:"狮子吼·震耳版", dmg:76, tip:"🔥狮子吼即将爆发！防御减伤碰瓷，或葱爆领域/道具打断！" },
+      { type:"normal", name:"袈裟拍人", dmg:26, tip:"大和尚恼羞成怒，准备【袈裟拍人】。" }
     ]
   },
   blade: {
-    name: "八强快刀客", maxHp: 205, onWin: "c8_1", bonusMoney: 1500, rewardExp: 28, rewardAtk: 8, rewardDef: 4,
+    name: "八强快刀客", maxHp: 310, onWin: "c8_1", bonusMoney: 1500, rewardExp: 28, rewardAtk: 8, rewardDef: 4,
     seq: [
-      { type:"normal", name:"疾风三连斩", dmg:20, tip:"快刀客刀光连闪，准备【疾风三连斩】约20点伤害。" },
-      { type:"guard", name:"刀气护体", dmg:12, tip:"🛡️快刀客刀气护体反伤！别硬砍，用嘴炮或碰瓷反伤。" },
-      { type:"charge", name:"蓄力·断岳一刀", dmg:0, tip:"⚠️快刀客收刀入鞘蓄力！下回合【断岳一刀】约60点伤害！必须打断或防御！" },
-      { type:"release", name:"断岳一刀", dmg:60, tip:"🔥快刀客致命一刀！防御/碰瓷/葱爆领域打断！" }
+      { type:"normal", name:"疾风三连斩", dmg:26, tip:"快刀客刀光连闪，准备【疾风三连斩】约26点伤害。" },
+      { type:"guard", name:"刀气护体", dmg:22, tip:"🛡️快刀客刀气护体反伤！别硬砍，用嘴炮或碰瓷反伤。" },
+      { type:"charge", name:"蓄力·断岳一刀", dmg:0, tip:"⚠️快刀客收刀入鞘蓄力！下回合【断岳一刀】约82点伤害！必须打断或防御！" },
+      { type:"release", name:"断岳一刀", dmg:82, tip:"🔥快刀客致命一刀！防御/碰瓷/葱爆领域打断！" }
     ]
   },
   sectGuard: {
-    name: "魔教左护法", maxHp: 230, onWin: "c9_1", bonusMoney: 2200, rewardExp: 32, rewardAtk: 9, rewardDef: 4,
+    name: "魔教左护法", maxHp: 350, onWin: "c9_1", bonusMoney: 2200, rewardExp: 32, rewardAtk: 9, rewardDef: 4,
     seq: [
-      { type:"normal", name:"幽冥鬼爪", dmg:22, tip:"左护法探出鬼爪，准备【幽冥鬼爪】。" },
-      { type:"heal", name:"吞服魔丹", dmg:0, heal:35, tip:"💊左护法准备吞魔丹恢复约35点气血！用高伤或打断阻止！" },
-      { type:"charge", name:"蓄力·万毒噬心", dmg:0, tip:"⚠️左护法祭出万毒！下回合【万毒噬心】约64点伤害！必须打断或防御！" },
-      { type:"release", name:"万毒噬心", dmg:64, tip:"🔥万毒扑来！立刻防御/葱爆领域/道具打断！" }
+      { type:"normal", name:"幽冥鬼爪", dmg:28, tip:"左护法探出鬼爪，准备【幽冥鬼爪】。" },
+      { type:"heal", name:"吞服魔丹", dmg:0, heal:45, tip:"💊左护法准备吞魔丹恢复约45点气血！用高伤或打断阻止！" },
+      { type:"charge", name:"蓄力·万毒噬心", dmg:0, tip:"⚠️左护法祭出万毒！下回合【万毒噬心】约88点伤害！必须打断或防御！" },
+      { type:"release", name:"万毒噬心", dmg:88, tip:"🔥万毒扑来！立刻防御/葱爆领域/道具打断！" }
     ]
   },
   leader: {
-    name: "正道伪君子盟主", maxHp: 260, onWin: "c11_win", bonusMoney: 5000, rewardExp: 40, rewardAtk: 12, rewardDef: 5,
+    name: "正道伪君子盟主", maxHp: 420, onWin: "c11_win", bonusMoney: 5000, rewardExp: 40, rewardAtk: 12, rewardDef: 5,
     seq: [
-      { type:"guard", name:"伪天雷护体", dmg:14, tip:"🛡️盟主周身雷光缠绕反伤！硬砍会被反震，用嘴炮/碰瓷反伤破防。" },
-      { type:"normal", name:"浩然剑掌", dmg:24, tip:"盟主施展【浩然剑掌】约24点伤害。" },
-      { type:"charge", name:"蓄力·伪天雷大阵", dmg:0, tip:"⚠️盟主祭出大阵！下回合约70点毁灭雷击！必须打断或防御！" },
-      { type:"release", name:"伪天雷大阵", dmg:70, tip:"🔥伪天雷劈落！立刻防御碰瓷，或用技能/道具打断！" },
-      { type:"heal", name:"吞服回春丹", dmg:0, heal:40, tip:"💊盟主准备吞丹药恢复约40点气血！必须打断或集火！" },
-      { type:"normal", name:"阴损撩阴剑", dmg:26, tip:"盟主眼神阴狠，准备【阴损撩阴剑】。" }
+      { type:"guard", name:"伪天雷护体", dmg:24, tip:"🛡️盟主周身雷光缠绕反伤！硬砍会被反震，用嘴炮/碰瓷反伤破防。" },
+      { type:"normal", name:"浩然剑掌", dmg:30, tip:"盟主施展【浩然剑掌】约30点伤害。" },
+      { type:"charge", name:"蓄力·伪天雷大阵", dmg:0, tip:"⚠️盟主祭出大阵！下回合【伪天雷大阵】约96点伤害！必须打断或防御！" },
+      { type:"release", name:"伪天雷大阵", dmg:96, tip:"🔥伪天雷劈落！立刻防御碰瓷，或用技能/道具打断！" },
+      { type:"heal", name:"吞服回春丹", dmg:0, heal:50, tip:"💊盟主准备吞丹药恢复约50点气血！必须打断或集火！" },
+      { type:"normal", name:"阴损撩阴剑", dmg:32, tip:"盟主眼神阴狠，准备【阴损撩阴剑】。" }
     ]
   }
 };
@@ -381,62 +400,60 @@ const ENEMIES = {
 let B = null;
 
 const SCENES = {
-/* 第1章 强制首战 */
 c1_1: {
   ch:1, chapter:"第一章·欠债废柴，先打一条街的狗腿子", scene:"悦来客栈·大堂", mood:"开局暴击",
-  n:`你穿成了武侠话本里最惨的穷酸少侠：欠悦来客栈三天房钱，手里一把生锈铁剑，怀里半张硬得能砸核桃的煎饼。\n老板娘拎着鸡毛掸子冷笑，身后走出一个膀大腰圆的护院壮汉：“没钱？那就先打断一条腿！”\n【叮！神级爽文系统激活！新手礼包：斩仙铁剑（封印Lv1）、霸王淬体基础！只有不断打脸硬仗，才能从小地痞变成江湖至尊！】`,
+  n:`你穿成了武侠话本里最惨的穷酸少侠：欠悦来客栈三天房钱，手里一把生锈铁剑，怀里半张硬得能砸核桃的煎饼。\n老板娘拎着鸡毛掸子冷笑，身后走出一个膀大腰圆的护院壮汉：“没钱？那就先打断一条腿！”\n【叮！神级爽文系统激活！新手礼包：斩仙铁剑（封印Lv1）。只有不断打脸硬仗，才能从小地痞变成江湖至尊！】`,
   d:`护院壮汉捏着拳头逼近：“小子，跪下来叫声爷爷，少挨两拳。”`,
   o:``,
   chs:[
-    {t:"⚔️ 拔出生锈铁剑：“本少侠今天先拿你开刀！”（强制首战）", n:"BATTLE:bouncer"},
-    {t:"💀 直接拿煎饼糊老板娘脸，趁机逃跑", n:"DEATH_EXPLODE", death:true},
-    {t:"💀 跪下求饶并把铁剑抵给壮汉", n:"DEATH_EXPLODE", death:true}
+    {t:"拔出生锈铁剑，迎面冲上去", n:"BATTLE:bouncer"},
+    {t:"抄起半张硬煎饼糊老板娘一脸，趁乱冲出门", n:"DEATH_EXPLODE", death:true},
+    {t:"扑通跪下求饶，把生锈铁剑抵给壮汉", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c1_2: {
   ch:1, chapter:"第一章·首战告捷，反手震碎鸡毛掸子", scene:"悦来客栈大堂", mood:"全场震惊",
   n:`壮汉被你一脚踹翻，砸碎两张八仙桌！围观群众倒吸凉气：“这穷鬼怎么这么能打？！”\n系统叮一声：【首战胜利！修为+6，攻击+2，防御+1，银两+100！战力飙升！】\n老板娘吓得鸡毛掸子掉地上。你捡起铁剑一指：“三天房钱免了，再给我上两斤牛肉！”`,
-  d:`【当前称号提升中……去长安街继续打穿各路高手！】`,
+  d:`【去长安街继续打穿各路高手！】`,
   o:``,
   chs:[
-    {t:"A. 收下牛肉，去算命摊会会双锤女将", n:"c2_fortune", money:50, bl:4},
-    {t:"B. 直接去比武招亲擂台", n:"c2_arena", ma:2},
-    {t:"C. 去桥洞找丐帮收小弟", n:"c2_beggar", money:30, bl:4}
+    {t:"A. 去算命摊会会双锤女将", n:"c2_fortune", money:50, bl:4},
+    {t:"B. 去桥洞找丐帮试炼", n:"c2_beggar", money:30, bl:4}
   ]
 },
 c2_fortune: {
-  ch:2, chapter:"第二章·算命摊？先过双锤女将这一关", scene:"长安·算命摊", mood:"装逼打脸",
-  n:`瞎子一拍桌：“少侠印堂发黑，头顶有韭菜之光！我闺女倒贴五十两嫁你！”\n一个身高八尺、手提双锤的姑娘跳出来：“爹你又卖我！”她抡锤就砸，风压得卦旗猎猎响。\n系统提示：【检测到高手·双锤女将！击败可收服为随从并爆奖励！】`,
-  d:`双锤女将冷喝：“接得住我三锤，我就跟你混！”`,
+  ch:2, chapter:"第二章·算命摊前，双锤女将拦路", scene:"长安·算命摊", mood:"装逼打脸",
+  n:`瞎子一拍桌：“少侠印堂发黑，头顶有韭菜之光！我闺女倒贴五十两嫁你！”\n一个身高八尺、手提双锤的姑娘跳出来：“爹你又卖我！”她抡锤就砸，风压得卦旗猎猎响。`,
+  d:`双锤女将冷喝：“接得住我几锤，我就跟你混！”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战双锤女将！（强制战斗）", n:"BATTLE:hammerGirl"},
-    {t:"💀 趁乱偷走瞎子钱箱跑路", n:"DEATH_EXPLODE", death:true}
+    {t:"拔剑迎战双锤女将", n:"BATTLE:hammerGirl"},
+    {t:"趁乱抱起瞎子钱箱就跑", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c2_beggar: {
   ch:2, chapter:"第二章·桥洞收编丐帮", scene:"长安桥洞", mood:"大佬微服私访",
   n:`桥洞下几个乞丐正拿虱子下棋。你直接把铁剑插在地上：“以后跟我混，顿顿有肉！”\n丐帮长老瞪眼：“空口无凭！接老夫一记打狗棒再说！”`,
-  d:`【系统：丐帮试炼强制触发！】`,
+  d:`【丐帮试炼长老站了起来。】`,
   o:``,
   chs:[
-    {t:"⚔️ 接下丐帮试炼！（拿打狗神竿+收小弟）", n:"BATTLE:hammerGirl"},
-    {t:"💀 骂长老是臭要饭的", n:"DEATH_EXPLODE", death:true}
+    {t:"接下长老的试炼", n:"BATTLE:beggarTrial"},
+    {t:"指着长老鼻子骂臭要饭的", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c2_arena: {
   ch:3, chapter:"第三章·比武擂台，三百斤大葱恶霸", scene:"长安·比武擂台", mood:"锣鼓喧天",
-  n:`你跃上擂台。三百斤恶霸拎两把大葱叫嚣：“打赢我，赏银百两，娶知府千金！”\n系统：“此战不可跳过，必须正面击溃！”`,
+  n:`你跃上擂台。三百斤恶霸拎两把大葱叫嚣：“打赢我，赏银百两，娶知府千金！”`,
   d:`恶霸怒吼：“还有谁！”`,
   o:``,
   chs:[
-    {t:"⚔️ 拔剑迎战大葱恶霸！（强制战斗）", n:"BATTLE:bully"},
-    {t:"💀 当场嘲笑他三百斤像猪", n:"DEATH_EXPLODE", death:true}
+    {t:"拔剑迎战大葱恶霸", n:"BATTLE:bully"},
+    {t:"当场嘲笑他三百斤像头猪", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c3_win: {
   ch:3, chapter:"第三章·打服恶霸，千金倒贴", scene:"擂台", mood:"全场沸腾",
-  n:`恶霸鼻青脸肿跪地，把两把大葱高高奉上：“大哥！这霸王大葱送您当兵器！”\n知府千金扔下黄金地契：“少侠好身手，这间酒楼归你了！”\n系统：【获得霸王大葱！战力大涨！】`,
+  n:`恶霸鼻青脸肿跪地，把两把大葱高高奉上：“大哥！这霸王大葱送您当兵器！”\n知府千金扔下黄金地契：“少侠好身手，这间酒楼归你了！”\n系统：【获得霸王大葱！银两+300，战力大涨！】`,
   d:`【获得：霸王大葱、银两+300】`,
   o:``,
   chs:[
@@ -446,22 +463,22 @@ c3_win: {
 },
 c4_1: {
   ch:4, chapter:"第四章·威远镖局？先打过看门狗", scene:"威远镖局", mood:"大鱼上钩",
-  n:`你晃到郊外威远镖局。总镖头冷笑：“想接镖？先过我们守门镖师这一关！”\n系统：【守门镖师横刀护体，硬砍反伤，注意防御/嘴炮破防！】`,
+  n:`你晃到郊外威远镖局。总镖头冷笑：“想接镖？先过我们守门镖师这一关！”`,
   d:`守门镖师亮出鬼头大刀：“小子，刀剑无眼！”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战守门镖师！（强制战斗）", n:"BATTLE:guard"},
-    {t:"💀 直接骂总镖头祖宗十八代", n:"DEATH_EXPLODE", death:true}
+    {t:"迎战守门镖师", n:"BATTLE:doorman"},
+    {t:"指着总镖头鼻子骂他祖宗十八代", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c4_2: {
   ch:4, chapter:"第四章·山道黑吃黑，总镖头亲自下场", scene:"山道", mood:"黄沙漫天",
-  n:`刚打趴守门镖师，半路又跳出蒙面劫匪，领头一扯面巾——正是大葱恶霸：“恩公！我来帮您抢金库！”\n总镖头脸都绿了，亮刀扑来：“给我砍死这小子！”\n系统：【总镖头铁布衫反伤+飞镖阵，务必看意图！】`,
+  n:`刚打趴守门镖师，半路又跳出蒙面劫匪，领头一扯面巾——正是大葱恶霸：“恩公！我来帮您抢金库！”\n总镖头脸都绿了，亮刀扑来：“给我砍死这小子！”`,
   d:`总镖头怒吼：“今天不把你剁成臊子，老子不姓镖！”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战总镖头！（强制战斗）", n:"BATTLE:dartBoss"},
-    {t:"💀 直接跪下磕头认爹", n:"DEATH_EXPLODE", death:true}
+    {t:"迎战总镖头", n:"BATTLE:dartBoss"},
+    {t:"立刻跪下磕头认总镖头当爹", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c4_win: {
@@ -470,19 +487,18 @@ c4_win: {
   d:`【银两+1000！快逛商城提升战力！】`,
   o:``,
   chs:[
-    {t:"A. 揣银票去鬼市捡漏（顺便逛商店）", n:"c5_1", money:1000, bl:6},
+    {t:"A. 揣银票去鬼市捡漏", n:"c5_1", money:1000, bl:6},
     {t:"B. 买下长安半条街收租", n:"c5_1", money:800, bl:8}
   ]
 },
 c5_1: {
   ch:5, chapter:"第五章·鬼市捡漏，假秘籍竟是天阶神功", scene:"长安鬼市", mood:"慧眼如炬",
-  n:`摊主拉住你：“少侠，《绝世神功》十两卖你！”翻开第一页：《如何把白菜炒出肉味》。\n系统面板亮了：【叮！检测到太古食神诀伪装本！】`,
-  d:`旁边一个黑衣壮汉也盯上这本书，伸手就抢：“这书老子要了！”`,
+  n:`摊主拉住你：“少侠，《绝世神功》十两卖你！”翻开第一页：《如何把白菜炒出肉味》。\n系统面板亮了：【叮！检测到太古食神诀伪装本！】\n旁边一个黑衣恶汉也盯上这本书，伸手就抢：“这书老子要了！”`,
+  d:`恶汉捏着拳头：“识相的滚开！”`,
   o:``,
   chs:[
-    {t:"⚔️ 先打跑抢书的黑衣壮汉！（强制小战斗）", n:"BATTLE:guard"},
-    {t:"💰 直接花十两抢先买下吸收", n:"c5_2", money:-10, item:"manual", bl:6},
-    {t:"💀 把摊主摊子掀了硬抢", n:"DEATH_EXPLODE", death:true}
+    {t:"先打跑抢书的恶汉", n:"BATTLE:stallThug"},
+    {t:"把摊主摊子掀了硬抢秘籍", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c5_2: {
@@ -497,12 +513,12 @@ c5_2: {
 },
 c6_1: {
   ch:6, chapter:"第六章·武林大会海选，横肉大和尚", scene:"嵩山脚下", mood:"人山人海",
-  n:`前盟主把你送上武林大会主台。海选抽签，你抽到满脸横肉大和尚，禅杖比你人还高。\n系统：【大和尚会连击、蓄力狮子吼，必须认真攻防！】`,
+  n:`前盟主把你送上武林大会主台。海选抽签，你抽到满脸横肉大和尚，禅杖比你人还高。`,
   d:`大和尚狞笑：“施主，认输可以留全尸。”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战横肉大和尚！（强制战斗）", n:"BATTLE:monk"},
-    {t:"💀 上台直接求饶认输", n:"DEATH_EXPLODE", death:true}
+    {t:"迎战横肉大和尚", n:"BATTLE:monk"},
+    {t:"上台直接求饶认输", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c6_win: {
@@ -516,32 +532,32 @@ c6_win: {
 },
 c7_1: {
   ch:7, chapter:"第七章·八强赛，疾风快刀客", scene:"比武台", mood:"刀光凛冽",
-  n:`八强赛，对面站着个抱刀冷面青年：“我的刀很快，你快不过三招。”\n系统：【快刀客有刀气反伤+断岳一刀大招，别无脑平推！】`,
+  n:`八强赛，对面站着个抱刀冷面青年：“我的刀很快，你快不过三招。”`,
   d:`快刀客拔刀：“接招！”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战快刀客！（强制战斗）", n:"BATTLE:blade"},
-    {t:"💀 嘲笑他刀太短", n:"DEATH_EXPLODE", death:true}
+    {t:"迎战快刀客", n:"BATTLE:blade"},
+    {t:"嘲笑他刀太短像削水果的", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c8_1: {
   ch:8, chapter:"第八章·魔教左护法拦路", scene:"嵩山广场", mood:"剑拔弩张",
-  n:`打完快刀客，魔教左护法阴笑着拦路：“想进决赛？先过本护法这关！不然留下斩仙剑！”\n系统：【左护法会回血+万毒蓄力，必须打断回血和大招！】`,
+  n:`打完快刀客，魔教左护法阴笑着拦路：“想进决赛？先过本护法这关！不然留下斩仙剑！”`,
   d:`左护法鬼爪发黑：“小崽子，受死！”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战魔教左护法！（强制战斗）", n:"BATTLE:sectGuard"},
-    {t:"💀 把剑直接交出去换平安", n:"DEATH_EXPLODE", death:true}
+    {t:"迎战魔教左护法", n:"BATTLE:sectGuard"},
+    {t:"把剑直接双手奉上换平安", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c9_1: {
   ch:9, chapter:"第九章·决战前夜，伪君子盟主翻脸", scene:"嵩山广场", mood:"终极决战",
-  n:`击败左护法，正道盟主表面要和你分地盘，夜里却带人围杀：“交出斩仙剑和神功，留你全尸！”\n系统：【最终Boss：伪君子盟主！有反伤、天雷大招、还会回血！进商店补满丹药和复活符再打！】`,
+  n:`击败左护法，正道盟主表面要和你分地盘，夜里却带人围杀：“交出斩仙剑和神功，留你全尸！”\n系统提示：【最终Boss：伪君子盟主！有反伤、天雷大招、还会回血！】`,
   d:`盟主冷笑：“一群乌合之众！本座今日替天行道！”`,
   o:``,
   chs:[
-    {t:"⚔️ 迎战伪君子盟主！（最终强制战斗）", n:"BATTLE:leader"},
-    {t:"💀 犹豫求饶：“盟主饶命，我交剑！”", n:"DEATH_EXPLODE", death:true}
+    {t:"迎战伪君子盟主", n:"BATTLE:leader"},
+    {t:"犹豫求饶：盟主饶命，我交剑", n:"DEATH_EXPLODE", death:true}
   ]
 },
 c11_win: {
@@ -556,7 +572,7 @@ c11_win: {
 },
 c12_1: {
   ch:12, chapter:"第十二章·终局：江湖由你说了算", scene:"嵩山绝顶", mood:"衣袂飘飘",
-  n:`雪停日出，你站在嵩山绝顶，身后跟着一群小弟，脚下是跪满的正邪群雄。\n当前称号：${getTitle()}　战力：${calcPower()}\n请选择你的最终爽文结局：`,
+  n:`雪停日出，你站在嵩山绝顶，身后跟着一群小弟，脚下是跪满的正邪群雄。\n请选择你的最终爽文结局：`,
   d:`【一步一机缘，你已彻底逆天改命！】`,
   o:``,
   chs:[
@@ -742,7 +758,7 @@ function showDefeat(reason){
   el.speakerName.textContent = "旁白";
   el.narrativeText.textContent = `${reason || "你被对手打得气血耗尽……"}\n\n【系统提示：普通战败不清档！银两装备都在，可重打当前Boss或去商店补给。】`;
   el.dialogueText.textContent = "少侠，要回商店补药升级斩仙剑，再战当前Boss吗？";
-  el.hintBox.textContent = "普通战败可重打当前Boss · 作死选项才会暴毙重开";
+  el.hintBox.textContent = "普通战败可重打当前Boss · 某些选择会直接暴毙重开";
   el.choicesBox.innerHTML = "";
 
   const b1 = document.createElement("button");
@@ -758,8 +774,8 @@ function showDefeat(reason){
   el.choicesBox.appendChild(b2);
 
   const b3 = document.createElement("button");
-  b3.className = "choice-btn death-choice";
-  b3.textContent = "💀 认怂彻底回第1章重开（清空进度）";
+  b3.className = "choice-btn";
+  b3.textContent = "认怂，彻底回第1章重开（清空进度）";
   b3.onclick = ()=>{ restart(); };
   el.choicesBox.appendChild(b3);
 }
@@ -779,11 +795,11 @@ function showDeath(node){
   el.speakerName.textContent = "旁白";
   el.narrativeText.textContent = (node && node.n) || `你选了个最作死的选项，当场被对方一掌拍成肉饼！\n【爽文系统提示：江湖险恶，选错即死！所有修为银两清零，请从第1章重头再来！】`;
   el.dialogueText.textContent = "少侠，下辈子注意点。";
-  el.hintBox.textContent = "作死关卡直接暴毙 · 需从第1章重头再来";
+  el.hintBox.textContent = "部分选项会直接暴毙 · 需从第1章重头再来";
   el.choicesBox.innerHTML = "";
   const b = document.createElement("button");
-  b.className = "choice-btn death-choice";
-  b.textContent = "💀 重新投胎（回到第1章重头再来）";
+  b.className = "choice-btn";
+  b.textContent = "重新投胎（回到第1章重头再来）";
   b.onclick = ()=>{ restart(); };
   el.choicesBox.appendChild(b);
 }
@@ -1047,7 +1063,7 @@ function updateUI(){
   else el.portraitImg.style.display = "none";
 
   el.speakerName.textContent = sc.speaker || "旁白";
-  el.narrativeText.textContent = (sc.n||"").replace(/\$\{getTitle\(\)\}/g, getTitle()).replace(/\$\{calcPower\(\)\}/g, calcPower());
+  el.narrativeText.textContent = sc.n || "";
   el.dialogueText.textContent = sc.d || "";
 
   if(sc.ending) unlockEnding(sc.ending);
@@ -1060,7 +1076,7 @@ function updateUI(){
       if(opt.req.staff && !S.items.staff) return;
     }
     const b = document.createElement("button");
-    b.className = "choice-btn" + (opt.req ? " hidden-choice" : "") + (opt.death ? " death-choice" : "");
+    b.className = "choice-btn" + (opt.req ? " hidden-choice" : "");
     b.textContent = (opt.hiddenTip ? opt.hiddenTip + " | " : "") + opt.t;
     b.onclick = ()=>go(opt);
     el.choicesBox.appendChild(b);
@@ -1074,12 +1090,7 @@ function go(opt){
   if(opt.item) S.items[opt.item] = true;
 
   if(opt.death || opt.n === "DEATH_EXPLODE"){
-    const deadNode = {
-      n: opt.n === "DEATH_EXPLODE"
-        ? "【作死选项】你试图耍小聪明/辱骂大佬，结果对方根本不按套路出牌，当场一掌把你拍成肉饼！江湖不是过家家，选错直接暴毙！"
-        : ""
-    };
-    showDeath(deadNode);
+    showDeath({ n: "你选了条看似省事的捷径，结果对方根本不讲武德，当场一掌把你拍成肉饼！江湖险恶，有些选择看着像机会，其实是催命符。" });
     return;
   }
 
@@ -1107,7 +1118,7 @@ function restart(){
   el.battleBox.style.display="none";
   el.dialogBox.style.display="flex";
   el.choicesBox.style.display="flex";
-  el.hintBox.textContent="强制战斗变多 · 看意图防御/打断 · 作死选项会直接暴毙重开";
+  el.hintBox.textContent="强制战斗 · 注意敌人意图 · 选错可能当场暴毙";
   updateUI();
 }
 function openImg(){ document.getElementById("imgModal").classList.add("show"); }
