@@ -61,7 +61,7 @@
   }
   @keyframes toastIn{0%{opacity:0;top:0}12%{opacity:1;top:10px}82%{opacity:1;top:10px}100%{opacity:0;top:0}}
 
-  /* 中间场景+右下角人物卡片 */
+  /* 中间场景 + 中间人物卡片 */
   .stage{
     position:relative;flex:1 1 150px;min-height:115px;max-height:36dvh;
     overflow:hidden;z-index:5;
@@ -77,23 +77,23 @@
     padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
   }
 
-  /* 右下角人物卡片 */
+  /* 中间人物卡片：透明边框、居中 */
   .portrait-card{
-    position:absolute;right:10px;bottom:8px;z-index:4;
+    position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:4;
     height:88%;max-height:210px;max-width:44%;
-    padding:3px;border-radius:14px;
-    background:linear-gradient(145deg,rgba(240,207,160,.9),rgba(110,80,61,.85));
-    box-shadow:0 8px 24px rgba(0,0,0,.78), 0 0 0 1px rgba(0,0,0,.45);
+    padding:0;border-radius:14px;
+    background:transparent;
+    box-shadow:none;
     display:none;
   }
   .portrait-card img{
     height:100%;width:100%;max-width:150px;
     object-fit:contain;object-position:center bottom;
-    border-radius:11px;background:radial-gradient(circle at 50% 40%,#2c1e33,#120c15);
+    border-radius:11px;background:transparent;
     display:block;
   }
 
-  /* 剧情框（紧贴不占满屏） */
+  /* 剧情框 */
   .dialog{
     flex:0 1 auto;min-height:0;max-height:35dvh;overflow-y:auto;
     padding:9px 12px;background:rgba(22,15,25,.92);
@@ -197,7 +197,7 @@
       <input type="file" accept="image/*" onchange="uploadBg(event)" />
     </div>
     <div style="margin-bottom:10px">
-      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">右下角人物立绘（默认读 char.jpg）</label>
+      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">中间人物立绘（默认读 char.jpg）</label>
       <input type="file" accept="image/*" onchange="uploadPortrait(event)" />
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
