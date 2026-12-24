@@ -9,7 +9,6 @@
   html,body{height:100%;overflow:hidden;background:#1c1510;color:#f5ead6;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif}
   body{
     height:100vh;height:100dvh;
-    min-height:100vh;min-height:100dvh;
     display:flex;justify-content:center;align-items:stretch;
     padding:0;overflow:hidden;
   }
@@ -61,21 +60,22 @@
   }
   .items span.on{color:#ffd67a;font-weight:bold}
 
-  /* 舞台自动吸收剩余高度，立绘/占位居中 */
+  /* 舞台居中，自动吸收剩余高度；立绘限制在约半屏高 */
   .stage{
-    position:relative;flex:1 1 auto;min-height:82px;
+    position:relative;flex:1 1 auto;min-height:108px;width:100%;
     background:radial-gradient(circle at 50% 45%,#3d2c1d 0%,#22170f 65%,#140d08 100%);
     overflow:hidden;display:flex;align-items:center;justify-content:center;
   }
   .stage::after{
     content:"";position:absolute;inset:0;
-    background:linear-gradient(to top,rgba(15,10,6,.85),rgba(15,10,6,.02) 65%);
+    background:linear-gradient(to top,rgba(15,10,6,.65),rgba(15,10,6,0) 55%);
     pointer-events:none;
   }
   .portrait{
-    position:relative;z-index:2;height:96%;max-width:74%;
-    object-fit:contain;border-radius:8px;
-    filter:drop-shadow(0 6px 14px rgba(0,0,0,.75));
+    position:relative;z-index:2;
+    height:96%;max-height:44dvh;width:auto;max-width:78%;
+    object-fit:contain;border-radius:10px;
+    filter:drop-shadow(0 6px 16px rgba(0,0,0,.75));
   }
   .scene-tag{
     position:absolute;top:6px;left:6px;z-index:3;
@@ -92,7 +92,7 @@
   .stage-placeholder .ph-title{font-size:14px;font-weight:bold;color:#ffca7a;letter-spacing:1px}
   .stage-placeholder .ph-sub{font-size:11.5px;color:#b89f84}
 
-  /* 剧情框紧贴内容，不再拉伸留空白 */
+  /* 剧情框紧贴内容，不产生大块空白 */
   .dialog{
     flex:0 1 auto;min-height:0;overflow:hidden;
     padding:8px 11px;background:#2c2118;border-top:1px solid #5c432c;
@@ -112,7 +112,6 @@
     white-space:pre-wrap;overflow:hidden;
   }
 
-  /* 选项紧贴剧情框下方 */
   .choices{
     flex:0 0 auto;padding:6px 9px 8px;background:#211811;
     display:flex;flex-direction:column;gap:5px;
@@ -129,31 +128,31 @@
 
   .hint{display:none}
 
-  /* 战斗框也紧贴底部 */
+  /* 战斗框不收缩，避免电脑/矮屏裁切意图文本 */
   .battle-box{
-    flex:0 1 auto;min-height:0;overflow:hidden;
+    flex:0 0 auto;overflow:visible;
     padding:7px 9px;background:#241911;border-top:1px solid #5c432c;
     display:none;flex-direction:column;gap:5px;
   }
-  .battle-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#ffca7a;font-weight:bold}
-  .hp-row{display:flex;align-items:center;gap:5px;font-size:10.5px;line-height:1.2}
+  .battle-head{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#ffca7a;font-weight:bold}
+  .hp-row{flex:0 0 auto;display:flex;align-items:center;gap:5px;font-size:10.5px;line-height:1.2}
   .hp-bar{flex:1;height:10px;background:#3d2a1d;border-radius:99px;overflow:hidden;border:1px solid #6e4e33}
   .hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#e67e22);transition:width .25s}
   .enemy-hp .hp-fill{background:linear-gradient(90deg,#8e44ad,#c0392b)}
   .intent{
-    background:#332114;border:1px dashed #d48c3a;padding:5px 7px;
-    border-radius:7px;color:#ffd899;font-size:10.5px;line-height:1.35;
-    overflow:hidden;
+    flex:0 0 auto;background:#332114;border:1px dashed #d48c3a;
+    padding:5px 8px;border-radius:7px;color:#ffd899;
+    font-size:11px;line-height:1.38;overflow:visible;max-height:none;
   }
   .intent.danger{border-color:#ff5252;color:#ff9b9b;animation:pulse 1s infinite}
   .intent.guard-intent{border-color:#6ec6ff;color:#bde6ff}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
   .battle-log{
-    height:48px;overflow:hidden;background:#170f0a;
+    flex:0 0 auto;height:50px;overflow-y:auto;background:#170f0a;
     border:1px solid #443222;border-radius:7px;
-    padding:4px 7px;font-size:10px;line-height:1.35;color:#d8c3a5;
+    padding:4px 8px;font-size:10.5px;line-height:1.38;color:#d8c3a5;
   }
-  .battle-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .battle-actions{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
   .battle-actions button{padding:6px 2px;font-size:10px;font-weight:bold;text-align:center;line-height:1.2;border-radius:5px}
   .atk-btn{background:#5c2d24;border-color:#c0392b;color:#ffe0d0}
   .def-btn{background:#233b45;border-color:#3f7c96;color:#d4f0ff}
@@ -203,6 +202,7 @@
     button,.btn{font-size:10px;padding:4px 5px}
     .status{font-size:10px;gap:3px 6px;padding:3px 7px}
     .items{font-size:9.5px;gap:3px 6px;padding:3px 7px}
+    .portrait{max-height:42dvh;max-width:76%}
     .dialog{padding:7px 9px;gap:3px}
     .speaker{font-size:12px}
     .narrative{font-size:12px;line-height:1.4}
@@ -210,7 +210,18 @@
     .choices{padding:5px 8px 7px;gap:4px}
     .choice-btn{font-size:11.8px;padding:6px 9px;line-height:1.32}
     .battle-box{padding:6px 7px;gap:4px}
+    .battle-log{height:46px;font-size:10px}
     .battle-actions button{font-size:9.2px;padding:5px 1px}
+  }
+
+  @media(max-height:640px){
+    .portrait{max-height:38dvh}
+    .dialog{padding:5px 8px}
+    .narrative{font-size:11.2px;line-height:1.35}
+    .dialogue{font-size:11.8px;line-height:1.35}
+    .choice-btn{font-size:11px;padding:5px 8px}
+    .battle-log{height:40px}
+    .battle-actions button{font-size:9px;padding:4px 1px}
   }
 </style>
 </head>
@@ -901,8 +912,9 @@ function renderBattle(){
   if(B.intent.type === "guard") cls += " guard-intent";
   el.intentBox.className = cls;
 
-  /* 只显示最近3条，保证不撑爆一屏 */
+  /* 显示最近3条并自动滚到底部，避免裁切 */
   el.battleLog.innerHTML = B.log.slice(-3).map(t=>`<div>${t}</div>`).join("");
+  el.battleLog.scrollTop = el.battleLog.scrollHeight;
 
   const parts = [];
   if(S.items.scallion) parts.push(`🧅(${B.uses.scallion})`);
@@ -1391,27 +1403,3 @@ function openEndings(){
     const d=document.createElement("div");
     d.textContent=S.unlocked.includes(k)?"✅ "+ENDINGS[k]:"🔒 未解锁结局";
     box.appendChild(d);
-  });
-  document.getElementById("endingModal").classList.add("show");
-}
-(function init(){
-  const saved=localStorage.getItem("jh_state");
-  if(saved){
-    try{
-      const d=JSON.parse(saved);
-      if(d.node&&SCENES[d.node]){
-        S.node=d.node; S.ch=d.ch||1; S.money=d.money||0; S.exp=d.exp||0;
-        S.atk=d.atk||12; S.def=d.def||0; S.hpBonus=d.hpBonus||0; S.bluff=d.bluff||10;
-        S.items=d.items||{ scallion:false, manual:false, staff:false };
-        S.pills=d.pills||0; S.mirror=!!d.mirror; S.swordLv=d.swordLv||1; S.revives=d.revives||0;
-        S.lastBoss=d.lastBoss||null;
-      }
-    }catch(e){}
-  }
-  loadImgs();
-  updateUI();
-  setTimeout(fitDialog, 120);
-})();
-</script>
-</body>
-</html>
