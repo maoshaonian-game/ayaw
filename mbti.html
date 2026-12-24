@@ -2,52 +2,144 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>毒杀剑仙翻车实录 · 雪夜精简版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>毒杀剑仙翻车实录</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;background:#0d0a10;color:#f3e7d7;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:10px}
-  .app{width:100%;max-width:820px;background:#171018;border:2px solid #6e503d;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.88);overflow:hidden;display:flex;flex-direction:column;position:relative}
-  .topbar{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#211624;border-bottom:1px solid #443043;font-size:13px}
-  .title{color:#f0cfa0;font-weight:bold;letter-spacing:1px}
-  .top-actions{display:flex;gap:6px}
-  button{cursor:pointer;border-radius:7px;border:1px solid #7c5c46;background:#2e1f30;color:#f3e7d7;padding:6px 10px;font-size:13px;font-family:inherit}
-  button:hover{background:#7c5c46;color:#fff}
-  .status{padding:7px 12px;background:#110b14;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px;color:#e9c6a1}
-  .chapter{color:#ffb5c7;font-weight:bold}
-  .barwrap{flex:1;min-width:80px;height:8px;background:#362538;border-radius:99px;overflow:hidden}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0c0910;color:#f3e7d7;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif}
+  body{display:flex;justify-content:center;align-items:center}
+
+  .app{
+    width:100%;max-width:760px;
+    height:100dvh;max-height:100dvh;
+    background-color:#140e17;
+    background-image:linear-gradient(180deg,rgba(12,8,15,.52) 0%,rgba(12,8,15,.18) 38%,rgba(12,8,15,.88) 78%,#110b14 100%);
+    background-size:cover;background-position:center;
+    border-left:1px solid #3d2b34;border-right:1px solid #3d2b34;
+    display:flex;flex-direction:column;
+    position:relative;overflow:hidden;
+  }
+
+  /* 顶部栏 */
+  .topbar{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:5px 9px;background:rgba(24,16,27,.88);border-bottom:1px solid #3a2838;font-size:12px;
+    z-index:30;
+  }
+  .title{color:#f0cfa0;font-weight:bold;letter-spacing:1px;white-space:nowrap}
+  .top-actions{display:flex;gap:4px;flex-wrap:nowrap}
+  button,.btn{
+    font-family:inherit;cursor:pointer;border-radius:6px;border:1px solid #7c5c46;
+    background:rgba(46,31,48,.9);color:#f3e7d7;padding:4px 7px;font-size:11.5px;transition:.15s;
+  }
+  button:hover,.btn:hover{background:#7c5c46;color:#fff}
+
+  .status{
+    flex:0 0 auto;padding:4px 9px;background:rgba(16,10,19,.86);
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:#e9c6a1;
+    border-bottom:1px solid #2a1b2c;z-index:29;
+  }
+  .barwrap{flex:1;min-width:48px;height:7px;background:#362538;border-radius:99px;overflow:hidden}
   .barfill{height:100%;width:0%;background:linear-gradient(90deg,#c24d70,#ff95b0);transition:.3s}
+  .chapter{color:#ffb5c7;font-weight:bold}
+  .collect-tag{color:#ffd580;font-weight:bold}
 
-  .stage{position:relative;height:230px;background:linear-gradient(180deg,#24182b,#100b14);background-size:cover;background-position:center;border-bottom:1px solid #352535;overflow:hidden}
-  .scene-tag{position:absolute;top:10px;left:10px;z-index:3;background:rgba(16,10,18,.82);border:1px solid #6e503d;color:#f0d5b5;padding:4px 10px;border-radius:99px;font-size:12px}
-  .portrait{position:absolute;right:12px;bottom:10px;z-index:2;max-height:190px;max-width:44%;object-fit:contain;border-radius:12px;border:2px solid #7c5c46;background:#1b131d;padding:3px;box-shadow:0 8px 20px rgba(0,0,0,.75)}
+  .delta-bar{
+    flex:0 0 auto;padding:3px 9px;background:rgba(24,15,26,.82);color:#ffd580;
+    font-size:11.5px;min-height:22px;border-bottom:1px solid rgba(60,40,62,.6);
+    display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:28;
+  }
+  .delta-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .delta-bar .item-mini{color:#f2b3c4;font-weight:bold}
 
-  .dialog{padding:15px 17px;background:#1c141e;display:flex;flex-direction:column;gap:8px}
-  .speaker{color:#ffb5c7;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center}
-  .mood{color:#b19a88;font-size:12px;font-weight:normal}
-  .narrative{color:#d8c7b3;font-size:15px;line-height:1.85;white-space:pre-wrap}
-  .dialogue{color:#fff4e4;font-size:16px;line-height:1.75;white-space:pre-wrap}
+  .toast-fixed{
+    position:fixed;top:10px;left:50%;transform:translateX(-50%);
+    background:#3d2a16;border:1px solid #ffd580;color:#ffe7b3;
+    padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:bold;
+    z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.65);pointer-events:none;
+    animation:toastIn 2s forwards;
+  }
+  @keyframes toastIn{0%{opacity:0;top:0}12%{opacity:1;top:10px}82%{opacity:1;top:10px}100%{opacity:0;top:0}}
 
-  .choices{padding:11px 14px 15px;background:#171018;display:flex;flex-direction:column;gap:8px;border-top:1px solid #352535}
-  .choice-btn{text-align:left;font-size:15px;padding:11px 14px;border-radius:9px;border:1px solid #644b62;background:#261b2a;color:#f7e8d5;line-height:1.5}
-  .choice-btn:hover{background:#45304a;border-color:#e8c39e;transform:translateX(4px)}
-  .hint{font-size:12px;color:#9c857c;padding:7px 14px 10px;background:#171018;text-align:center}
+  /* 中间场景+右下角人物卡片 */
+  .stage{
+    position:relative;flex:1 1 150px;min-height:115px;max-height:36dvh;
+    overflow:hidden;z-index:5;
+  }
+  .scene-tag{
+    position:absolute;top:8px;left:8px;z-index:3;
+    background:rgba(16,10,18,.82);border:1px solid #6e503d;color:#f0d5b5;
+    padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
+  }
+  .snow-tag{
+    position:absolute;top:8px;right:8px;z-index:3;
+    background:rgba(20,14,24,.72);border:1px solid #5a4356;color:#cde4ff;
+    padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
+  }
 
-  /* 固定居中提示，手机滑到哪都能看见 */
-  .toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#3d2a16;border:1px solid #ffd580;color:#ffe7b3;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:bold;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.75);animation:toastIn 2.3s forwards}
-  @keyframes toastIn{0%{opacity:0;top:12%}12%{opacity:1;top:16%}82%{opacity:1;top:16%}100%{opacity:0;top:12%}}
+  /* 右下角人物卡片 */
+  .portrait-card{
+    position:absolute;right:10px;bottom:8px;z-index:4;
+    height:88%;max-height:210px;max-width:44%;
+    padding:3px;border-radius:14px;
+    background:linear-gradient(145deg,rgba(240,207,160,.9),rgba(110,80,61,.85));
+    box-shadow:0 8px 24px rgba(0,0,0,.78), 0 0 0 1px rgba(0,0,0,.45);
+    display:none;
+  }
+  .portrait-card img{
+    height:100%;width:100%;max-width:150px;
+    object-fit:contain;object-position:center bottom;
+    border-radius:11px;background:radial-gradient(circle at 50% 40%,#2c1e33,#120c15);
+    display:block;
+  }
 
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;justify-content:center;align-items:center;padding:14px;z-index:99}
+  /* 剧情框（紧贴不占满屏） */
+  .dialog{
+    flex:0 1 auto;min-height:0;max-height:35dvh;overflow-y:auto;
+    padding:9px 12px;background:rgba(22,15,25,.92);
+    border-top:1px solid #463043;display:flex;flex-direction:column;gap:5px;
+    backdrop-filter:blur(6px);z-index:10;
+  }
+  .speaker{color:#ffb5c7;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .mood{color:#b19a88;font-size:11px;font-weight:normal}
+  .narrative{color:#dccbb4;font-size:13.8px;line-height:1.62;white-space:pre-wrap}
+  .dialogue{color:#fff4e4;font-size:14.8px;line-height:1.58;white-space:pre-wrap}
+
+  /* 选项区 */
+  .choices{
+    flex:0 0 auto;padding:7px 10px 9px;background:rgba(18,12,20,.95);
+    display:flex;flex-direction:column;gap:5px;border-top:1px solid #352535;z-index:12;
+  }
+  .choice-btn{
+    text-align:left;font-family:inherit;font-size:13px;padding:7px 10px;
+    border-radius:8px;border:1px solid #644b62;background:#261b2a;color:#f7e8d5;
+    cursor:pointer;transition:.12s;line-height:1.38;
+  }
+  .choice-btn:hover{background:#45304a;border-color:#e8c39e}
+  .choice-btn:active{transform:scale(.99)}
+
+  .hint{
+    flex:0 0 auto;font-size:10.5px;color:#9c857c;padding:3px 10px 5px;
+    background:rgba(18,12,20,.95);text-align:center;border-top:1px solid rgba(60,40,60,.4);
+  }
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);display:none;justify-content:center;align-items:center;padding:12px;z-index:110}
   .modal.show{display:flex}
-  .modal-card{width:100%;max-width:540px;max-height:88vh;overflow-y:auto;background:#211722;border:2px solid #7c5c46;border-radius:14px;padding:18px;color:#f3e7d7}
-  .modal-card h2{color:#f0cfa0;font-size:19px;margin-bottom:12px;text-align:center}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .collect-card{border:1px solid #463146;background:#171018;border-radius:9px;padding:8px 10px;font-size:13px;line-height:1.5}
+  .modal-card{width:100%;max-width:540px;max-height:86vh;overflow-y:auto;background:#211722;border:2px solid #7c5c46;border-radius:14px;padding:15px;color:#f3e7d7}
+  .modal-card h2{color:#f0cfa0;font-size:17px;margin-bottom:10px;text-align:center}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+  .collect-card{border:1px solid #463146;background:#171018;border-radius:9px;padding:7px 9px;font-size:12px;line-height:1.42}
   .collect-card.got{border-color:#d9a441;background:#2b2014;color:#ffe2a8}
-  .collect-card .name{font-weight:bold;margin-bottom:3px}
-  .collect-card .desc{font-size:12px;color:#bba792}
-  .ending-list{display:flex;flex-direction:column;gap:7px;margin-top:8px;font-size:14px;color:#e6d2b5;line-height:1.65}
-  @media(max-width:520px){.stage{height:190px}.portrait{max-height:155px}.dialogue{font-size:14.5px}}
+  .collect-card .name{font-weight:bold;margin-bottom:2px}
+  .collect-card .desc{font-size:11px;color:#bba792}
+  .ending-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:13px;color:#e6d2b5;line-height:1.55}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  @media(max-height:640px){
+    .narrative{font-size:13px;line-height:1.52}
+    .dialogue{font-size:13.8px}
+    .choice-btn{font-size:12.4px;padding:6px 9px}
+    .hint{display:none}
+  }
 </style>
 </head>
 <body>
@@ -55,7 +147,7 @@
   <div class="topbar">
     <div class="title">❄️ 毒杀剑仙翻车实录</div>
     <div class="top-actions">
-      <button onclick="openCollect()">信物</button>
+      <button onclick="openCollect()">收集</button>
       <button onclick="openEndings()">结局</button>
       <button onclick="openImg()">换图</button>
       <button onclick="restart()">重开</button>
@@ -63,19 +155,28 @@
   </div>
 
   <div class="status">
-    <span class="chapter" id="chapterTag">第1/12章</span>
-    <span>攻略：<b>谢无妄</b></span>
+    <span class="chapter" id="chapterTag">第1/20章</span>
+    <span>攻略：<b id="charLabel">谢无妄</b></span>
     <div class="barwrap"><div class="barfill" id="affFill"></div></div>
-    <span>好感 <b id="affNum">0</b> · <b id="stageName">冷眼旁观</b></span>
-    <span>信物 <b id="collectNum">0</b>/9</span>
+    <span>好感 <b id="affNum">0</b>·<b id="stageName">冷眼旁观</b></span>
+    <span>魔化 <b id="poisonNum">0</b></span>
+    <span class="collect-tag">信物 <b id="collectNum">0</b>/12</span>
+  </div>
+
+  <div class="delta-bar" id="deltaBar">
+    <span id="deltaText">雪夜风紧，炭火刚起。</span>
+    <span class="item-mini" id="lastItemText"></span>
   </div>
 
   <div class="stage" id="stage">
     <div class="scene-tag" id="sceneTag">雪夜·悦来客栈</div>
-    <img id="portraitImg" class="portrait" style="display:none" alt="立绘" />
+    <div class="snow-tag" id="snowTag">风雪大作</div>
+    <div class="portrait-card" id="portraitCard">
+      <img id="portraitImg" alt="立绘" />
+    </div>
   </div>
 
-  <div class="dialog">
+  <div class="dialog" id="dialogBox">
     <div class="speaker">
       <span id="speakerName">旁白</span>
       <span class="mood" id="moodText">雪夜</span>
@@ -85,33 +186,33 @@
   </div>
 
   <div class="choices" id="choicesBox"></div>
-  <div class="hint">直接按剧情选就行 · 信物提示会在屏幕中间显示 · 自动存档</div>
+  <div class="hint" id="hintBox">屏幕一屏完整显示 · 掉落提示固定在顶部</div>
 </div>
 
 <div class="modal" id="imgModal">
   <div class="modal-card">
-    <h2>更换图片</h2>
-    <div style="margin-bottom:12px">
-      <label style="display:block;margin-bottom:5px;color:#d8c0a6">人物立绘（默认读 char.jpg）</label>
-      <input type="file" accept="image/*" onchange="uploadPortrait(event)" />
-    </div>
-    <div style="margin-bottom:12px">
-      <label style="display:block;margin-bottom:5px;color:#d8c0a6">背景（默认读 bg.jpg）</label>
+    <h2>更换背景 / 立绘</h2>
+    <div style="margin-bottom:10px">
+      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">全幅背景图（默认读 bg.jpg）</label>
       <input type="file" accept="image/*" onchange="uploadBg(event)" />
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+    <div style="margin-bottom:10px">
+      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">右下角人物立绘（默认读 char.jpg）</label>
+      <input type="file" accept="image/*" onchange="uploadPortrait(event)" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
       <button onclick="resetImgs()">恢复仓库默认图</button>
-      <button onclick="closeM('imgModal')" style="background:#c24d70;border-color:#c24d70;color:#fff">完成</button>
+      <button onclick="closeM('imgModal')" style="background:#c24d70;border-color:#c24d70;color:#fff;font-weight:bold">完成</button>
     </div>
   </div>
 </div>
 
 <div class="modal" id="collectModal">
   <div class="modal-card">
-    <h2>❄️ 雪夜信物图鉴</h2>
+    <h2>❄️ 雪夜信物收集图鉴</h2>
     <div class="grid" id="collectList"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:14px">
-      <button onclick="closeM('collectModal')" style="background:#c24d70;border-color:#c24d70;color:#fff">关闭</button>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button onclick="closeM('collectModal')" style="background:#c24d70;border-color:#c24d70;color:#fff;font-weight:bold">关闭</button>
     </div>
   </div>
 </div>
@@ -120,217 +221,584 @@
   <div class="modal-card">
     <h2>结局图鉴</h2>
     <div class="ending-list" id="endingList"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:14px">
-      <button onclick="closeM('endingModal')" style="background:#c24d70;border-color:#c24d70;color:#fff">关闭</button>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button onclick="closeM('endingModal')" style="background:#c24d70;border-color:#c24d70;color:#fff;font-weight:bold">关闭</button>
     </div>
   </div>
 </div>
 
 <script>
 const ITEMS = {
-  handwarmer:{icon:"🏮",name:"暖手铜炉",desc:"雪夜房里的旧铜炉，被他踢到你脚边。"},
-  jade:{icon:"🧊",name:"冰裂玉佩",desc:"扶发簪时碰在你腕上的旧玉佩。"},
-  cloak:{icon:"🧣",name:"白狐裘",desc:"沾着冷松香和一点血腥气，裹住你时很暖。"},
-  tassel:{icon:"🎀",name:"歪扭剑穗",desc:"他练剑的手笨拙编了三晚，绳结都歪着。"},
-  wine:{icon:"🍶",name:"梅花酿",desc:"雪夜温过的甜酒，他说双修涨修为时摆在手边。"},
-  blood:{icon:"🩸",name:"魔主精血",desc:"解噬心毒，却引魔煞入骨、半堕魔道。"},
-  hairpin:{icon:"🪷",name:"并蒂莲簪",desc:"雷劫后他替你插进发间，指腹擦过后颈。"},
-  crystal:{icon:"❄️",name:"初雪冰晶",desc:"情劫散尽落在掌心却没融化的六角雪晶。"},
-  ring:{icon:"💍",name:"红绳素圈",desc:"到了现代，他用红绳量你指围，亲遍指尖套上的。"}
+  candy:     { icon:"🍬", name:"麦芽糖", desc:"魔教发的廉价毒药，甜丝丝带芝麻香。后来他袖中总会留半块。" },
+  handwarmer:{ icon:"🏮", name:"暖手铜炉", desc:"雪夜客栈里的旧铜炉。炉壁磨得发亮，他嫌你手凉，却塞进你掌心。" },
+  jade:      { icon:"🧊", name:"冰裂玉佩", desc:"腰间旧玉，裂纹里像凝着未化的雪。扶发簪时硌到你手腕。" },
+  cloak:     { icon:"🧣", name:"白狐裘", desc:"沾着冷松香和一点血腥气的狐裘。雪夜他兜头裹住你，自己只穿单衣。" },
+  tassel:    { icon:"🎀", name:"歪扭剑穗", desc:"练剑的手笨拙编了三晚。绳结歪斜，毛边都未收齐。" },
+  book:      { icon:"📜", name:"纯情话本", desc:"枕下《少侠与女侠二三事》，页角卷起，夹着干梅花和一张画你的小像。" },
+  wine:      { icon:"🍶", name:"梅花酿", desc:"雪夜温过的甜酒。酒气混着冷松香，帐幔里全是他的气息。" },
+  feather:   { icon:"🪶", name:"雪羽剑饰", desc:"渡灵力时从衣襟滑落的沾霜白羽，被你攥进掌心，还带着体温。" },
+  blood:     { icon:"🩸", name:"魔主精血", desc:"解噬心毒，却引魔煞入骨、半堕魔道。魔教从此认你为主。" },
+  hairpin:   { icon:"🪷", name:"并蒂莲簪", desc:"雷劫后他替你插进发间，指腹滑过后颈时停了一下。" },
+  crystal:   { icon:"❄️", name:"初雪冰晶", desc:"情劫散尽落进掌心没融化的六角雪晶，边缘沾着他指尖的血。" },
+  ring:      { icon:"💍", name:"红绳素圈", desc:"现代他用红绳量你指围，亲遍指尖，最后套上素圈。" }
 };
 
 const ENDINGS = {
-  end_he:"【纯情HE】剑仙入赘现代：散修为洗魔血，夜里把你搂怀里暖脚。",
-  end_widow:"【守寡BE】她只当自己困了：魔血封脉，剑仙守寡一生。",
-  end_cult:"【魔教事业线】新魔主：饮魔主血半魔化，剑仙成压寨夫君。",
-  end_sugar:"【隐藏结局】麦芽糖大亨：毒药变网红糖，剑仙冷脸代言。",
-  end_silly:"【沙雕翻车】江湖第一糊弄夫妇：双修练成广播体操。"
+  end_he: "【纯情HE】剑仙入赘现代：散修为洗魔血，冬夜把你搂怀里暖脚。",
+  end_widow: "【守寡BE】她只当自己困了：魔血封脉，剑仙守寡一生。",
+  end_silly: "【沙雕翻车】江湖第一糊弄夫妇：双修练成广播体操。",
+  end_cult: "【魔教事业线】新魔主：饮魔主血半魔化，剑仙成压寨夫君。",
+  end_sugar: "【隐藏结局】麦芽糖大亨：毒药变网红糖，剑仙冷脸代言。"
 };
 
 const S = {
-  node:"c1", ch:1, aff:0,
+  node: "c1_1", ch: 1, aff: 0, poison: 0,
   portrait: localStorage.getItem("ym_portrait") || "",
   bg: localStorage.getItem("ym_bg") || "",
-  unlockedItems: JSON.parse(localStorage.getItem("ym_items_lean") || "[]"),
-  unlockedEndings: JSON.parse(localStorage.getItem("ym_endings_lean") || "[]")
+  unlockedEndings: JSON.parse(localStorage.getItem("ym20_endings") || "[]"),
+  unlockedItems: JSON.parse(localStorage.getItem("ym20_items") || "[]")
 };
 
 const el = {
+  app:document.getElementById("app"),
   chapterTag:document.getElementById("chapterTag"),
+  charLabel:document.getElementById("charLabel"),
   affFill:document.getElementById("affFill"),
   affNum:document.getElementById("affNum"),
   stageName:document.getElementById("stageName"),
+  poisonNum:document.getElementById("poisonNum"),
   collectNum:document.getElementById("collectNum"),
+  deltaText:document.getElementById("deltaText"),
+  lastItemText:document.getElementById("lastItemText"),
   sceneTag:document.getElementById("sceneTag"),
-  stage:document.getElementById("stage"),
+  snowTag:document.getElementById("snowTag"),
+  portraitCard:document.getElementById("portraitCard"),
   portraitImg:document.getElementById("portraitImg"),
   speakerName:document.getElementById("speakerName"),
   moodText:document.getElementById("moodText"),
   narrativeText:document.getElementById("narrativeText"),
   dialogueText:document.getElementById("dialogueText"),
-  choicesBox:document.getElementById("choicesBox")
+  choicesBox:document.getElementById("choicesBox"),
+  dialogBox:document.getElementById("dialogBox"),
+  hintBox:document.getElementById("hintBox")
 };
 
 const SCENES = {
-c1:{
-  ch:1,chapter:"第一章·雪夜摔碗",scene:"悦来客栈·天字一号房内",mood:"炭火混着酒气",
-  n:`大雪敲窗。你穿来半个时辰，已经把魔教给的“含笑半步癫”倒进温好的醒酒汤里。\n白衣男人刚端起青瓷碗，碗沿碰到唇边。就在这一瞬，脑中猛地撞进一句：谢无妄必须活着飞升，天门重开你才能回家；他若死，你永困此界。\n你整个人扑过去，一巴掌把碗拍翻。瓷碗在青砖上碎成几瓣，热汤溅湿他的靴面。\n他手还悬在半空，指尖沾着酒水，慢慢落下来。`,
-  d:`“这是什么意思。”`,
+c1_1: {
+  ch:1, chapter:"第一章·雪夜夺碗",
+  scene:"雪夜·悦来客栈天字一号房", mood:"炭火混着酒气",
+  n:`雪粒敲在窗纸上，沙沙作响。你已经把整包“含笑半步癫”拌进温好的醒酒汤里，汤面浮着一点油光。\n白衣男人坐在桌边，刚伸手端起青瓷碗，碗沿已碰到唇边。\n就在这一瞬，冰冷字句撞进脑子：谢无妄必须活着渡劫飞升，天门重开，你才能回现代。他若死，你永困此界。\n你扑过去，一巴掌把碗拍翻。青瓷砸在青砖上碎成几瓣，热汤溅湿他的靴面，也溅上你的袖口。`,
+  d:`“……这是什么意思。”`,
   chs:[
-    {t:"坦白：“我是魔教派来下毒的，但我刚反悔了！”",n:"c2",a:5},
-    {t:"装傻：“手滑！这碗质量也太差了！”",n:"c2",a:2},
-    {t:"抓起酒壶也往地上砸：“不喝了不喝了！”",n:"c2",a:3,item:"handwarmer"},
-    {t:"冻得打了个喷嚏，顺势蹲下捡碎瓷",n:"c2",a:4,item:"handwarmer"}
+    {t:"A. 直接坦白：“我是魔教派来下毒的，但我刚反悔了！酒里真有毒！”", n:"c1_2", a:4},
+    {t:"B. 硬着头皮装手滑：“哎呀手滑！这碗质量也太差了！”", n:"c1_2", a:2, p:2},
+    {t:"C. 抓起桌上酒壶也往地上砸：“不喝了不喝了，今晚谁喝谁王八！”", n:"c1_2", a:3},
+    {t:"D. 冻得打了个喷嚏，顺势蹲下捡碎瓷", n:"c1_2", a:5, item:"handwarmer"}
   ]
 },
-c2:{
-  ch:2,chapter:"第二章·杀神留人",scene:"天字一号房",mood:"血腥混着炭气",
-  n:`屋里血腥气还没散。窗边地上跪着两具黑衣人，血已凝成暗红薄冰。\n谢无妄拿素帕擦净指尖酒水，下一瞬剑光一闪，冷铁贴上你的喉咙，一缕鬓发飘落。\n剑尖停了几息，他忽然收剑。炭盆边一只旧铜手炉被他踢到你脚边，里面炭火还红着。`,
-  d:`“本座不杀你，倒要看看魔教还想耍什么花招。留下端茶倒水，手炉拿着，别冻死屋里。”`,
+c1_2: {
+  ch:1, chapter:"第一章·剑架脖子",
+  scene:"天字一号房", mood:"血腥混着炭气",
+  n:`屋里血腥气还没散。窗边地上跪着两具黑衣人，脖子歪着，血已经凝成暗红薄冰。\n谢无妄拿素帕慢条斯理擦指尖沾的酒水。下一刻剑光一闪，冷铁贴上你的喉咙，一缕鬓发飘落在地。\n他垂眼看你，睫毛上还沾着窗外飘进来的碎雪。`,
+  d:`“魔教的？本座今晚心情不太好。你最好有一句能活命的解释。”`,
   chs:[
-    {t:"抱起铜炉狗腿倒茶：“老板您坐！以后您就是我亲老板！”",n:"c3",a:5,item:"handwarmer"},
-    {t:"端茶时差点撞上他后背，顺手替他扶正玉佩",n:"c3",a:6,item:"jade"},
-    {t:"小声嘀咕：“留我端茶，晚上别后悔……”",n:"c3",a:4},
-    {t:"追上去问：“老板你叫什么？总不能一直叫老板吧。”",n:"c3",a:4}
+    {t:"A. 仰头坦白：“是魔教派来的，但我现在只想让你活着飞升，信不信随你。”", n:"c2_1", a:5},
+    {t:"B. 硬撑：“我要是说那碗是失手打翻的，你信吗？”", n:"c2_1", a:2, p:2},
+    {t:"C. 盯着他脸发呆：“……帅哥你谁？死这么酷的吗？”", n:"c2_1", a:5},
+    {t:"D. 偷瞄脚边尸体，咽口水：“大哥，缺扫地的吗？我贼勤快。”", n:"c2_1", a:3}
   ]
 },
-c3:{
-  ch:3,chapter:"第三章·雪院贴身教剑",scene:"客栈雪院",mood:"剑光映雪",
-  n:`你天不亮就催他飞升。雪地里他收剑，额角薄汗化成白气：“你这么盼本座飞升，图什么？”\n你嘿嘿一笑：“图您成仙赏我长生呗。”\n他绕到你身后，胸膛贴近后背，手覆在你握剑的手背上：“手腕太僵。这样……”\n呼吸扫过耳尖，在冷空气里化成很浅的白雾。`,
-  d:`“专心。别乱蹭。”`,
+c2_1: {
+  ch:2, chapter:"第二章·留身边观察",
+  scene:"天字一号房", mood:"炭火微暖",
+  n:`剑尖在你喉前停了几息，缓缓收回。他把剑归鞘，指节上有薄茧，手背一道浅旧痕。\n炭盆边搁着一只旧铜手炉，炉壁磨得发亮。他抬脚轻轻一踢，铜炉滚到你鞋边，里面炭火还红着，暖意贴脚背漫上来。\n他重新坐回窗边：“嘴挺利索。本座不杀你，倒要看看魔教还想耍什么花招。留下端茶倒水，手脚放干净。”`,
+  d:`“手炉拿着。别冻死在屋里，本座嫌晦气。”`,
   chs:[
-    {t:"故意往后一靠，后脑蹭过他下巴：“剑太重了……”",n:"c4",a:8},
-    {t:"拍马屁：“亲自教？我是不是开山大弟子？”",n:"c4",a:5},
-    {t:"踮脚替他拂掉肩头落雪，指腹擦过他颈侧",n:"c4",a:8},
-    {t:"歪头往后仰：“老板，你心跳好快。”",n:"c4",a:9}
+    {t:"A. 抱起铜炉狗腿倒茶：“老板您坐！以后您就是我亲老板！”", n:"c2_2", a:4, item:"handwarmer"},
+    {t:"B. 掏袖里没倒完的麦芽糖：“老板吃糖消消气？”", n:"c2_2", a:5, item:"candy"},
+    {t:"C. 小声嘀咕：“留我端茶，晚上别后悔……”", n:"c2_2", a:3},
+    {t:"D. 试着把铜炉推回他手边：“你手也凉，你先暖。”", n:"c2_2", a:6, item:"handwarmer"}
   ]
 },
-c4:{
-  ch:4,chapter:"第四章·出浴撞见与狐裘包扎",scene:"剑仙卧房",mood:"水汽氤氲",
-  n:`你趁他沐浴溜进房翻药瓶。屏风后水声刚停，他披单薄里衣出来，墨发湿着垂在肩头，水珠顺锁骨滑进领口。\n你看呆一瞬，手碰暗格“咔哒”一声，袖箭擦臂钉墙，血珠瞬间冒出来。\n他几步过来扣住你手腕，剪开袖子撒药粉，又扯过屏风上的白狐裘兜头裹住你。狐裘毛领蹭过下巴，冷松香混着血腥气，俯身拢领口时鼻息几乎缠在一起。`,
-  d:`“别乱动。药粉撒多了，疼也是你活该。”`,
+c2_2: {
+  ch:2, chapter:"第二章·发簪与玉佩",
+  scene:"客栈廊下", mood:"雪光映窗",
+  n:`你端着热茶跟他身后，茶汽在冷廊里散成白雾。嘴里闲不住：“老板，你杀人前都先擦剑吗？仪式感挺强啊。”\n前面的人忽然停下。你差点撞上他后背，茶盏一晃，热水溅在手背。\n他转过身，垂眼看你两秒，抬手把你歪掉的木簪扶正。指腹从耳廓擦过去，很轻，带一点冷意；收回手时，腰间一块冰裂玉佩轻轻碰在你腕上。`,
+  d:`“话多。再吵，把你舌头割下来泡茶。”`,
   chs:[
-    {t:"盯他泛红的耳尖：“老板，你耳朵红了。”",n:"c5",a:8,item:"cloak"},
-    {t:"没伤的手轻轻勾他袖口",n:"c5",a:7,item:"cloak"},
-    {t:"抬手碰掉他发梢水珠：“头发都没擦干。”",n:"c5",a:9,item:"cloak"},
-    {t:"疼得龇牙：“别骂了，先给包一下！”",n:"c5",a:5,item:"cloak"}
+    {t:"A. 捂着耳朵偷笑：“老板手挺稳啊。”", n:"c3_1", a:5, item:"jade"},
+    {t:"B. 装作没看见，心里贴标签：面冷心热傲娇怪", n:"c3_1", a:4},
+    {t:"C. 伸手碰他腰间冰裂玉佩：“工伤补偿，这个抵了？”", n:"c3_1", a:6, item:"jade"},
+    {t:"D. 追上去问：“老板你叫什么？总不能一直叫你老板吧。”", n:"c3_1", a:4}
   ]
 },
-c5:{
-  ch:5,chapter:"第五章·寒毒同被与歪剑穗",scene:"卧房深夜",mood:"霜结窗棂",
-  n:`半夜隔壁冷得像冰窖。谢无妄盘坐榻上眉梢结霜，声音哑得厉害：“出去。压不住寒毒时不认人。”\n你抱被子扑过去连人带被裹住。他被撞得闷哼一声，反手扣住你后腰按进怀里，额头抵在你颈侧，寒气透过衣料渗过来，手臂却收得很紧。\n天快亮时他从枕下摸出一枚歪歪扭扭的剑穗放你手里：“编得丑，给你。不许嫌丑。”`,
+c3_1: {
+  ch:3, chapter:"第三章·老板娘盘问",
+  scene:"客栈大堂", mood:"算盘声乱",
+  n:`清晨大堂还没上客，桌面凝着薄薄冷气。老板娘拎着鸡毛掸子堵在柜台前，上下打量你：“哪来的丫头？跟楼上那位什么关系？”\n二楼栏杆边传来茶盖轻碰瓷沿的声响。谢无妄倚在那里，白衣袖口被晨光映得发白，端着茶盏慢慢吹气，既不帮腔也不离开，摆明看着你编。`,
+  d:`老板娘：“说！是不是私奔出来的？”`,
+  chs:[
+    {t:"A. 一拍大腿：“实不相瞒，我是他失散多年的救命恩人！”", n:"c3_2", a:5},
+    {t:"B. 捂脸装哭：“他欠我钱！我是来讨债的！”", n:"c3_2", a:4},
+    {t:"C. 冲楼上喊：“夫君！有人欺负你娘子啦！”", n:"c3_2", a:7},
+    {t:"D. 老老实实：“我是新来的跑堂，他雇的。”", n:"c3_2", a:3}
+  ]
+},
+c3_2: {
+  ch:3, chapter:"第三章·雪院扫雪",
+  scene:"客栈雪院", mood:"剑光映雪",
+  n:`第二天他让你扫院。雪积到脚踝，扫帚推过去，雪面留下细长痕迹。\n谢无妄在院中练剑。白衣袖口随剑势翻起，剑风扫开落雪，露出青石地上一道细痕。他收剑时额角微汗，遇冷化成薄薄白气，剑尖点地，几片碎雪从肩头滑下来。\n你拄着扫帚看得入神，扫帚头都快杵到脚面。`,
+  d:`“看够了没有。本座留你是干活，不是看戏。”`,
+  chs:[
+    {t:"A. 理直气壮：“看帅哥又不犯法！”", n:"c4_1", a:6},
+    {t:"B. 赶紧低头扫雪：“扫了扫了，这就扫。”", n:"c4_1", a:3},
+    {t:"C. 指他肩头：“你肩上有雪，我帮你拍。”", n:"c4_1", a:5},
+    {t:"D. 装作脚滑往前栽，扫帚飞出去", n:"c4_1", a:6}
+  ]
+},
+c4_1: {
+  ch:4, chapter:"第四章·握剑",
+  scene:"雪院", mood:"呼吸成雾",
+  n:`他看了你半晌，把剑递过来：“过来。教你两招防身，省得出去被人一剑劈了，丢本座的人。”\n剑比想象中沉。你手刚握住，他走到你身后，胸膛贴近后背，一只手覆在你手背上。掌心干燥，有薄茧，隔着两层衣料也能觉出温度。\n他低头调你手腕角度，呼吸扫过耳尖，在冷空气里化成很浅的白雾。`,
+  d:`“手腕太僵。这样……专心，别乱蹭。”`,
+  chs:[
+    {t:"A. 故意往后一靠，后脑蹭过他下巴：“剑太重了……”", n:"c4_2", a:7},
+    {t:"B. 乖乖学剑，偶尔手背蹭他掌心", n:"c4_2", a:5},
+    {t:"C. 歪头往后仰：“老板，你心跳好快。”", n:"c4_2", a:8},
+    {t:"D. 认真问：“你武功这么高，为啥不直接杀上魔教？”", n:"c4_2", a:4}
+  ]
+},
+c4_2: {
+  ch:4, chapter:"第四章·寒夜咳血",
+  scene:"客栈后厨", mood:"炭火将熄",
+  n:`半夜你起来找水，经过他房外听见压抑的咳声。门缝里没有炭火红光，冷气顺着地板往外渗。\n推门一条缝，看见谢无妄盘坐榻上，眉梢竟结了细霜，唇色白得发青。他手背青筋绷起，听见动静的一瞬，迅速把一方染血帕子折进袖里。\n窗纸上凝着霜花，月光照进来，他睫毛下的阴影很深。`,
+  d:`“谁。……滚回去睡。”`,
+  chs:[
+    {t:"A. 推门进去：“你受伤了？还是走火入魔？”", n:"c5_1", a:6},
+    {t:"B. 假装没看见：“我起夜，走错门了！”", n:"c5_1", a:3},
+    {t:"C. 去厨房烧热水端回来：“先暖暖，别逞强。”", n:"c5_1", a:7},
+    {t:"D. 直接摸他额头：“这么冰！还嘴硬！”", n:"c5_1", a:6}
+  ]
+},
+c5_1: {
+  ch:5, chapter:"第五章·一颗糖",
+  scene:"剑仙卧房", mood:"寒气未散",
+  n:`热水端来，白气在冷屋里升得很慢。他靠回榻边，寒气在鬓角凝成细屑。你剥了一颗麦芽糖，塞进他嘴里。\n他含着糖，眉心微微拧了一下，像想吐又忍住。糖纸在你指间窸窣响，他垂眼看着，喉结轻轻动了一次。\n过了一会儿，他侧过脸，低声说了句“太甜”，脸色却缓了些。`,
+  d:`“……本座没事。你回去睡。”`,
+  chs:[
+    {t:"A. 把铜炉塞他被子里：“那这个总不甜吧。”", n:"c5_2", a:6},
+    {t:"B. 蹲在榻边不走：“你睡着了我再走。”", n:"c5_2", a:7},
+    {t:"C. 打趣：“老板你吃糖的样子还挺乖。”", n:"c5_2", a:5},
+    {t:"D. 轻声问：“你总这样硬扛，怎么飞升啊。”", n:"c5_2", a:6}
+  ]
+},
+c5_2: {
+  ch:5, chapter:"第五章·袖箭与狐裘",
+  scene:"剑仙卧房", mood:"冷风灌门",
+  n:`趁他巡夜，你溜进房翻那只白瓷药瓶。指尖刚碰到暗格，机括“咔哒”一响，袖箭擦着小臂钉进墙里，衣料裂开，血珠很快冒出来。\n身后的门被风推开。谢无妄站在门口，外衣肩头落着未化的雪，发梢微湿，目光从墙上的袖箭移到你滴血的手臂。\n他迈步进来，反手把门合上，剪开袖子时刀尖很稳。屋里冷，他扯过屏风上的白狐裘，兜头压在你肩上，又俯身拢紧领口。狐裘毛领蹭过下巴，冷松香混着一点血腥气。`,
+  d:`“……本座出去一炷香，你就能把命送掉半条？别乱动，药粉撒多了活该疼。”`,
+  chs:[
+    {t:"A. 眼泪汪汪：“你故意的吧！”", n:"c6_1", a:5, item:"cloak"},
+    {t:"B. 盯他泛红的耳尖：“老板，你耳朵红了。”", n:"c6_1", a:7, item:"cloak"},
+    {t:"C. 没伤的手轻轻勾他袖口", n:"c6_1", a:6, item:"cloak"},
+    {t:"D. 抬手碰掉他发梢未化的雪珠：“你头发上还有雪。”", n:"c6_1", a:8, item:"cloak"}
+  ]
+},
+c6_1: {
+  ch:6, chapter:"第六章·飞刀催命",
+  scene:"客栈后院", mood:"雪面刀痕",
+  n:`夜里魔教暗桩的飞刀“笃”地钉在窗框上，刀尾黑羽令沾着雪粒。你拔下来，纸卷上墨迹发硬：“三日内不杀谢无妄，断你解药。”\n身后雪地传来极轻的脚步声。你转身，一头撞进谢无妄怀里。\n他一只手扶在你腰侧，隔着冬衣，掌心烫得明显；另一只手抽走黑羽令，垂眼看上面的字。雪光落在他侧脸，下颌线条绷得很紧。`,
+  d:`“魔教的催命符？你不是反水了，他们还找你？”`,
+  chs:[
+    {t:"A. 挠头傻笑：“没啥，前公司催交周报呢。”", n:"c6_2", a:4},
+    {t:"B. 老实叹气：“我身上被他们种了东西，月底不给解药会嘎。”", n:"c6_2", a:6},
+    {t:"C. 把飞刀塞他手里：“老板，帮我把催债的砍了行不行？”", n:"c6_2", a:6},
+    {t:"D. 趁他扶腰，干脆靠过去：“头晕，站不稳，扶一下。”", n:"c6_2", a:7}
+  ]
+},
+c6_2: {
+  ch:6, chapter:"第六章·雪廊挡风",
+  scene:"客栈雪廊", mood:"风雪灌廊",
+  n:`谢无妄抬手一震，暗桩闷声倒在雪里。他往前半步把你挡在身后，雪风卷着他衣摆灌进廊下，却被背脊挡得严严实实。\n“回去告诉你们主子，阿九现在是我的人。想要她的命，先问本座的剑。”\n人拖走后，他回头看你，肩头雪粒被体温融了一点，脸色冷下来。`,
+  d:`“魔毒？什么时候的事。说实话。”`,
+  chs:[
+    {t:"A. 老老实实：“穿来之前就被种了，月底不发解药就死。”", n:"c7_1", a:6},
+    {t:"B. 半真半假：“我要说我是好人，你信吗？”", n:"c7_1", a:5},
+    {t:"C. 小声嘀咕：“反正你也不会管我死活。”", n:"c7_1", a:6},
+    {t:"D. 抓住他袖子：“你会帮我吗？”", n:"c7_1", a:7}
+  ]
+},
+c7_1: {
+  ch:7, chapter:"第七章·同被取暖",
+  scene:"卧房深夜", mood:"霜结窗棂",
+  n:`半夜隔壁冷得像冰窖。你推门，见谢无妄盘坐榻上，眉梢霜色更重，呼吸带出一缕缕白气。\n“出去。”他眼都没睁，声音哑得厉害，“压不住寒毒时不认人。”\n你没听，抱了被子扑过去，连人带被一起裹住，又伸手去捂他冰凉的手背。他被撞得闷哼一声，反手扣住你后腰，把人按进怀里，额头抵在你颈侧。寒气透过衣料渗过来，他手臂却收得很紧。`,
   d:`“……你自找的。别喊冷。”`,
   chs:[
-    {t:"把剑穗系腕上，凑过去亲他嘴角：“谢礼。”",n:"c6",a:10,item:"tassel"},
-    {t:"举起来看：“哟，老板亲手编的？丑萌丑萌的。”",n:"c6",a:7,item:"tassel"},
-    {t:"系完仰头轻咬他下巴边缘：“编这么丑，我亏了。”",n:"c6",a:11,item:"tassel"},
-    {t:"故意往他怀里再缩：“天亮了也得再抱会儿。”",n:"c6",a:9}
+    {t:"A. 理直气壮：“给你当人形暖炉，收费一颗麦芽糖。”", n:"c7_2", a:7},
+    {t:"B. 把糖塞他嘴里：“吃糖补充热量！”", n:"c7_2", a:7, item:"candy"},
+    {t:"C. 手伸进他衣襟贴心口暖：“这里最冷。”", n:"c7_2", a:9},
+    {t:"D. 腿也缠上去整个人钻怀里：“冷死了，抱紧点。”", n:"c7_2", a:10}
   ]
 },
-c6:{
-  ch:6,chapter:"第六章·梅花酿双修试探",scene:"卧房炉火旁",mood:"酒香微甜",
-  n:`雪夜炉火噼啪，桌上温着一壶梅花酿。你翻旧书翻出朱批：断情绝爱方可证道，若动凡心必引情劫。\n谢无妄走到你身后，指尖绕起你一缕头发，指腹不经意擦过唇角：“你既急着让本座飞升，可听过一个法子？双修，涨修为最快。”\n酒气混着冷松香，他喉结动了一下，耳廓泛红。帐幔半垂后，他扣着你后颈很轻地吻下来，掌心按在腰侧微微发抖，最后硬生生刹住。`,
-  d:`“……再亲下去，本座就真忍不住了。今晚到此为止。”`,
+c7_2: {
+  ch:7, chapter:"第七章·剑穗与话本",
+  scene:"卧房", mood:"晨光薄雪",
+  n:`寒气压下去时天快亮了。窗外雪光泛青，炭盆只剩一点暗红。你发现自己还窝在他怀里，他衣襟微敞，锁骨上沾着一点未散的霜气。\n他察觉到你的视线，抬手拉起被子盖住你的脸，动作有点急。\n过了一会儿，他从枕下摸出一件东西放到你手里——一枚剑穗，绳结歪斜，边缘还带着毛边。`,
+  d:`“旧物，编得丑，戴着碍事。给你。不许嫌丑。”`,
   chs:[
-    {t:"端梅花酿抿一口，勾住他脖子：“为了飞升，牺牲色相怎么了！”",n:"c7",a:10,item:"wine"},
-    {t:"拉住他衣襟，仰头咬一下喉结边缘：“别去雪地了。”",n:"c7",a:12,item:"wine"},
-    {t:"指尖顺他领口滑到锁骨：“行啊，大人别先腿软。”",n:"c7",a:11,item:"wine"},
-    {t:"秒怂后退：“双、双修？老板你思想很危险啊！”",n:"c7",a:4}
+    {t:"A. 举起来看：“哟，老板亲手编的？丑萌丑萌的。”", n:"c8_1", a:7, item:"tassel"},
+    {t:"B. 当场系在腕上：“不嫌，护身符！”", n:"c8_1", a:8, item:"tassel"},
+    {t:"C. 让他亲手替自己系腕，凑过去亲他嘴角：“谢礼。”", n:"c8_1", a:10, item:"tassel"},
+    {t:"D. 系完拉他手，仰头轻咬下巴边缘：“编这么丑，我亏了。”", n:"c8_1", a:11, item:"tassel"}
   ]
 },
-c7:{
-  ch:7,chapter:"第七章·黑血毒发与无色毒药",scene:"雪院→后巷",mood:"雪地猩红",
-  n:`正催他练剑，胸口忽然被攥住，黑血喷在雪上，红得刺眼。你昏迷前听见剑落地的“当啷”声，他冲来把你捞进怀里渡灵力。\n醒来时他坐在床边，声音很低：“客栈第一晚，本座就闻出酒里有毒。你既自己摔碗反水，本座便留你观察。”\n夜里魔教暗桩又堵住你，塞来一只无色无味的小瓷瓶：“毒死他，解药立刻给你；不从，月底肠穿肚烂。”\n你回去把瓶子放桌上：“要不咱演场戏？你假装中毒，我去骗解药。”他刚点头，你胸口猛地一抽，眼前发黑——毒先发了。`,
+c8_1: {
+  ch:8, chapter:"第八章·断情绝爱与话本",
+  scene:"客栈书房", mood:"纸页沙沙",
+  n:`你帮他收旧书，一本册子从夹层滑出来，朱批映入眼帘：断情绝爱方可证道，若动凡心必引情劫，劫不过魂飞。\n手肘又碰掉枕下另一本《少侠与女侠二三事》，书角卷得厉害，夹着一朵干梅花，还有一张画得歪歪扭扭的小像。\n画上的人梳着歪发簪，分明是你。`,
+  d:`【让他动心渡劫，天门重开。】`,
+  chs:[
+    {t:"A. 握拳：“不就是谈恋爱吗，我阿九最擅长铁树开花！”", n:"c8_2", a:4, item:"book"},
+    {t:"B. 偷偷翻话本看两页，看到小像脸热", n:"c8_2", a:5, item:"book"},
+    {t:"C. 拿话本去堵他：“剑仙大人，解释一下？”", n:"c8_2", a:7, item:"book"},
+    {t:"D. 塞回枕下装没看见，心里贴标签：闷骚纯情怪", n:"c8_2", a:4}
+  ]
+},
+c8_2: {
+  ch:8, chapter:"第八章·书拿倒了",
+  scene:"剑仙房间", mood:"灯花轻爆",
+  n:`之后你端茶送水全变了味：递茶碰指尖、研墨贴后背、说话凑耳朵。\n谢无妄翻书越来越慢，纸页停在某一页很久没动。你凑过去看了一眼，书页都是倒的。\n他终于合上书，抬眼看你：“你脖子落枕了？老往本座这边歪。”\n灯芯“啪”一声轻响，他耳根有一点不自然的红。`,
+  d:`“有事说事。别靠这么近。”`,
+  chs:[
+    {t:"A. 坐书案边晃腿：“没事，就想看看你。”", n:"c9_1", a:7},
+    {t:"B. 抽走拿倒的书：“老板，书反了。”", n:"c9_1", a:6},
+    {t:"C. 凑到他耳根吹气：“你耳朵红了，老板。”", n:"c9_1", a:8},
+    {t:"D. 顺势跨坐他腿上，手撑他肩：“那大人教教我别的？”", n:"c9_1", a:10}
+  ]
+},
+c9_1: {
+  ch:9, chapter:"第九章·梅花酿双修试探",
+  scene:"卧房炉火旁", mood:"酒香微甜",
+  n:`雪夜炉火噼啪，桌上温着一壶梅花酿，酒汽把窗边的冷意都压下去一点。\n谢无妄走到你身后，指尖绕起你一缕头发，指腹不经意擦过唇角。酒香混着他袖间冷松气，离得很近。\n“你既急着让本座飞升，可听过一个法子？”声音比平时低，尾音落得很轻，“双修，涨修为最快。”\n他说话时喉结动了一下，耳廓泛红，却还垂眼看你。`,
+  d:`“怎么，怕了？方才不是天天往本座身上贴？”`,
+  chs:[
+    {t:"A. 端梅花酿抿一口，勾住他脖子：“为了飞升，牺牲色相怎么了！”", n:"c9_2", a:10, item:"wine"},
+    {t:"B. 指尖顺他领口滑到锁骨：“行啊，剑仙大人别先腿软。”", n:"c9_2", a:12, item:"wine"},
+    {t:"C. 就着他手含一口酒，仰头凑近：“大人先尝甜不甜。”", n:"c9_2", a:13, item:"wine"},
+    {t:"D. 秒怂后退：“双、双修？老板你思想很危险啊！”", n:"c9_2", a:4}
+  ]
+},
+c9_2: {
+  ch:9, chapter:"第九章·帐幔",
+  scene:"帐幔内", mood:"呼吸交缠",
+  n:`他扣住你后腰，把人抱坐在腿上。灵力顺着脊背往上走，热意隔着衣料漫开。帐幔垂下一半，炉火只透进暗红的光。\n他低头，唇瓣擦过耳垂，又落在颈侧，呼吸一下比一下重。你衣领滑落半边肩，他目光停了一瞬，指节收紧。\n你偏头，唇擦过他下颌。他整个人僵住，随即一手扣住你后颈，很轻地吻下来。梅花酿的甜混着冷松气，唇齿只在边缘厮磨。\n掌心按在你腰侧，指尖微微发抖。片刻后他硬生生停住，额头抵着你，呼吸滚烫。`,
+  d:`“……再亲下去，本座就真忍不住了。今晚到此为止，本座去雪地静一静。”`,
+  chs:[
+    {t:"A. 趴榻边笑：“剑仙大人，外面雪深，别冻成冰雕。”", n:"c10_1", a:7},
+    {t:"B. 追出去披狐裘：“别着凉，明晚继续？”", n:"c10_1", a:7},
+    {t:"C. 拉住他衣襟，仰头咬一下喉结边缘：“别去雪地了，我帮你降火。”", n:"c10_1", a:12},
+    {t:"D. 把冰凉的手从他衣摆探进去贴小腹：“手冷。”", n:"c10_1", a:11}
+  ]
+},
+c10_1: {
+  ch:10, chapter:"第十章·黑血染雪",
+  scene:"客栈雪院", mood:"雪地猩红",
+  n:`正啃糖催他练剑，胸口忽然被什么东西狠狠攥住。喉头一甜，黑血喷在雪上，红得刺眼，雪面被烫出小坑。\n眼前发黑前，你听见剑落地的“当啷”声。有人几步冲过来，把你捞进怀里，掌心贴上背心渡来灵力。他衣襟上沾了你的血，手臂收得死紧。`,
+  d:`“阿九！别闭眼！”`,
+  chs:[
+    {t:"A. 揪他袖子：“别慌……我就是困了……”", n:"c10_2", a:6, p:8},
+    {t:"B. 贫嘴：“老板……你这表情像死了老婆……”", n:"c10_2", a:8, p:8},
+    {t:"C. 抓他手：“别渡了，浪费修为……”", n:"c10_2", a:7, p:6},
+    {t:"D. 抬手抹他急红的眼角：“哭什么，丑。”", n:"c10_2", a:9, p:6}
+  ]
+},
+c10_2: {
+  ch:10, chapter:"第十章·血阵与渡气",
+  scene:"卧房", mood:"药味混血",
+  n:`醒来时床边放着截下的魔教密信，还有那晚客栈的碎瓷片。屋里药味很重，炭盆烧得比平时旺。\n谢无妄坐在床边，眼底有一点红，声音压得很低：“你既自己摔了碗反水，本座便留你在身边观察。”\n他垂着眼把药碗推过来：“魔教总坛有万魔血阵，魔主修血煞功。本座旧伤寒毒未清，硬闯血阵杀他，必是两败俱伤。可噬心毒唯一解药，是魔主心头精血。血入喉，会引魔煞堕魔。”\n夜里毒性又翻涌，他扶住你后颈，俯身贴上唇，渡来温热灵力。一片雪羽从衣襟滑落，被你攥进掌心。`,
+  d:`“专心吸纳……别、别咬。”`,
+  chs:[
+    {t:"A. 故意轻咬他下唇看他破防", n:"c11_1", a:10, item:"feather"},
+    {t:"B. 闭眼乖乖吸收，手指抓他衣襟", n:"c11_1", a:7, item:"feather"},
+    {t:"C. 勾住他脖子不让退，轻轻回吻：“再渡一点，还冷。”", n:"c11_1", a:11, item:"feather"},
+    {t:"D. 顺势坐他腿上：“渡灵力要贴这么紧吗？”", n:"c11_1", a:10, item:"feather"}
+  ]
+},
+c11_1: {
+  ch:11, chapter:"第十一章·无色毒药",
+  scene:"客栈后巷", mood:"冷巷藏杀机",
+  n:`夜里你去倒药渣，暗桩从墙后闪出来，一把扣住你手腕。这次没再给麦芽糖，只塞来一只小瓷瓶，瓶里液体清得像水，闻不出半点味道。\n“右护法说了，你跟谢无妄走得太近，只有你近身最好下手。这毒无色无味，毒死他，解药立刻给你；若不从，月底肠穿肚烂。”\n巷口风卷着雪沫，你握着瓷瓶，指尖发凉。`,
+  d:`暗桩冷笑：“好死不如赖活着，这道理，你该懂。”`,
+  chs:[
+    {t:"A. 攥紧瓷瓶：“行，容我找机会。”心里决定去坦白", n:"c11_2", a:4, p:5},
+    {t:"B. 当场把瓷瓶摔碎：“老娘不干了！滚回去告诉你们主子！”", n:"c11_2", a:6, p:8},
+    {t:"C. 假意收下，回头就把瓷瓶塞给谢无妄看", n:"c11_2", a:7, p:5},
+    {t:"D. 冲暗桩背影喊：“我要是把谢无妄泡到手，能不能直接当教主夫人？”", n:"c11_2", a:8, p:5}
+  ]
+},
+c11_2: {
+  ch:11, chapter:"第十一章·配合演戏",
+  scene:"剑仙卧房", mood:"烛火微晃",
+  n:`你揣着瓷瓶推门进去，谢无妄正在灯下擦剑。你把瓶子往桌上一放：“魔教逼我给你下无色毒药，说毒死你就给解药保命。要不咱演场戏？你假装中毒，我去骗解药，拿到药咱就跑。”\n灯花跳了一下。他放下擦剑帕，抬眼看你很久，伸手把瓷瓶拿过去闻了闻：“无色无味，倒像血煞教的手段。”\n“演戏可以。但解药没拿到前，不许离本座超过三步。”\n你刚松口气，胸口忽然一抽，眼前猛地发黑。`,
   d:`“……阿九？”`,
   chs:[
-    {t:"抓住他袖子：“老板……我好像先毒发了……”",n:"c8",a:8},
-    {t:"往他怀里倒：“戏还没演呢……我亏了……”",n:"c8",a:8},
-    {t:"强撑着笑：“魔教肯定加了催发的东西……”",n:"c8",a:7},
-    {t:"一把抱住他腰：“先别管演戏了，抱一下不过分吧。”",n:"c8",a:9}
+    {t:"A. 抓住他袖子，指尖发颤：“老板……我好像……先毒发了……”", n:"c12_1", a:8, p:12},
+    {t:"B. 强撑着笑：“完了，魔教肯定在药里也加了催发的东西……”", n:"c12_1", a:7, p:12},
+    {t:"C. 往他怀里倒之前还嘴硬：“戏还没演呢……我亏了……”", n:"c12_1", a:8, p:10},
+    {t:"D. 一把抱住他腰：“先别管演戏了，我要死了，抱一下不过分吧。”", n:"c12_1", a:9, p:10}
   ]
 },
-c8:{
-  ch:8,chapter:"第八章·魔教外围假扮道侣",scene:"魔教外围客栈",mood:"盘查森严",
-  n:`你毒发得又急又凶，唇边黑血止不住。谢无妄抱起你连夜直奔魔教总坛方向。\n外围盘查严密，守卫拦住：“证明一下关系。”\n他把你往怀里带，一手托着你后背，掌心微凉：“配合。”守卫目光扫过来，他抬眼看人：“内子病重，赶着寻药。让路。”`,
-  d:`“内子……本座怎么脱口就出来了。”`,
+c12_1: {
+  ch:12, chapter:"第十二章·假扮道侣",
+  scene:"魔教外围客栈", mood:"盘查森严",
+  n:`你毒发得又急又凶，唇边黑血怎么擦都止不住。谢无妄把瓷瓶往袖里一收，直接抱起你连夜直奔魔教总坛方向。\n外围盘查严密，守卫拦住路引：“证明一下关系。”\n他把你往怀里带，你脸埋在他胸前，闻见他衣襟上冷松香混着血腥气。他一手托着你后背，掌心微凉：“配合。”\n守卫目光扫过来，他抬眼看人：“内子病重，赶着寻药。让路。”`,
+  d:`守卫上下打量，迟迟没放行。`,
   chs:[
-    {t:"搂住他脖子，虚弱甜笑：“夫君~他们好凶哦。”",n:"c9",a:9},
-    {t:"反手捏他下巴：“看什么看，我家夫君最凶。”",n:"c9",a:8},
-    {t:"凑他耳边低声：“夫君，演全套要亲一下吗？”",n:"c9",a:10},
-    {t:"咬破指尖抹嘴角：“再拦我血溅你脸上。”",n:"c9",a:7}
+    {t:"A. 搂住他脖子，虚弱甜笑：“夫君~他们好凶哦。”", n:"c12_2", a:9},
+    {t:"B. 反手捏他下巴，气若游丝：“看什么看，我家夫君最凶。”", n:"c12_2", a:8},
+    {t:"C. 凑他耳边低声：“夫君，演全套……要不要亲一下？”", n:"c12_2", a:10},
+    {t:"D. 咬破指尖抹嘴角：“看，再拦我血溅你脸上。”", n:"c12_2", a:7, p:3}
   ]
 },
-c9:{
-  ch:9,chapter:"第九章·万魔血阵，苦战魔主",scene:"魔教总坛",mood:"血雾翻涌",
-  n:`魔主坐骨椅上转着血玉瓶：“想要解药？杀了谢无妄，或者留下来当狗。”\n殿门轰然炸裂，谢无妄提剑踏雪而入。魔主启动万魔血阵，百道血煞缠上剑身。血阵反噬让他肩上旧伤崩裂，白衣洇出大片暗色；魔主血爪穿进他肩头，他闷哼后退半步，又生生站住，剑锋抵着魔主心口一寸寸送进去。\n魔主临死前狞笑：“噬心毒解药就是本座心头血……可血入喉，仙骨染魔，她喝了就是半个魔头！”`,
+c12_2: {
+  ch:12, chapter:"第十二章·送水小哥与潜入",
+  scene:"外围小院", mood:"醋意微酸",
+  n:`过了关卡暂住小院，房东小哥送来热水，桶沿冒着白气。他多冲你笑了两下：“姑娘真俊。”\n谢无妄从屋里出来，手按在门框上侧身挡住视线，接过水桶：“有劳。门在那边。”\n门合上后，他把桶往桌边一放，水晃出一点落在青砖上：“以后少跟陌生男子笑。”\n当夜他带着你潜入总坛，石殿灯火幽暗，寒气从脚底往上爬。`,
+  d:`“抓稳。到了总坛别离开本座视线。”`,
+  chs:[
+    {t:"A. 凑近戳他脸：“吃醋啦？剑仙大人？”", n:"c13_1", a:7},
+    {t:"B. 哄他：“行行行，只对你笑。”", n:"c13_1", a:6},
+    {t:"C. 故意逗：“人家夸我俊，说明我有魅力。”", n:"c13_1", a:5},
+    {t:"D. 从背后抱住他腰：“别气了，今晚给你剥糖。”", n:"c13_1", a:8}
+  ]
+},
+c13_1: {
+  ch:13, chapter:"第十三章·潜入总坛",
+  scene:"魔教总坛", mood:"阴冷石殿",
+  n:`你潜入偏殿抢药被魔主识破。魔主坐在骨椅上，手指转着血玉瓶，声音阴恻恻：“想要解药？杀了谢无妄，或者留下来给本座当狗。”\n你翻白眼：“当狗还得看你配不配。”魔主一掌拍下，你硬吃一击撞上石柱，后背一阵发麻，怀里血瓶却被你死死抱住。`,
+  d:`“不知死活的叛徒！本座的血，不是什么人都喝得起的！”`,
+  chs:[
+    {t:"A. 边吐血边嘴炮：“你发型真丑！骨椅扎屁股吧！”", n:"c13_2", a:5, p:8},
+    {t:"B. 假意跪下喊“魔主英明”，暴起咬他手腕抢血", n:"c13_2", a:6, p:8},
+    {t:"C. 死死护着血瓶等剑仙来", n:"c13_2", a:7, p:8},
+    {t:"D. 冲殿外大喊：“谢无妄！有人抢你老婆了！”", n:"c13_2", a:7, p:6}
+  ]
+},
+c13_2: {
+  ch:13, chapter:"第十三章·风雪入殿",
+  scene:"总坛大殿", mood:"风雪灌门",
+  n:`殿门轰然炸裂，风雪卷着白衣灌进来。谢无妄提剑跨过门槛，剑尖一路滴血，落在黑石上，拉出一道细细的红线。\n魔主惊怒站起：“谢无妄！你为个魔教小喽啰独闯我总坛？！”\n他停在殿中，衣摆被风吹起，握剑的手指收得发白。`,
+  d:`“动她，死。”`,
+  chs:[
+    {t:"A. 撑气指点：“他左肋旧伤，捅那儿！”", n:"c14_1", a:6},
+    {t:"B. 把血瓶朝他晃：“先接药……我还能撑……”", n:"c14_1", a:6},
+    {t:"C. 虚弱笑：“老板……你来得还挺及时……”", n:"c14_1", a:7},
+    {t:"D. 喊：“别管我！血阵有诈！”", n:"c14_1", a:5}
+  ]
+},
+c14_1: {
+  ch:14, chapter:"第十四章·万魔血阵",
+  scene:"血阵中", mood:"血雾翻涌",
+  n:`魔主脚下黑红阵纹亮起，血雾从四面涌来，缠上谢无妄的剑身。血阵反噬，他肩上旧伤裂开，白衣洇出大片暗色。\n他脸色发白，仍抬手一剑劈开阵眼。碎石飞溅，魔主趁机近身，血爪穿进他肩头。\n他闷哼，脚下后退半步，又生生站住，剑锋抵着魔主心口一寸寸送进去。`,
+  d:`“区区血阵……也配拦本座？”`,
+  chs:[
+    {t:"A. 看得心揪紧，冲他喊：“谢无妄！你敢死我跟你没完！”", n:"c14_2", a:8},
+    {t:"B. 哭着把灵力全往他那边推（虽然没多少）", n:"c14_2", a:8},
+    {t:"C. 抓起地上剑鞘砸魔主后脑勺救急", n:"c14_2", a:7},
+    {t:"D. 吼：“你还没听我说喜欢你！不许死！”", n:"c14_2", a:10}
+  ]
+},
+c14_2: {
+  ch:14, chapter:"第十四章·惨胜与精血",
+  scene:"总坛废墟", mood:"血腥弥漫",
+  n:`魔主倒下去时，血阵跟着崩碎。谢无妄收剑，踉跄半步，肩背上的黑气乱窜，一口血呕在袖口。\n魔主临死前还在笑：“噬心毒解药就是本座心头血……可血入喉，仙骨染魔……她喝了，就是半个魔头！”\n谢无妄撑着剑想过来，手背青筋绷起，指节却在抖。`,
   d:`“……别听他的。本座带你找别的解药。”`,
   chs:[
-    {t:"扑过去扶住他：“你先顾好自己！肩上都穿洞了！”",n:"c10",a:8},
-    {t:"用狐裘按住他伤口，手抖得厉害",n:"c10",a:7},
-    {t:"把自己糖塞他嘴里：“别睡，吃点甜的。”",n:"c10",a:7},
-    {t:"凑过去亲他带血的唇：“不许睡，看着我。”",n:"c10",a:10}
+    {t:"A. 扑过去扶住他：“你先顾好自己！肩上都穿洞了！”", n:"c15_1", a:8},
+    {t:"B. 用狐裘按住他肩头伤口，手抖得厉害", n:"c15_1", a:7},
+    {t:"C. 把自己糖塞他嘴里：“别睡，吃点甜的。”", n:"c15_1", a:7},
+    {t:"D. 凑过去亲他带血的唇：“不许睡，看着我。”", n:"c15_1", a:10}
   ]
 },
-c10:{
-  ch:10,chapter:"第十章·饮魔主血，咬颈镇魔",scene:"魔教偏殿",mood:"灼热失控",
-  n:`你体内噬心毒也爆发了，黑血从唇边溢出来。你仰头喝下魔主精血，像吞了一口烫铁。毒解了，额间却浮出暗红魔纹。\n殿外魔教残部感应到威压，跪了一地：“参见新主。”\n你脑子发烫，视线落在他染血的颈侧。他重伤却强撑着把你按进怀里，指尖挑开自己领口：“别忍。咬这里。”`,
-  d:`“本座血里有剑气，能帮你镇魔。”`,
+c15_1: {
+  ch:15, chapter:"第十五章·魔主精血",
+  scene:"总坛废墟", mood:"冷香混血",
+  n:`你体内的噬心毒也发作了，黑血从唇边溢出来。魔主精血就装在瓷瓶里，瓶口一开，异香混着血腥气散出来。\n谢无妄靠坐在断柱边，脸色白得厉害，握剑的手松了又紧：“别喝……本座还能撑，带你找别的法子。”\n可他呼吸已经很浅，衣襟上的血在冷风里慢慢发暗。`,
+  d:`“阿九……听话，别碰那血。”`,
   chs:[
-    {t:"咬住他颈侧，唇齿间全是血腥气与冷松香",n:"c11",a:10,item:"blood"},
-    {t:"舍不得用力，只轻轻舔一下他颈侧伤口",n:"c11",a:9,item:"blood"},
-    {t:"边咬边含糊吻他喉结，他闷哼一声扣紧你腰",n:"c11",a:11,item:"blood"},
-    {t:"咬完靠他肩上喘：“老板……你的血怎么也这么甜。”",n:"c11",a:9,item:"blood"}
+    {t:"A. 仰头喝下魔主精血：“半魔就半魔，活着才能泡你！”", n:"c15_2", a:8, p:25, item:"blood"},
+    {t:"B. 含一口血吻上去渡他一半：“要堕一起堕。”", n:"c15_2", a:12, p:20, item:"blood"},
+    {t:"C. 先替他包扎，自己硬扛毒发", n:"c15_2", a:6, p:15, item:"blood"},
+    {t:"D. 握瓶犹豫，被他伸手打翻一半，剩下一半自己喝", n:"c15_2", a:7, p:20, item:"blood"}
   ]
 },
-c11:{
-  ch:11,chapter:"第十一章·雷雪深吻，天门洞开",scene:"破庙屋顶",mood:"雷雪交加",
-  n:`你靠在他怀里，把穿越、回家、他飞升天门开的事全抖了。\n他沉默很久，垂眼看着你手背：“所以……你一开始催本座飞升，只是为回家？”\n夜空白云忽然翻涌，紫雷轰隆。他脸色一变把你挡在身后：“情劫提前。”劫雷劈落，他横剑硬接，肩伤崩裂吐血。\n你心一横，揪住他衣领踮脚亲上去：“谢无妄！我喜欢你！不是为了回家！”他怔了一瞬，扣住你后颈加深这个吻，唇齿间带着血味、雪气和一点甜。劫雷在半空硬生生拐了弯。`,
+c15_2: {
+  ch:15, chapter:"第十五章·魔纹与咬颈",
+  scene:"魔教偏殿", mood:"灼热失控",
+  n:`精血入喉，像吞了一口烫铁。毒解了，额间却隐隐浮出暗红魔纹，眼尾也泛热。\n殿外魔教残部感应到精血威压，跪了一地，铁甲磕在石板上：“参见新主。”\n你脑子发烫，视线落在谢无妄染血的颈侧。他重伤，却强撑着抬手把你按进怀里，指尖挑开自己领口，露出颈侧皮肤。血线顺着锁骨往下淌。`,
+  d:`“别忍。咬这里。”`,
+  chs:[
+    {t:"A. 咬住他颈侧，唇齿间全是血腥气与冷松香", n:"c16_1", a:10, p:-5},
+    {t:"B. 舍不得用力，只轻轻舔一下他颈侧伤口", n:"c16_1", a:9, p:-3},
+    {t:"C. 咬完靠他肩上喘：“老板……你的血怎么也这么甜。”", n:"c16_1", a:8, p:-4},
+    {t:"D. 边咬边含糊吻他喉结，他闷哼一声扣紧你腰", n:"c16_1", a:11, p:-5}
+  ]
+},
+c16_1: {
+  ch:16, chapter:"第十六章·破庙养伤",
+  scene:"破庙火堆旁", mood:"火光摇曳",
+  n:`你带着重伤的剑仙和魔教令牌杀出重围，躲进破庙。火堆噼啪，火光映着他肩头新换的绷带，也映着你额间若隐若现的魔纹。\n魔血初融，你体温偏高，忍不住往他怀里贴。他单手搂住你腰，掌心微凉，压着喘息，衣领里还带着药味。`,
+  d:`“……别乱动。本座伤还没好。你再蹭，本座可真忍不住了。”`,
+  chs:[
+    {t:"A. 故意贴他耳朵吹气：“伤哪了？我帮你看看？”", n:"c16_2", a:9},
+    {t:"B. 乖乖替他换药，但指尖总擦过腹肌", n:"c16_2", a:7},
+    {t:"C. 把手伸进他里衣贴胸口：“我冷，你身上凉快。”", n:"c16_2", a:10},
+    {t:"D. 低头亲他肩头绷带旁：“这里还疼不疼？”", n:"c16_2", a:9}
+  ]
+},
+c16_2: {
+  ch:16, chapter:"第十六章·魔教新主",
+  scene:"破庙外", mood:"雪夜跪拜",
+  n:`破庙外的雪地里，魔教残余长老跪了乌压压一片，手里捧着黑玉魔主印：“请新主回总坛主持大局！”\n你额间魔纹隐隐发亮。谢无妄撑着剑站到你身侧，白衣肩头渗血，冷眼扫过众人。`,
+  d:`长老颤声：“新主……魔主印不可一日无主啊！她若不愿，谁敢逼她，先问本座。”`,
+  chs:[
+    {t:"A. 叉腰：“行，本魔主今天上任！先给员工发麦芽糖！”", n:"c17_1", a:6, p:5},
+    {t:"B. 先不接印信：“等等，我得先把这傻子伤养好。”", n:"c17_1", a:8},
+    {t:"C. 看向谢无妄：“你觉得我当魔主怎么样？”", n:"c17_1", a:6},
+    {t:"D. 拿印信敲桌子：“新主上任三把火，第一把先烧魔教KPI！”", n:"c17_1", a:7, p:3}
+  ]
+},
+c17_1: {
+  ch:17, chapter:"第十七章·屋顶摊牌",
+  scene:"破庙屋顶", mood:"落雪无声",
+  n:`你靠在他怀里，把穿越、回家、他飞升天门开的事全抖了。雪落在肩头，他抬手把狐裘往你这边拉了拉，风被挡去大半。\n他沉默很久，垂眼看着你手背上那点血痂，声音低下去：“所以……你一开始催本座飞升，只是为回家？那这些天贴这么近，也是算计？”`,
+  d:`“本座要听实话。”`,
+  chs:[
+    {t:"A. 赶紧摆手：“一开始是！后来不是了！我真觉得你人特好！”", n:"c17_2", a:7},
+    {t:"B. 心大直球：“半真半假。家要回，但你我也真喜欢！”", n:"c17_2", a:8},
+    {t:"C. 揪他衣领仰头亲下颌：“这样算不算？”", n:"c17_2", a:9},
+    {t:"D. 摸魔纹：“我现在半魔，你还信我吗？”", n:"c17_2", a:7}
+  ]
+},
+c17_2: {
+  ch:17, chapter:"第十七章·情劫提前",
+  scene:"屋顶", mood:"雪停雷起",
+  n:`他从怀里摸出一片六角雪晶，竟没有融化，放你掌心：“刚才落在你发上的。”\n指尖擦过掌心，一点凉。你还没说话，夜空白云忽然翻涌，紫雷轰隆，雪片被震得乱飞。\n他脸色一变，起身把你挡在身后，袖口被风扯得猎猎响。`,
+  d:`“情劫提前。本座动了凡心，天道来劈了。躲好。”`,
+  chs:[
+    {t:"A. 抱住他胳膊：“不躲！要劈一起劈，劈成情侣款！”", n:"c18_1", a:8},
+    {t:"B. 收好冰晶笑：“原来剑仙大人早暗恋我。”", n:"c18_1", a:7, item:"crystal"},
+    {t:"C. 亮腕上剑穗：“我拿定情信物挡！”", n:"c18_1", a:8},
+    {t:"D. 握紧雪晶：“要死死一起，反正我不亏。”", n:"c18_1", a:8, item:"crystal"}
+  ]
+},
+c18_1: {
+  ch:18, chapter:"第十八章·雷雪深吻",
+  scene:"屋顶雷云下", mood:"雷电映雪",
+  n:`劫雷劈落，他横剑硬接，肩伤崩裂，血顺嘴角流下。雷光把他侧脸照得发白。\n你心一横，揪住他衣领踮脚亲上去：“谢无妄！我喜欢你！不是为了回家！”\n他怔了一瞬，扣住你后颈加深这个吻，唇齿间带着血味、雪气和一点甜。劫雷在半空硬生生拐了弯。分开时他耳根红透，呼吸全乱。`,
   d:`“……你这时候说这个，想让本座被雷劈成傻子？”`,
   chs:[
-    {t:"搂紧他脖子：“所以你不能死，听见没！”",n:"c12",a:9,item:"crystal"},
-    {t:"收好落进掌心的六角雪晶：“原来剑仙大人早暗恋我。”",n:"c12",a:8,item:"crystal"},
-    {t:"让他把白玉并蒂莲簪插进你发间",n:"c12",a:9,item:"hairpin"},
-    {t:"亮腕上剑穗：“我拿定情信物挡！”",n:"c12",a:9,item:"tassel"}
+    {t:"A. 搂紧他脖子：“所以你不能死，听见没！”", n:"c18_2", a:8},
+    {t:"B. 塞糖进他嘴里：“补点糖，继续扛！”", n:"c18_2", a:7},
+    {t:"C. 咬破指尖抹他唇上：“半魔血也是血，顶住。”", n:"c18_2", a:8, p:5},
+    {t:"D. 哭着笑：“劈成灰我也认了，反正赖定你。”", n:"c18_2", a:9}
   ]
 },
-c12:{
-  ch:12,chapter:"第十二章·终局抉择",scene:"嵩山绝顶/现代",mood:"雪停日出",
-  n:`雷云散开，天门洞开。谢无妄却反手一剑劈开时空裂缝：“仙界本座不稀罕。你去哪，本座去哪。”\n白光一闪，两人摔在现代马路牙子上。他一身古装拔剑挡在你前面，警惕盯着路灯：“何方妖物？竟会发光！”\n后来他学会用电饭煲、系着粉围裙拿剑削苹果；隔壁小哥多看你两眼，他冷脸按剑吓跑人。\n可魔血余煞仍藏在心脉，魔教令牌也在抽屉里隐隐发亮。他低头把红绳素圈套上你无名指：“选吧，无论选什么，本座都陪你。”`,
-  d:`“想留下，还是想当新魔主？”`,
+c18_2: {
+  ch:18, chapter:"第十八章·簪发与天门",
+  scene:"雷散雪停", mood:"金光落雪",
+  n:`雷云散开，金光落在残雪上。他浑身是伤还把你圈在怀里，低头把脸埋进你颈窝，闷声说：“本座也是。第一晚你夺碗摔了，就想这姑娘怎么这么有意思。”\n他抬手替你插好白玉并蒂莲簪，指尖顺着发丝滑到后颈，很轻地亲了一下。\n半空天门洞开，金光万丈。`,
+  d:`“天门开了。本座不稀罕仙界，你去哪，本座去哪。”`,
   chs:[
-    {t:"握紧他手：“散修为洗魔血，我养你！好好过日子！” → 纯情HE",n:"end_he",a:8,item:"ring"},
-    {t:"拿起令牌：“当魔主搞事业！你当压寨夫君！” → 魔教事业线",n:"end_cult",a:6,item:"ring"},
-    {t:"把麦芽糖量产上市开公司 → 隐藏结局",n:"end_sugar",a:6},
-    {t:"太困了，摆手：“先睡一觉，明儿再说……” → 守寡BE",n:"end_widow",a:2}
+    {t:"A. 摸摸他头：“那飞升，带我一起走！”", n:"c19_1", a:7, item:"hairpin"},
+    {t:"B. 搂他脖子回亲喉结：“大人，以后天天亲。”", n:"c19_1", a:9, item:"hairpin"},
+    {t:"C. 按住他手：“等等，魔教残部还认我为新主……先处理魔血。”", n:"c19_1", a:6, p:5},
+    {t:"D. 先扶他坐下：“你伤这么重，飞什么升，先上药！”", n:"c19_1", a:8}
   ]
 },
-end_he:{
-  ch:12,chapter:"结局·纯情HE",scene:"现代小家",mood:"甜香四溢",
-  n:`谢无妄散了仙力，替你洗净魔血，彻底留在现代。\n冬夜总先钻进被窝把你冰凉的手脚捂热，再把人整个搂进怀里，下巴抵着你发顶，低声说“睡觉”，手臂却半点不松。\n邻居都说你对象看着凶，只有你知道他围裙上印着小熊，晚上还偷偷把剥好的糖塞你枕头边。`,
+c19_1: {
+  ch:19, chapter:"第十九章·落入现代",
+  scene:"现代马路牙子", mood:"霓虹与雪",
+  n:`他反手一剑劈开时空裂缝，抱着你扎进去。白光一闪，两人摔在马路牙子上。\n冬夜冷风灌进领口，霓虹灯闪烁，汽车“嘀嘀”乱叫，路人举着手机围过来。\n谢无妄一身古装白衣，拔剑挡在你前面，警惕盯着路灯：“何方妖物？竟会发光！”`,
+  d:`“此界灵气稀薄，妖物遍地……阿九，你平日就住这？”`,
+  chs:[
+    {t:"A. 对群众干笑：“拍戏呢，cosplay，散了吧。”", n:"c19_2", a:5},
+    {t:"B. 拉他狂奔：“快跑！要上同城热搜了！”", n:"c19_2", a:6},
+    {t:"C. 顺手摸他兜里魔教令：“先把这烫手山芋收好。”", n:"c19_2", a:4},
+    {t:"D. 当众踮脚亲他一口：“欢迎来到我家，男朋友。”", n:"c19_2", a:9}
+  ]
+},
+c19_2: {
+  ch:19, chapter:"第十九章·现代同居与红绳",
+  scene:"出租屋", mood:"暖风与饭菜热气",
+  n:`冬天现代也冷。你给他套宽大卫衣，他扯着领口：“如此暴露，成何体统。”\n他洗完澡出来，头发还湿着，水珠顺着颈侧滑进领口。你只穿他宽大卫衣，光腿在屋里晃，他视线扫过又飞快移开，抓着沙发扶手坐得笔直，耳根红得很明显。\n隔壁小哥借酱油夸你可爱，他把人吓跑后把你困在玄关墙边：“以后少跟陌生男子笑。”\n厨房里他从背后环住你教切菜，下巴抵发顶；夜里用红绳一圈圈量你指围，低头在你指尖亲了一下又一根根亲过去：“大小刚好。等魔血清了，套上。”`,
+  d:`“别怕，本座在。能治，就是得散些修为。”`,
+  chs:[
+    {t:"A. 跨坐他腿上，卫衣下摆往上缩：“冷，借你怀里暖暖。”", n:"c20_1", a:10},
+    {t:"B. 仰头在他唇上亲一下：“好啦，只看你。”", n:"c20_1", a:8, item:"ring"},
+    {t:"C. 低头亲他手腕：“那你以后靠我养。”", n:"c20_1", a:8, item:"ring"},
+    {t:"D. 拿毛巾塞他手里：“帮我擦头发，够不着。”", n:"c20_1", a:7}
+  ]
+},
+c20_1: {
+  ch:20, chapter:"第二十章·终局抉择",
+  scene:"窗边", mood:"晨光落窗",
+  n:`窗外天光泛白，屋里还留着昨夜暖气的余温。他准备用仙力配现代医术彻底洗魔血，代价是散大半修为留在现代。\n魔教令牌在桌上亮着，魔血余煞也在心脉隐隐作痛。他低头把红绳素圈套上你无名指，唇贴了贴指节：“戴着。选吧，无论选什么，本座都陪你。”`,
+  d:`“本座只问你一句，想留下，还是想当新魔主？”`,
+  chs:[
+    {t:"A. 握紧他手：“散就散，我养你！好好过日子！” → 纯情HE", n:"end_he", a:8, item:"ring"},
+    {t:"B. 拿起令牌：“当魔主搞事业！你当压寨夫君！” → 魔教事业线", n:"end_cult", a:6, item:"ring"},
+    {t:"C. 突发奇想把麦芽糖量产上市 → 隐藏结局", n:"end_sugar", a:6, item:"ring"},
+    {t:"D. 太困了，摆手：“先睡一觉，明儿再说……” → 守寡BE", n:"end_widow", a:2}
+  ]
+},
+end_he: {
+  ch:20, chapter:"结局·纯情HE：剑仙入赘现代", scene:"现代小家", speaker:"旁白", mood:"甜香四溢",
+  n:`谢无妄散了仙力，替你洗净魔血，彻底留在现代。\n他学会点外卖、挤地铁、做糖醋排骨。冬夜总先钻进被窝，把你冰凉的手脚捂热，再把人整个搂进怀里。被子里有他身上的暖气，他下巴抵着你发顶，低声说“睡觉”，手臂却半点不松。\n邻居都说你对象看着凶，只有你知道他围裙上印着小熊，晚上还偷偷把剥好的糖塞你枕头边。`,
   d:`“走，回家。本座今天学了新菜……不许笑。夜里脚再乱蹬，本座就不放了。”`,
   ending:"end_he",
-  chs:[{t:"重新开始",n:"c1"}]
+  chs:[
+    {t:"重新开始（第1章）", n:"c1_1"},
+    {t:"看结局图鉴", n:"c1_1", act:"endings"},
+    {t:"看收集图鉴", n:"c1_1", act:"collect"},
+    {t:"再来一次", n:"c1_1"}
+  ]
 },
-end_cult:{
-  ch:12,chapter:"结局·魔教事业线",scene:"跨界魔教总部",mood:"威风凛凛",
-  n:`你饮魔主血半魔化，顺理成章接管魔教。魔教改造成跨时空集团，KPI、考勤、五险一金齐全。\n谢无妄成了首席护法兼压寨夫君，每天拎剑在办公室巡逻，谁敢让你加班他就看谁。等人都走光，他把你抱上办公桌亲到腿软：“魔主，今晚回哪？”`,
+end_cult: {
+  ch:20, chapter:"结局·魔教事业线：新魔主", scene:"跨界魔教总部", speaker:"旁白", mood:"威风凛凛",
+  n:`你饮魔主血半魔化，顺理成章接管魔教。魔教改造成跨时空集团，KPI、考勤、五险一金齐全。\n谢无妄成了首席护法兼压寨夫君，每天拎剑在办公室巡逻，谁敢让你加班他就看谁。等人都走光，他把你抱上办公桌亲到腿软，耳根红着问：“魔主，今晚回哪？”`,
   d:`“魔主，开会了。” “叫夫君。”`,
   ending:"end_cult",
-  chs:[{t:"重新开始",n:"c1"}]
+  chs:[
+    {t:"重新开始（第1章）", n:"c1_1"},
+    {t:"看结局图鉴", n:"c1_1", act:"endings"},
+    {t:"看收集图鉴", n:"c1_1", act:"collect"},
+    {t:"再来一次", n:"c1_1"}
+  ]
 },
-end_sugar:{
-  ch:12,chapter:"结局·隐藏：麦芽糖大亨",scene:"现代公司",mood:"财源滚滚",
+end_sugar: {
+  ch:20, chapter:"结局·隐藏结局：麦芽糖大亨", scene:"现代公司", speaker:"旁白", mood:"财源滚滚",
   n:`你把“含笑半步癫”改名“半步甜心”做成网红麦芽糖，火遍全网。谢无妄当代言人，冷脸咬糖视频点赞破亿。拍完广告他把你堵在后台，低头舔掉你唇角糖渣：“本座只试吃你手里的。”`,
   d:`“本座只是试吃，不是爱吃。”`,
   ending:"end_sugar",
-  chs:[{t:"重新开始",n:"c1"}]
+  chs:[
+    {t:"重新开始（第1章）", n:"c1_1"},
+    {t:"看结局图鉴", n:"c1_1", act:"endings"},
+    {t:"看收集图鉴", n:"c1_1", act:"collect"},
+    {t:"再来一次", n:"c1_1"}
+  ]
 },
-end_widow:{
-  ch:12,chapter:"结局·守寡BE",scene:"现代卧室",mood:"安静得让人心碎",
-  n:`你实在太困了，摆手说睡一觉明天再说。他把你抱上床掖好被角，你迷迷糊糊往他怀里钻，还攥着他衣角嘀咕“明早吃糖醋排骨”。\n可魔血余煞在睡梦里悄悄封了心脉。谢无妄握着你手渡了整夜灵力，只看着那点温度一点点凉下去。\n你到最后都以为自己只是睡着了。此后很多年，他一个人坐在窗边，桌上摆两副碗筷，剑穗压在枕下，剥好的糖放你那边。`,
+end_widow: {
+  ch:20, chapter:"结局·守寡BE：她只当自己困了", scene:"现代卧室", speaker:"旁白", mood:"安静得让人心碎",
+  n:`你实在太困了，摆手说睡一觉明天再说。他把你抱上床，掖好被角。你迷迷糊糊往他怀里钻，还攥着他衣角嘀咕“明早吃糖醋排骨”。\n可魔血余煞在睡梦里悄悄封了心脉。谢无妄握着你手渡了整夜灵力，只看着那点温度一点点凉下去。\n你到最后都以为自己只是睡着了。\n此后很多年，他一个人坐在窗边，桌上摆两副碗筷，剑穗压在枕下，剥好的糖放你那边。`,
   d:`“……阿九，醒醒。糖剥好了。”`,
   ending:"end_widow",
-  chs:[{t:"重新开始",n:"c1"}]
+  chs:[
+    {t:"重新开始（第1章）", n:"c1_1"},
+    {t:"看结局图鉴", n:"c1_1", act:"endings"},
+    {t:"看收集图鉴", n:"c1_1", act:"collect"},
+    {t:"这次选纯情HE", n:"c1_1"}
+  ]
 }
 };
 
@@ -341,30 +809,44 @@ function stageName(a){
   if(a<75) return "情愫暗生";
   return "非你不可";
 }
-function toast(msg){
-  const d=document.createElement("div");
-  d.className="toast";
-  d.textContent=msg;
+function toastFixed(msg){
+  const d = document.createElement("div");
+  d.className = "toast-fixed";
+  d.textContent = msg;
   document.body.appendChild(d);
-  setTimeout(()=>d.remove(),2300);
+  setTimeout(()=>d.remove(), 2000);
 }
 function collectItem(id){
-  if(!id||!ITEMS[id]) return;
+  if(!id || !ITEMS[id]) return;
   if(!S.unlockedItems.includes(id)){
     S.unlockedItems.push(id);
-    localStorage.setItem("ym_items_lean",JSON.stringify(S.unlockedItems));
-    toast("🎁 获得信物：" + ITEMS[id].icon + " " + ITEMS[id].name);
+    localStorage.setItem("ym20_items", JSON.stringify(S.unlockedItems));
+    const txt = ITEMS[id].icon + " " + ITEMS[id].name;
+    el.lastItemText.textContent = "获得：" + txt;
+    el.deltaText.textContent = "🎁 信物入手：" + txt;
+    toastFixed("🎁 获得信物：" + txt);
   }
 }
 function unlockEnding(id){
   if(!id) return;
   if(!S.unlockedEndings.includes(id)){
     S.unlockedEndings.push(id);
-    localStorage.setItem("ym_endings_lean",JSON.stringify(S.unlockedEndings));
+    localStorage.setItem("ym20_endings", JSON.stringify(S.unlockedEndings));
   }
 }
 function save(){
-  localStorage.setItem("ym_state_lean",JSON.stringify({node:S.node,ch:S.ch,aff:S.aff}));
+  localStorage.setItem("ym20_state", JSON.stringify({
+    node:S.node, ch:S.ch, aff:S.aff, poison:S.poison
+  }));
+}
+function applyBg(){
+  if(S.bg){
+    el.app.style.backgroundImage =
+      `linear-gradient(180deg,rgba(12,8,15,.45) 0%,rgba(12,8,15,.12) 35%,rgba(12,8,15,.82) 76%,rgba(17,11,20,.98) 100%), url("${S.bg}")`;
+  }else{
+    el.app.style.backgroundImage =
+      "linear-gradient(180deg,rgba(12,8,15,.52) 0%,rgba(12,8,15,.18) 38%,rgba(12,8,15,.88) 78%,#110b14 100%)";
+  }
 }
 function loadImgs(){
   if(!S.portrait){
@@ -383,116 +865,145 @@ function loadImgs(){
   }
 }
 function updateUI(){
-  const sc=SCENES[S.node];
+  const sc = SCENES[S.node];
   if(!sc) return;
-  el.chapterTag.textContent="第"+(sc.ch||1)+"/12章";
-  el.affNum.textContent=S.aff;
-  el.affFill.style.width=Math.max(0,Math.min(100,S.aff))+"%";
-  el.stageName.textContent=stageName(S.aff);
-  el.collectNum.textContent=S.unlockedItems.length+"/9";
-  el.sceneTag.textContent=sc.scene||"";
-  el.moodText.textContent=sc.mood||"";
+  el.chapterTag.textContent = "第" + (sc.ch||1) + "/20章";
+  el.affNum.textContent = S.aff;
+  el.affFill.style.width = Math.max(0,Math.min(100,S.aff)) + "%";
+  el.stageName.textContent = stageName(S.aff);
+  el.poisonNum.textContent = S.poison;
+  el.collectNum.textContent = S.unlockedItems.length + "/12";
+  el.sceneTag.textContent = sc.scene || "";
+  el.moodText.textContent = sc.mood || "";
 
-  if(S.bg) el.stage.style.backgroundImage='url("'+S.bg+'")';
-  else el.stage.style.backgroundImage="linear-gradient(180deg,#24182b,#100b14)";
-  if(S.portrait){ el.portraitImg.src=S.portrait; el.portraitImg.style.display="block"; }
-  else el.portraitImg.style.display="none";
+  applyBg();
+  if(S.portrait){
+    el.portraitImg.src = S.portrait;
+    el.portraitCard.style.display = "block";
+  }else{
+    el.portraitCard.style.display = "none";
+  }
 
-  el.speakerName.textContent="旁白";
-  el.narrativeText.textContent=sc.n||"";
-  el.dialogueText.textContent=sc.d||"";
+  el.speakerName.textContent = sc.speaker || "旁白";
+  el.narrativeText.textContent = sc.n || "";
+  el.dialogueText.textContent = sc.d || "";
+  el.dialogBox.scrollTop = 0;
 
   if(sc.ending) unlockEnding(sc.ending);
 
-  el.choicesBox.innerHTML="";
+  el.choicesBox.innerHTML = "";
   (sc.chs||[]).forEach(opt=>{
-    const b=document.createElement("button");
-    b.className="choice-btn";
-    b.textContent=opt.t;
-    b.onclick=()=>go(opt);
+    const b = document.createElement("button");
+    b.className = "choice-btn";
+    b.textContent = opt.t;
+    b.onclick = ()=>go(opt);
     el.choicesBox.appendChild(b);
   });
   save();
 }
 function go(opt){
-  if(typeof opt.a==="number") S.aff=Math.max(0,Math.min(100,S.aff+opt.a));
-  if(opt.item) collectItem(opt.item);
-  if(opt.n==="c1"){ S.aff=0; }
-  S.node=opt.n;
-  const nextSc=SCENES[S.node];
-  if(nextSc&&nextSc.ch) S.ch=nextSc.ch;
+  if(opt.act === "endings"){ openEndings(); return; }
+  if(opt.act === "collect"){ openCollect(); return; }
+
+  let deltaMsg = [];
+  if(typeof opt.a === "number" && opt.a !== 0){
+    S.aff = Math.max(0, Math.min(100, S.aff + opt.a));
+    deltaMsg.push((opt.a>0?"好感 +":"好感 ") + opt.a);
+  }
+  if(typeof opt.p === "number" && opt.p !== 0){
+    S.poison = Math.max(0, Math.min(100, S.poison + opt.p));
+    deltaMsg.push("魔化 " + (opt.p>0?"+":"") + opt.p);
+  }
+  if(opt.item){
+    collectItem(opt.item);
+  } else if(deltaMsg.length){
+    el.deltaText.textContent = "状态变化：" + deltaMsg.join(" · ");
+    toastFixed(deltaMsg.join(" · "));
+  }
+
+  if(opt.n === "c1_1"){
+    S.aff = 0; S.poison = 0;
+    el.lastItemText.textContent = "";
+    el.deltaText.textContent = "雪夜风紧，炭火刚起。";
+  }
+  S.node = opt.n;
+  const nextSc = SCENES[S.node];
+  if(nextSc && nextSc.ch) S.ch = nextSc.ch;
   save();
   updateUI();
 }
 function restart(){
-  S.node="c1"; S.ch=1; S.aff=0;
-  localStorage.removeItem("ym_state_lean");
+  S.node = "c1_1"; S.ch = 1; S.aff = 0; S.poison = 0;
+  localStorage.removeItem("ym20_state");
+  el.lastItemText.textContent = "";
+  el.deltaText.textContent = "雪夜风紧，炭火刚起。";
   updateUI();
 }
 function openImg(){ document.getElementById("imgModal").classList.add("show"); }
 function closeM(id){ document.getElementById(id).classList.remove("show"); }
 function readCompress(file,maxW,cb){
-  const r=new FileReader();
-  r.onload=e=>{
-    const im=new Image();
-    im.onload=()=>{
-      const scale=Math.min(1,maxW/im.width);
-      const c=document.createElement("canvas");
-      c.width=Math.round(im.width*scale); c.height=Math.round(im.height*scale);
+  const r = new FileReader();
+  r.onload = e=>{
+    const im = new Image();
+    im.onload = ()=>{
+      const scale = Math.min(1, maxW/im.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width*scale);
+      c.height = Math.round(im.height*scale);
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      let d=c.toDataURL("image/webp",0.85);
-      if(!d.startsWith("data:image/webp")) d=c.toDataURL("image/png");
+      let d = c.toDataURL("image/webp",0.85);
+      if(!d.startsWith("data:image/webp")) d = c.toDataURL("image/png");
       cb(d);
     };
-    im.src=e.target.result;
+    im.src = e.target.result;
   };
   r.readAsDataURL(file);
 }
 function uploadPortrait(e){
-  const f=e.target.files[0]; if(!f) return;
+  const f = e.target.files[0]; if(!f) return;
   readCompress(f,700,d=>{S.portrait=d; try{localStorage.setItem("ym_portrait",d);}catch(err){} updateUI();});
 }
 function uploadBg(e){
-  const f=e.target.files[0]; if(!f) return;
+  const f = e.target.files[0]; if(!f) return;
   readCompress(f,1000,d=>{S.bg=d; try{localStorage.setItem("ym_bg",d);}catch(err){} updateUI();});
 }
 function resetImgs(){
   localStorage.removeItem("ym_portrait");
   localStorage.removeItem("ym_bg");
-  S.portrait=""; S.bg="";
+  S.portrait = ""; S.bg = "";
   loadImgs(); updateUI();
 }
 function openCollect(){
-  const box=document.getElementById("collectList");
-  box.innerHTML="";
+  const box = document.getElementById("collectList");
+  box.innerHTML = "";
   Object.keys(ITEMS).forEach(k=>{
-    const got=S.unlockedItems.includes(k);
-    const it=ITEMS[k];
-    const div=document.createElement("div");
-    div.className="collect-card"+(got?" got":"");
-    div.innerHTML=`<div class="name">${got?it.icon+" "+it.name:"🔒 未解锁信物"}</div>
-      <div class="desc">${got?it.desc:"随剧情选择自动获得"}</div>`;
+    const got = S.unlockedItems.includes(k);
+    const it = ITEMS[k];
+    const div = document.createElement("div");
+    div.className = "collect-card" + (got ? " got" : "");
+    div.innerHTML = `<div class="name">${got ? it.icon + " " + it.name : "🔒 未解锁信物"}</div>
+      <div class="desc">${got ? it.desc : "在雪夜剧情互动中自然获得。"}</div>`;
     box.appendChild(div);
   });
   document.getElementById("collectModal").classList.add("show");
 }
 function openEndings(){
-  const box=document.getElementById("endingList");
-  box.innerHTML="";
+  const box = document.getElementById("endingList");
+  box.innerHTML = "";
   Object.keys(ENDINGS).forEach(k=>{
-    const d=document.createElement("div");
-    d.textContent=S.unlockedEndings.includes(k)?"✅ "+ENDINGS[k]:"🔒 未解锁结局";
+    const d = document.createElement("div");
+    d.textContent = S.unlockedEndings.includes(k) ? "✅ " + ENDINGS[k] : "🔒 未解锁结局";
     box.appendChild(d);
   });
   document.getElementById("endingModal").classList.add("show");
 }
 (function init(){
-  const saved=localStorage.getItem("ym_state_lean");
+  const saved = localStorage.getItem("ym20_state");
   if(saved){
     try{
-      const d=JSON.parse(saved);
-      if(d.node&&SCENES[d.node]){
-        S.node=d.node; S.ch=d.ch||1; S.aff=d.aff||0;
+      const d = JSON.parse(saved);
+      if(d.node && SCENES[d.node]){
+        S.node = d.node; S.ch = d.ch||1; S.aff = d.aff||0; S.poison = d.poison||0;
       }
     }catch(e){}
   }
