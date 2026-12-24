@@ -150,7 +150,7 @@
   </div>
 
   <div class="choices" id="choicesBox"></div>
-  <div class="hint" id="hintBox">强制战斗 · 注意敌人意图 · 选错可能当场暴毙</div>
+  <div class="hint" id="hintBox">强制战斗 · 看意图应对 · 连续嘴炮会被恼羞成怒反击</div>
 </div>
 
 <div class="modal" id="imgModal">
@@ -297,7 +297,7 @@ const ENEMIES = {
     seq: [
       { type:"guard", name:"双臂交叉反震", dmg:12, tip:"🛡️壮汉双臂交叉护体反伤！硬砍会被震掉大量气血且伤害大减，建议防御/嘴炮/碰瓷反伤。" },
       { type:"charge", name:"蓄力·蛮牛冲撞", dmg:0, tip:"⚠️壮汉后退两步蓄力！下回合【蛮牛冲撞】将造成致命伤害！必须打断或准备防御！" },
-      { type:"release", name:"蛮牛冲撞", dmg:42, tip:"🔥壮汉冲撞过来！立刻防御、碰瓷反伤或葱爆领域/嘴炮打断！" },
+      { type:"release", name:"蛮牛冲撞", dmg:42, tip:"🔥壮汉冲撞过来！立刻防御、碰瓷反伤或葱爆领域/道具打断！" },
       { type:"normal", name:"沙包大拳", dmg:14, tip:"壮汉挥拳，准备【沙包大拳】约14点伤害。" }
     ]
   },
@@ -680,14 +680,17 @@ function startBattle(enemyKey){
     playerHp: maxHp, playerMax: maxHp,
     turn: 1, seqIdx: 0, intent: cfg.seq[0],
     guard: false, weaken: false,
+    bluffResist: 0,
+    lastAction: null,
+    enrage: false,
     uses: { scallion: 2, staff: 2, manual: 1 },
     skills: { reflect: 2, domain: 1 },
-    log: [`⚔️ 遭遇【${cfg.name}】！看意图应对，别无脑硬砍！`]
+    log: [`⚔️ 遭遇【${cfg.name}】！看意图应对，别无脑硬砍或一直嘴炮！`]
   };
   el.dialogBox.style.display = "none";
   el.battleBox.style.display = "flex";
   el.choicesBox.style.display = "none";
-  el.hintBox.textContent = "看意图：护体反伤别硬砍，蓄力/大招防御或打断。可随时点🛒商店补药！";
+  el.hintBox.textContent = "看意图：护体反伤别硬砍，蓄力/大招防御或硬打断；连续嘴炮会激怒敌人！";
   renderBattle();
 }
 function renderBattle(){
@@ -732,12 +735,13 @@ function applyPlayerDamage(raw, reason, isRelease){
   }
   if(B.guard) dmg = Math.floor(dmg * 0.35);
   if(S.mirror) dmg = Math.floor(dmg * 0.75);
+  if(B.enrage) dmg = Math.floor(dmg * 1.5);
   dmg = Math.max(1, dmg - Math.floor(S.def * 0.25));
   B.playerHp -= dmg;
   el.app.classList.add("shake");
   setTimeout(()=>el.app.classList.remove("shake"), 280);
   floatText(`-${dmg}`);
-  B.log.push(`💥 ${reason}，你受到 ${dmg} 点伤害${B.guard?"（防御减伤）":""}${S.mirror?"（护心镜）":""}！`);
+  B.log.push(`💥 ${reason}，你受到 ${dmg} 点伤害${B.guard?"（防御减伤）":""}${S.mirror?"（护心镜）":""}${B.enrage?"（激怒增伤）":""}！`);
 }
 function tryRevive(){
   if(B.playerHp > 0) return true;
@@ -837,6 +841,9 @@ function battleAction(kind){
   B.log.push(`—— 第 ${B.turn} 回合 ——`);
   B.guard = false;
   let stunnedEnemy = false;
+  let hardInterrupt = false;
+  const isRepeatBluff = (kind === "bluff" && B.lastAction === "bluff");
+  B.enrage = false;
 
   if(kind === "attack"){
     let dmg = Math.max(3, S.atk + swordBonus() + Math.floor(Math.random()*5) - Math.floor(B.turn * 0.2));
@@ -869,17 +876,33 @@ function battleAction(kind){
   }
 
   if(kind === "bluff"){
-    let dmg = 8 + Math.floor(S.bluff * 0.5) + Math.floor(S.exp * 0.15);
-    if(B.weaken) dmg = Math.floor(dmg * 1.5);
-    B.enemyHp -= dmg;
-    floatText(`-${dmg} 嘴炮`);
-    B.log.push(`🗣️ 你开启装逼嘴炮，无视护体造成 ${dmg} 点精神伤害！`);
-    let stunChance = 0.3;
-    if(B.intent.type === "guard") stunChance = 0.7;
-    if(B.intent.type === "charge" || B.intent.type === "release") stunChance = 0.45;
-    if(Math.random() < stunChance){
-      stunnedEnemy = true;
-      B.log.push(`🌀 敌人被你的骚话绕晕/破防了，本回合无法行动！`);
+    if(isRepeatBluff){
+      B.bluffResist = Math.min(1, B.bluffResist + 0.35);
+      const dmg = Math.max(2, Math.floor((4 + S.bluff * 0.15) * 0.35));
+      B.enemyHp -= dmg;
+      B.enrage = true;
+      floatText(`嘴炮反噬 -${dmg}`);
+      B.log.push(`😡 你连续嘴炮，敌人捂耳朵恼羞成怒！精神伤害暴跌至 ${dmg}，且敌人下次出手伤害提升50%！`);
+    } else {
+      let dmg = 7 + Math.floor(S.bluff * 0.3) + Math.floor(S.exp * 0.08);
+      if(B.weaken) dmg = Math.floor(dmg * 1.35);
+      B.enemyHp -= dmg;
+
+      let baseStun = 0.36;
+      if(B.intent.type === "guard") baseStun = 0.62;
+      if(B.intent.type === "charge") baseStun = 0.42;
+      if(B.intent.type === "release") baseStun = 0.22;
+      const stunChance = Math.max(0, baseStun - B.bluffResist);
+      B.bluffResist = Math.min(0.95, B.bluffResist + 0.18);
+
+      floatText(`-${dmg} 嘴炮`);
+      B.log.push(`🗣️ 你装逼嘴炮，造成 ${dmg} 点精神伤害！（敌人嘴炮抗性+18%，当前${Math.round(B.bluffResist*100)}%）`);
+      if(Math.random() < stunChance){
+        stunnedEnemy = true;
+        B.log.push(`🌀 敌人被绕晕/破防，本回合跳过，但下回合仍会继续原定招数！`);
+      } else {
+        B.log.push(`😤 敌人这次没吃你的嘴炮，眼神更凶了！`);
+      }
     }
   }
 
@@ -893,6 +916,7 @@ function battleAction(kind){
       if(B.intent.type === "guard" || B.intent.type === "charge" || B.intent.type === "release"){
         dmg = Math.floor(dmg * 1.7);
         stunnedEnemy = true;
+        hardInterrupt = true;
         B.log.push(`💥 你使出【碰瓷反伤】！精准撞碎敌人架势/打断大招，造成 ${dmg} 点暴击反伤！`);
       } else {
         B.log.push(`💥 你使出【碰瓷反伤】！故意凑上去被擦一下，反弹 ${dmg} 点伤害！`);
@@ -910,12 +934,13 @@ function battleAction(kind){
       let dmg = (S.items.scallion ? 28 : 16) + Math.floor(S.atk * 0.5) + Math.floor(S.bluff * 0.4);
       B.enemyHp -= dmg;
       stunnedEnemy = true;
+      hardInterrupt = true;
       if(S.items.scallion){
         B.weaken = true;
-        B.log.push(`🧅 你展开【葱爆领域】！霸王大葱全开，造成 ${dmg} 点伤害，敌人眩晕并破防易伤！`);
+        B.log.push(`🧅 你展开【葱爆领域】！霸王大葱全开，造成 ${dmg} 点伤害，强行打断并眩晕，敌人破防易伤！`);
         floatText(`葱爆领域 -${dmg}`);
       } else {
-        B.log.push(`🧅 你强行展开【葱爆领域】，造成 ${dmg} 点伤害并眩晕敌人！`);
+        B.log.push(`🧅 你强行展开【葱爆领域】，造成 ${dmg} 点伤害并强行打断眩晕敌人！`);
         floatText(`葱爆领域 -${dmg}`);
       }
     }
@@ -926,22 +951,22 @@ function battleAction(kind){
       B.uses.scallion--;
       let dmg = 20 + Math.floor(S.atk * 0.35);
       B.enemyHp -= dmg;
-      stunnedEnemy = true;
-      B.log.push(`🧅 霸王大葱猛晃！造成 ${dmg} 点伤害并眩晕打断！（剩余${B.uses.scallion}次）`);
+      stunnedEnemy = true; hardInterrupt = true;
+      B.log.push(`🧅 霸王大葱猛晃！造成 ${dmg} 点伤害并强行打断眩晕！（剩余${B.uses.scallion}次）`);
       floatText(`葱味暴击 -${dmg}`);
     } else if(S.items.staff && B.uses.staff > 0){
       B.uses.staff--;
       let dmg = 17 + Math.floor(S.atk * 0.3);
       B.enemyHp -= dmg;
-      if(B.intent.type === "charge" || B.intent.type === "release") stunnedEnemy = true;
-      B.log.push(`🎋 打狗神竿当头一棒！造成 ${dmg} 点伤害${stunnedEnemy?"，打断大招！":"！"}（剩余${B.uses.staff}次）`);
+      if(B.intent.type === "charge" || B.intent.type === "release"){ stunnedEnemy = true; hardInterrupt = true; }
+      B.log.push(`🎋 打狗神竿当头一棒！造成 ${dmg} 点伤害${hardInterrupt?"，强行打断大招！":"！"}（剩余${B.uses.staff}次）`);
       floatText(`神竿敲头 -${dmg}`);
     } else if(S.items.manual && B.uses.manual > 0){
       B.uses.manual--;
       let dmg = 22 + Math.floor(S.atk * 0.25);
       B.enemyHp -= dmg;
-      stunnedEnemy = true; B.weaken = true;
-      B.log.push(`📜 天阶菜谱当板砖拍脸！造成 ${dmg} 点伤害并眩晕+易伤！（剩余${B.uses.manual}次）`);
+      stunnedEnemy = true; hardInterrupt = true; B.weaken = true;
+      B.log.push(`📜 天阶菜谱当板砖拍脸！造成 ${dmg} 点伤害并强行打断眩晕+易伤！（剩余${B.uses.manual}次）`);
       floatText(`神功拍脸 -${dmg}`);
     } else {
       B.log.push(`🎒 道具本场次数用完了！`);
@@ -966,12 +991,16 @@ function battleAction(kind){
   if(B.playerHp <= 0){ if(!tryRevive()){ showDefeat(`你被【${B.cfg.name}】打得气血耗尽。`); return; } }
 
   if(stunnedEnemy){
-    if(B.intent.type === "charge"){
-      B.log.push(`⚡ 你打断了【${B.cfg.name}】的蓄力！大招胎死腹中！`);
-      skipChargeToNext();
+    if(hardInterrupt){
+      if(B.intent.type === "charge"){
+        B.log.push(`⚡ 强力打断！【${B.cfg.name}】的蓄力大招胎死腹中！`);
+        skipChargeToNext();
+      } else {
+        B.log.push(`💫 【${B.cfg.name}】被强力打断/眩晕，本回合跳过且招数被破！`);
+        advanceEnemy();
+      }
     } else {
-      B.log.push(`💫 ${B.cfg.name} 被眩晕/打断，本回合跳过行动！`);
-      advanceEnemy();
+      B.log.push(`💫 【${B.cfg.name}】被嘴炮绕晕，本回合跳过，但下回合仍会继续原定招数！`);
     }
   } else {
     if(B.intent.type === "guard"){
@@ -1004,6 +1033,7 @@ function battleAction(kind){
   }
 
   B.weaken = false;
+  B.lastAction = kind;
   B.turn++;
 
   if(B.enemyHp <= 0){ winBattle(); return; }
@@ -1121,7 +1151,7 @@ function restart(){
   el.battleBox.style.display="none";
   el.dialogBox.style.display="flex";
   el.choicesBox.style.display="flex";
-  el.hintBox.textContent="强制战斗 · 注意敌人意图 · 选错可能当场暴毙";
+  el.hintBox.textContent="强制战斗 · 看意图应对 · 连续嘴炮会被恼羞成怒反击";
   updateUI();
 }
 function openImg(){ document.getElementById("imgModal").classList.add("show"); }
