@@ -22,11 +22,11 @@
   .power-tag{background:#3b1d1d;border:1px solid #e05252;color:#ffb3b3;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:bold}
   .items{padding:5px 12px;background:#211811;font-size:12px;color:#c7af93;display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid #443222}
   .items span.on{color:#ffd67a;font-weight:bold}
-  .stage{position:relative;height:250px;background:linear-gradient(180deg,#35271a,#17100a);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+  .stage{position:relative;height:240px;background:linear-gradient(180deg,#35271a,#17100a);background-size:cover;background-position:center;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
   .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(15,10,6,.95),rgba(15,10,6,.05) 65%);pointer-events:none}
   .portrait{position:relative;z-index:2;max-height:94%;max-width:75%;object-fit:contain;border-radius:10px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.75))}
   .scene-tag{position:absolute;top:10px;left:10px;z-index:3;background:rgba(24,16,10,.82);border:1px solid #8b6239;color:#f0d5b5;padding:4px 10px;border-radius:99px;font-size:12px}
-  .dialog{padding:15px 17px;background:#2c2118;border-top:1px solid #5c432c;min-height:160px;display:flex;flex-direction:column;gap:7px}
+  .dialog{padding:15px 17px;background:#2c2118;border-top:1px solid #5c432c;min-height:155px;display:flex;flex-direction:column;gap:7px}
   .speaker{color:#ffca7a;font-weight:bold;font-size:16px;display:flex;justify-content:space-between;align-items:center}
   .mood{color:#b89f84;font-size:12px;font-weight:normal}
   .narrative{color:#dccbb3;font-size:15px;line-height:1.82;white-space:pre-wrap}
@@ -47,7 +47,7 @@
   .intent.danger{border-color:#ff5252;color:#ff9b9b;animation:pulse 1s infinite}
   .intent.guard-intent{border-color:#6ec6ff;color:#bde6ff}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
-  .battle-log{height:92px;overflow-y:auto;background:#170f0a;border:1px solid #443222;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;color:#d8c3a5}
+  .battle-log{height:90px;overflow-y:auto;background:#170f0a;border:1px solid #443222;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;color:#d8c3a5}
   .battle-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
   .battle-actions button{padding:9px 4px;font-size:12.5px;font-weight:bold;text-align:center}
   .atk-btn{background:#5c2d24;border-color:#c0392b;color:#ffe0d0}
@@ -72,7 +72,7 @@
   .shop-item button{white-space:nowrap;background:#5c3b1e;border-color:#d48c3a;color:#fff;font-weight:bold;font-size:12.5px;padding:7px 10px}
   .shop-item button:disabled{background:#33261b;border-color:#5c432c}
   .ending-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:14px;color:#e6d2b5;line-height:1.65}
-  @media(max-width:560px){.stage{height:195px}.dialogue{font-size:14.5px}.battle-actions{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.stage{height:185px}.dialogue{font-size:14.5px}.battle-actions{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -93,8 +93,8 @@
     <span class="power-tag">战力 <b id="powerNum">60</b></span>
     <span>银两 <b id="moneyNum">0</b></span>
     <span>攻 <b id="atkNum">12</b></span>
-    <span>防 <b id="defNum">4</b></span>
-    <span>血上限 <b id="hpMaxNum">124</b></span>
+    <span>防 <b id="defNum">0</b></span>
+    <span>血上限 <b id="hpMaxNum">100</b></span>
     <span>🛡️ <b id="mirrorTag">无</b> · 🧿 <b id="reviveTag">0</b></span>
   </div>
 
@@ -172,7 +172,7 @@
     <h2>🛒 爽文系统商城</h2>
     <div class="shop-bar">
       <span>银两：<b id="shopMoney" style="color:#ffd067">0</b> 两</span>
-      <span>攻 <b id="shopAtk">12</b> · 防 <b id="shopDef">4</b> · 血 <b id="shopHp">124</b></span>
+      <span>攻 <b id="shopAtk">12</b> · 防 <b id="shopDef">0</b> · 血 <b id="shopHp">100</b></span>
     </div>
     <div class="shop-msg" id="shopMsg"></div>
     <div id="shopList"></div>
@@ -204,9 +204,9 @@ const ENDINGS = {
 const S = {
   node: "c1_1", ch: 1,
   money: 0,
-  exp: 5,
+  exp: 0,
   atk: 12,
-  def: 4,
+  def: 0,
   hpBonus: 0,
   bluff: 10,
   items: { scallion:false, manual:false, staff:false },
@@ -221,13 +221,13 @@ const S = {
 };
 
 function calcMaxHp(){
-  return 100 + S.def * 6 + Math.floor(S.exp * 0.4) + S.hpBonus;
+  return 100 + S.def * 6 + Math.floor(S.exp * 0.5) + S.hpBonus;
 }
 function swordBonus(){
-  if(S.swordLv >= 4) return 28;
-  if(S.swordLv === 3) return 18;
-  if(S.swordLv === 2) return 10;
-  return 4;
+  if(S.swordLv >= 4) return 16;
+  if(S.swordLv === 3) return 11;
+  if(S.swordLv === 2) return 6;
+  return 3;
 }
 function calcPower(){
   return Math.floor(S.atk * 8 + S.def * 10 + calcMaxHp() * 0.5 + S.exp * 3 + S.bluff * 2 + S.swordLv * 40 + S.money / 50);
@@ -293,105 +293,106 @@ const el = {
 /* ================= 10场强制硬核战斗 ================= */
 const ENEMIES = {
   bouncer: {
-    name: "客栈护院壮汉", maxHp: 95, onWin: "c1_2", bonusMoney: 100, rewardExp: 6, rewardAtk: 2, rewardDef: 1,
+    name: "客栈护院壮汉", maxHp: 120, onWin: "c1_2", bonusMoney: 80, rewardExp: 4, rewardAtk: 1, rewardDef: 0,
     seq: [
-      { type:"normal", name:"沙包大拳", dmg:15, tip:"壮汉挥拳，准备【沙包大拳】约15点伤害。" },
-      { type:"guard", name:"双臂交叉反震", dmg:13, tip:"🛡️壮汉双臂交叉护体反伤！硬砍会被震伤且伤害减半，建议嘴炮/碰瓷反伤破防或防御。" },
-      { type:"charge", name:"蓄力·蛮牛冲撞", dmg:0, tip:"⚠️壮汉后退两步蓄力！下回合【蛮牛冲撞】约46点伤害！记得防御或打断！" },
-      { type:"release", name:"蛮牛冲撞", dmg:46, tip:"🔥壮汉冲撞过来！立刻防御、碰瓷反伤或葱爆领域/嘴炮打断！" }
+      { type:"guard", name:"双臂交叉反震", dmg:12, tip:"🛡️壮汉双臂交叉护体反伤！硬砍会被震掉大量气血且伤害大减，建议防御/嘴炮/碰瓷反伤。" },
+      { type:"charge", name:"蓄力·蛮牛冲撞", dmg:0, tip:"⚠️壮汉后退两步蓄力！下回合【蛮牛冲撞】将造成致命伤害！必须打断或准备防御！" },
+      { type:"release", name:"蛮牛冲撞", dmg:42, tip:"🔥壮汉冲撞过来！立刻防御、碰瓷反伤或葱爆领域/嘴炮打断！" },
+      { type:"normal", name:"沙包大拳", dmg:14, tip:"壮汉挥拳，准备【沙包大拳】约14点伤害。" }
     ]
   },
   hammerGirl: {
-    name: "双锤女将", maxHp: 125, onWin: "c2_arena", bonusMoney: 150, rewardExp: 8, rewardAtk: 3, rewardDef: 1,
+    name: "双锤女将", maxHp: 150, onWin: "c2_arena", bonusMoney: 120, rewardExp: 6, rewardAtk: 2, rewardDef: 1,
     seq: [
-      { type:"normal", name:"流星双锤", dmg:17, tip:"女将抡锤，准备【流星双锤】约17点伤害。" },
-      { type:"guard", name:"铁锤格挡", dmg:15, tip:"🛡️女将双锤交叉护体反伤！别硬砍，用嘴炮/碰瓷反伤破防！" },
-      { type:"charge", name:"蓄力·泰山双锤", dmg:0, tip:"⚠️女将高举起双锤蓄力！下回合【泰山双锤】约54点伤害！" },
-      { type:"release", name:"泰山双锤", dmg:54, tip:"🔥双锤砸落！防御/打断！" }
+      { type:"guard", name:"铁锤格挡", dmg:14, tip:"🛡️女将双锤交叉护体反伤！别硬砍，用嘴炮/碰瓷反伤破防！" },
+      { type:"charge", name:"蓄力·泰山双锤", dmg:0, tip:"⚠️女将高举起双锤蓄力！下回合【泰山双锤】将造成致命伤害！" },
+      { type:"release", name:"泰山双锤", dmg:48, tip:"🔥双锤砸落！防御/打断！" },
+      { type:"normal", name:"流星双锤", dmg:16, tip:"女将抡锤，准备【流星双锤】约16点伤害。" }
     ]
   },
   beggarTrial: {
-    name: "丐帮试炼长老", maxHp: 120, onWin: "c2_arena", bonusMoney: 150, rewardExp: 8, rewardAtk: 3, rewardDef: 1,
+    name: "丐帮试炼长老", maxHp: 145, onWin: "c2_arena", bonusMoney: 120, rewardExp: 6, rewardAtk: 2, rewardDef: 1,
     seq: [
-      { type:"normal", name:"打狗棒点穴", dmg:16, tip:"长老挥棒点穴，准备【打狗棒点穴】。" },
-      { type:"guard", name:"缠丝反打", dmg:14, tip:"🛡️长老摆出缠丝护体反伤！别硬砍，嘴炮/碰瓷破防。" },
-      { type:"charge", name:"蓄力·棒打双犬", dmg:0, tip:"⚠️长老蓄力【棒打双犬】！下回合约52点伤害！" },
-      { type:"release", name:"棒打双犬", dmg:52, tip:"🔥棍影劈来！立刻防御或打断！" }
+      { type:"guard", name:"缠丝反打", dmg:13, tip:"🛡️长老摆出缠丝护体反伤！别硬砍，嘴炮/碰瓷破防。" },
+      { type:"charge", name:"蓄力·棒打双犬", dmg:0, tip:"⚠️长老蓄力【棒打双犬】！下回合致命伤害！" },
+      { type:"release", name:"棒打双犬", dmg:46, tip:"🔥棍影劈来！立刻防御或打断！" },
+      { type:"normal", name:"打狗棒点穴", dmg:15, tip:"长老挥棒点穴，准备【打狗棒点穴】。" }
     ]
   },
   bully: {
-    name: "三百斤大葱恶霸", maxHp: 180, onWin: "c3_win", bonusMoney: 300, rewardExp: 12, rewardAtk: 4, rewardDef: 2,
+    name: "三百斤大葱恶霸", maxHp: 190, onWin: "c3_win", bonusMoney: 250, rewardExp: 8, rewardAtk: 2, rewardDef: 1,
     seq: [
-      { type:"normal", name:"大葱横扫", dmg:20, tip:"恶霸挥舞两把大葱，准备【大葱横扫】约20点伤害。" },
+      { type:"normal", name:"大葱横扫", dmg:18, tip:"恶霸挥舞两把大葱，准备【大葱横扫】约18点伤害。" },
       { type:"guard", name:"肥肉反震", dmg:16, tip:"🛡️恶霸肚子一挺护体反伤！硬砍吃亏，建议嘴炮/碰瓷破防。" },
-      { type:"charge", name:"蓄力·泰山压顶", dmg:0, tip:"⚠️恶霸深吸一口气！下回合【泰山压顶】约62点伤害！" },
-      { type:"release", name:"泰山压顶", dmg:62, tip:"🔥泰山压顶即将砸落！必须防御、碰瓷反伤、葱爆领域打断！" },
-      { type:"normal", name:"葱叶抽脸", dmg:22, tip:"恶霸恼羞成怒，准备【葱叶抽脸】。" }
+      { type:"charge", name:"蓄力·泰山压顶", dmg:0, tip:"⚠️恶霸深吸一口气！下回合【泰山压顶】将造成致命伤害！" },
+      { type:"release", name:"泰山压顶", dmg:54, tip:"🔥泰山压顶即将砸落！必须防御、碰瓷反伤、葱爆领域打断！" },
+      { type:"normal", name:"葱叶抽脸", dmg:20, tip:"恶霸恼羞成怒，准备【葱叶抽脸】。" }
     ]
   },
   doorman: {
-    name: "黑镖局守门镖师", maxHp: 155, onWin: "c4_2", bonusMoney: 350, rewardExp: 14, rewardAtk: 4, rewardDef: 2,
+    name: "黑镖局守门镖师", maxHp: 225, onWin: "c4_2", bonusMoney: 300, rewardExp: 10, rewardAtk: 3, rewardDef: 1,
     seq: [
-      { type:"normal", name:"鬼头大刀", dmg:20, tip:"守门镖师举刀，准备【鬼头大刀】。" },
-      { type:"guard", name:"横刀护体", dmg:17, tip:"🛡️守门镖师横刀护体反伤！用嘴炮或碰瓷反伤破防！" },
-      { type:"charge", name:"蓄力·乱披风刀法", dmg:0, tip:"⚠️守门镖师蓄力！下回合【乱披风刀法】约58点伤害！" },
-      { type:"release", name:"乱披风刀法", dmg:58, tip:"🔥刀光劈来！防御或打断！" }
+      { type:"guard", name:"横刀护体", dmg:18, tip:"🛡️守门镖师横刀护体反伤！用嘴炮或碰瓷反伤破防！" },
+      { type:"charge", name:"蓄力·乱披风刀法", dmg:0, tip:"⚠️守门镖师蓄力！下回合【乱披风刀法】将造成致命伤害！" },
+      { type:"release", name:"乱披风刀法", dmg:60, tip:"🔥刀光劈来！防御或打断！" },
+      { type:"normal", name:"鬼头大刀", dmg:20, tip:"守门镖师举刀，准备【鬼头大刀】。" }
     ]
   },
   dartBoss: {
-    name: "威远黑镖总镖头", maxHp: 220, onWin: "c4_win", bonusMoney: 1000, rewardExp: 20, rewardAtk: 6, rewardDef: 3,
+    name: "威远黑镖总镖头", maxHp: 265, onWin: "c4_win", bonusMoney: 800, rewardExp: 14, rewardAtk: 3, rewardDef: 2,
     seq: [
       { type:"normal", name:"黑虎掏心", dmg:22, tip:"总镖头亮短刀，准备【黑虎掏心】。" },
-      { type:"guard", name:"铁布衫反伤", dmg:19, tip:"🛡️总镖头摆出反伤架势！硬砍掉血且伤害减半，用嘴炮/碰瓷反伤破防！" },
-      { type:"charge", name:"蓄力·阴险飞镖阵", dmg:0, tip:"⚠️总镖头摸向腰间暗器！下回合【阴险飞镖阵】约68点伤害！" },
-      { type:"release", name:"阴险飞镖阵", dmg:68, tip:"🔥漫天飞镖将落下！防御可减伤并反伤，或直接打断！" }
+      { type:"guard", name:"铁布衫反伤", dmg:20, tip:"🛡️总镖头摆出反伤架势！硬砍掉血且伤害减半，用嘴炮/碰瓷反伤破防！" },
+      { type:"charge", name:"蓄力·阴险飞镖阵", dmg:0, tip:"⚠️总镖头摸向腰间暗器！下回合【阴险飞镖阵】将造成致命伤害！" },
+      { type:"release", name:"阴险飞镖阵", dmg:66, tip:"🔥漫天飞镖将落下！防御可减伤并反伤，或直接打断！" }
     ]
   },
   stallThug: {
-    name: "鬼市抢书恶汉", maxHp: 170, onWin: "c5_2", bonusMoney: 400, rewardExp: 15, rewardAtk: 4, rewardDef: 2,
+    name: "鬼市抢书恶汉", maxHp: 300, onWin: "c5_2", bonusMoney: 350, rewardExp: 15, rewardAtk: 3, rewardDef: 2,
     seq: [
-      { type:"normal", name:"开山拳", dmg:20, tip:"恶汉挥拳，准备【开山拳】。" },
-      { type:"guard", name:"横肉护体", dmg:16, tip:"🛡️恶汉鼓气护体反伤！别硬砍，嘴炮破防。" },
-      { type:"charge", name:"蓄力·崩山拳", dmg:0, tip:"⚠️恶汉蓄力！下回合【崩山拳】约60点伤害！" },
-      { type:"release", name:"崩山拳", dmg:60, tip:"🔥重拳砸来！防御或打断！" }
+      { type:"guard", name:"横肉护体", dmg:20, tip:"🛡️恶汉鼓气护体反伤！别硬砍，嘴炮破防。" },
+      { type:"charge", name:"蓄力·崩山拳", dmg:0, tip:"⚠️恶汉蓄力！下回合【崩山拳】将造成致命伤害！" },
+      { type:"release", name:"崩山拳", dmg:68, tip:"🔥重拳砸来！防御或打断！" },
+      { type:"normal", name:"开山拳", dmg:22, tip:"恶汉挥拳，准备【开山拳】。" }
     ]
   },
   monk: {
-    name: "横肉大和尚", maxHp: 265, onWin: "c6_win", bonusMoney: 1200, rewardExp: 24, rewardAtk: 7, rewardDef: 3,
+    name: "横肉大和尚", maxHp: 340, onWin: "c6_win", bonusMoney: 1000, rewardExp: 18, rewardAtk: 4, rewardDef: 2,
     seq: [
       { type:"normal", name:"禅杖横扫", dmg:24, tip:"大和尚挥禅杖，准备【禅杖横扫】。" },
       { type:"combo", name:"罗汉连击", dmg:34, tip:"大和尚双掌蓄势，准备【罗汉连击】约34点伤害，建议防御。" },
-      { type:"charge", name:"蓄力·狮子吼", dmg:0, tip:"⚠️大和尚气沉丹田！下回合【狮子吼】约76点伤害！必须防御/打断！" },
-      { type:"release", name:"狮子吼·震耳版", dmg:76, tip:"🔥狮子吼即将爆发！防御减伤碰瓷，或葱爆领域/道具打断！" },
-      { type:"normal", name:"袈裟拍人", dmg:26, tip:"大和尚恼羞成怒，准备【袈裟拍人】。" }
+      { type:"guard", name:"袈裟护体", dmg:22, tip:"🛡️大和尚袈裟护体反伤！用嘴炮/碰瓷破防。" },
+      { type:"charge", name:"蓄力·狮子吼", dmg:0, tip:"⚠️大和尚气沉丹田！下回合【狮子吼】将造成致命伤害！" },
+      { type:"release", name:"狮子吼·震耳版", dmg:74, tip:"🔥狮子吼即将爆发！防御减伤碰瓷，或葱爆领域/道具打断！" }
     ]
   },
   blade: {
-    name: "八强快刀客", maxHp: 310, onWin: "c8_1", bonusMoney: 1500, rewardExp: 28, rewardAtk: 8, rewardDef: 4,
+    name: "八强快刀客", maxHp: 390, onWin: "c8_1", bonusMoney: 1300, rewardExp: 22, rewardAtk: 4, rewardDef: 2,
     seq: [
       { type:"normal", name:"疾风三连斩", dmg:26, tip:"快刀客刀光连闪，准备【疾风三连斩】约26点伤害。" },
-      { type:"guard", name:"刀气护体", dmg:22, tip:"🛡️快刀客刀气护体反伤！别硬砍，用嘴炮或碰瓷反伤。" },
-      { type:"charge", name:"蓄力·断岳一刀", dmg:0, tip:"⚠️快刀客收刀入鞘蓄力！下回合【断岳一刀】约82点伤害！必须打断或防御！" },
-      { type:"release", name:"断岳一刀", dmg:82, tip:"🔥快刀客致命一刀！防御/碰瓷/葱爆领域打断！" }
+      { type:"guard", name:"刀气护体", dmg:24, tip:"🛡️快刀客刀气护体反伤！别硬砍，用嘴炮或碰瓷反伤。" },
+      { type:"charge", name:"蓄力·断岳一刀", dmg:0, tip:"⚠️快刀客收刀入鞘蓄力！下回合【断岳一刀】将造成致命伤害！" },
+      { type:"release", name:"断岳一刀", dmg:80, tip:"🔥快刀客致命一刀！防御/碰瓷/葱爆领域打断！" }
     ]
   },
   sectGuard: {
-    name: "魔教左护法", maxHp: 350, onWin: "c9_1", bonusMoney: 2200, rewardExp: 32, rewardAtk: 9, rewardDef: 4,
+    name: "魔教左护法", maxHp: 440, onWin: "c9_1", bonusMoney: 1800, rewardExp: 26, rewardAtk: 5, rewardDef: 2,
     seq: [
       { type:"normal", name:"幽冥鬼爪", dmg:28, tip:"左护法探出鬼爪，准备【幽冥鬼爪】。" },
-      { type:"heal", name:"吞服魔丹", dmg:0, heal:45, tip:"💊左护法准备吞魔丹恢复约45点气血！用高伤或打断阻止！" },
-      { type:"charge", name:"蓄力·万毒噬心", dmg:0, tip:"⚠️左护法祭出万毒！下回合【万毒噬心】约88点伤害！必须打断或防御！" },
-      { type:"release", name:"万毒噬心", dmg:88, tip:"🔥万毒扑来！立刻防御/葱爆领域/道具打断！" }
+      { type:"heal", name:"吞服魔丹", dmg:0, heal:40, tip:"💊左护法准备吞魔丹恢复气血！用高伤或打断阻止！" },
+      { type:"guard", name:"魔气护体", dmg:25, tip:"🛡️左护法魔气护体反伤！用嘴炮/碰瓷破防。" },
+      { type:"charge", name:"蓄力·万毒噬心", dmg:0, tip:"⚠️左护法祭出万毒！下回合【万毒噬心】将造成致命伤害！" },
+      { type:"release", name:"万毒噬心", dmg:86, tip:"🔥万毒扑来！立刻防御/葱爆领域/道具打断！" }
     ]
   },
   leader: {
-    name: "正道伪君子盟主", maxHp: 420, onWin: "c11_win", bonusMoney: 5000, rewardExp: 40, rewardAtk: 12, rewardDef: 5,
+    name: "正道伪君子盟主", maxHp: 520, onWin: "c11_win", bonusMoney: 4000, rewardExp: 32, rewardAtk: 6, rewardDef: 3,
     seq: [
-      { type:"guard", name:"伪天雷护体", dmg:24, tip:"🛡️盟主周身雷光缠绕反伤！硬砍会被反震，用嘴炮/碰瓷反伤破防。" },
+      { type:"guard", name:"伪天雷护体", dmg:28, tip:"🛡️盟主周身雷光缠绕反伤！硬砍会被反震，用嘴炮/碰瓷反伤破防。" },
       { type:"normal", name:"浩然剑掌", dmg:30, tip:"盟主施展【浩然剑掌】约30点伤害。" },
-      { type:"charge", name:"蓄力·伪天雷大阵", dmg:0, tip:"⚠️盟主祭出大阵！下回合【伪天雷大阵】约96点伤害！必须打断或防御！" },
-      { type:"release", name:"伪天雷大阵", dmg:96, tip:"🔥伪天雷劈落！立刻防御碰瓷，或用技能/道具打断！" },
-      { type:"heal", name:"吞服回春丹", dmg:0, heal:50, tip:"💊盟主准备吞丹药恢复约50点气血！必须打断或集火！" },
+      { type:"charge", name:"蓄力·伪天雷大阵", dmg:0, tip:"⚠️盟主祭出大阵！下回合【伪天雷大阵】将造成毁灭伤害！" },
+      { type:"release", name:"伪天雷大阵", dmg:92, tip:"🔥伪天雷劈落！立刻防御碰瓷，或用技能/道具打断！" },
+      { type:"heal", name:"吞服回春丹", dmg:0, heal:50, tip:"💊盟主准备吞丹药恢复气血！必须打断或集火！" },
       { type:"normal", name:"阴损撩阴剑", dmg:32, tip:"盟主眼神阴狠，准备【阴损撩阴剑】。" }
     ]
   }
@@ -413,7 +414,7 @@ c1_1: {
 },
 c1_2: {
   ch:1, chapter:"第一章·首战告捷，反手震碎鸡毛掸子", scene:"悦来客栈大堂", mood:"全场震惊",
-  n:`壮汉被你一脚踹翻，砸碎两张八仙桌！围观群众倒吸凉气：“这穷鬼怎么这么能打？！”\n系统叮一声：【首战胜利！修为+6，攻击+2，防御+1，银两+100！战力飙升！】\n老板娘吓得鸡毛掸子掉地上。你捡起铁剑一指：“三天房钱免了，再给我上两斤牛肉！”`,
+  n:`壮汉被你一脚踹翻，砸碎两张八仙桌！围观群众倒吸凉气：“这穷鬼怎么这么能打？！”\n系统叮一声：【首战胜利！修为+4，攻击+1，银两+80！战力飙升！】\n老板娘吓得鸡毛掸子掉地上。你捡起铁剑一指：“三天房钱免了，再给我上两斤牛肉！”`,
   d:`【去长安街继续打穿各路高手！】`,
   o:``,
   chs:[
@@ -453,12 +454,12 @@ c2_arena: {
 },
 c3_win: {
   ch:3, chapter:"第三章·打服恶霸，千金倒贴", scene:"擂台", mood:"全场沸腾",
-  n:`恶霸鼻青脸肿跪地，把两把大葱高高奉上：“大哥！这霸王大葱送您当兵器！”\n知府千金扔下黄金地契：“少侠好身手，这间酒楼归你了！”\n系统：【获得霸王大葱！银两+300，战力大涨！】`,
-  d:`【获得：霸王大葱、银两+300】`,
+  n:`恶霸鼻青脸肿跪地，把两把大葱高高奉上：“大哥！这霸王大葱送您当兵器！”\n知府千金扔下黄金地契：“少侠好身手，这间酒楼归你了！”\n系统：【获得霸王大葱！银两+250，战力大涨！】`,
+  d:`【获得：霸王大葱、银两+250】`,
   o:``,
   chs:[
-    {t:"A. 收下地契和大葱，去威远镖局提款", n:"c4_1", money:300, item:"scallion", bl:5},
-    {t:"B. 把大葱折现再赚一笔", n:"c4_1", money:500, item:"scallion", bl:6}
+    {t:"A. 收下地契和大葱，去威远镖局提款", n:"c4_1", money:250, item:"scallion", bl:5},
+    {t:"B. 把大葱折现再赚一笔", n:"c4_1", money:450, item:"scallion", bl:6}
   ]
 },
 c4_1: {
@@ -483,12 +484,12 @@ c4_2: {
 },
 c4_win: {
   ch:4, chapter:"第四章·端黑镖局，一夜暴富", scene:"山道", mood:"横财天降",
-  n:`总镖头跪地求饶，黑镖车一掀全是金银珠宝！\n系统叮叮乱响：【端掉黑镖局！银两+1000！修为+20！攻击+6！防御+3！】`,
-  d:`【银两+1000！快逛商城提升战力！】`,
+  n:`总镖头跪地求饶，黑镖车一掀全是金银珠宝！\n系统叮叮乱响：【端掉黑镖局！银两+800！修为+14！攻击+3！防御+2！】`,
+  d:`【银两+800！快逛商城提升战力！】`,
   o:``,
   chs:[
-    {t:"A. 揣银票去鬼市捡漏", n:"c5_1", money:1000, bl:6},
-    {t:"B. 买下长安半条街收租", n:"c5_1", money:800, bl:8}
+    {t:"A. 揣银票去鬼市捡漏", n:"c5_1", money:800, bl:6},
+    {t:"B. 买下长安半条街收租", n:"c5_1", money:650, bl:8}
   ]
 },
 c5_1: {
@@ -503,12 +504,12 @@ c5_1: {
 },
 c5_2: {
   ch:5, chapter:"第五章·白菜炒出龙肉味，惊动前武林盟主", scene:"悦来客栈后厨", mood:"香飘十里",
-  n:`你炒了一盘白菜，香气飘出三条街！后院劈柴老头尝了一口，白胡子乱颤：“百味归一功！老夫前武林盟主，愿奉少侠为主！”\n系统：【获得天阶菜谱！攻击+8！战力再涨！】`,
+  n:`你炒了一盘白菜，香气飘出三条街！后院劈柴老头尝了一口，白胡子乱颤：“百味归一功！老夫前武林盟主，愿奉少侠为主！”\n系统：【获得天阶菜谱！攻击+4！战力再涨！】`,
   d:`老头：“少侠，您缺小弟吗？会劈柴会打架那种！”`,
   o:``,
   chs:[
-    {t:"A. 收下前盟主当跟班，去嵩山打大和尚", n:"c6_1", money:1500, item:"manual", ma:8},
-    {t:"B. 把白菜卖给酒楼大赚一笔", n:"c6_1", money:2500, item:"manual", ma:5}
+    {t:"A. 收下前盟主当跟班，去嵩山打大和尚", n:"c6_1", money:1200, item:"manual", ma:4},
+    {t:"B. 把白菜卖给酒楼大赚一笔", n:"c6_1", money:2000, item:"manual", ma:3}
   ]
 },
 c6_1: {
@@ -523,11 +524,11 @@ c6_1: {
 },
 c6_win: {
   ch:6, chapter:"第六章·打飞大和尚，名震嵩山", scene:"擂台边", mood:"全场沸腾",
-  n:`大和尚被你震飞三丈，砸穿三面锣鼓！全场沸腾：“这少侠什么来路？！”\n系统：【名望大涨！银两+1200，修为+24，攻击+7，防御+3！】`,
+  n:`大和尚被你震飞三丈，砸穿三面锣鼓！全场沸腾：“这少侠什么来路？！”\n系统：【名望大涨！银两+1000，修为+18，攻击+4，防御+2！】`,
   d:`【你已进入十六强！接下来八强赛对手是快刀客！】`,
   o:``,
   chs:[
-    {t:"A. 潇洒挥手，迎战八强快刀客", n:"c7_1", money:1200, bl:8}
+    {t:"A. 潇洒挥手，迎战八强快刀客", n:"c7_1", money:1000, bl:8}
   ]
 },
 c7_1: {
@@ -562,12 +563,12 @@ c9_1: {
 },
 c11_win: {
   ch:11, chapter:"第十一章·暴打盟主，全江湖跪服", scene:"嵩山广场", mood:"人生巅峰",
-  n:`伪君子盟主被你拍进地里！正邪两道齐齐跪倒：“参见新任武林盟主！”\n系统刷屏：【终极打脸！银两+5000！修为+40！斩仙剑彻底解封！战力突破天际！】`,
+  n:`伪君子盟主被你拍进地里！正邪两道齐齐跪倒：“参见新任武林盟主！”\n系统刷屏：【终极打脸！银两+4000！修为+32！斩仙剑彻底解封！战力突破天际！】`,
   d:`【你已从小地痞成长为江湖至尊！选择你的爽文结局！】`,
   o:``,
   chs:[
-    {t:"A. 坐上盟主宝座，开始点钞票", n:"c12_1", money:5000, bl:20},
-    {t:"B. 宣布江湖集团上市", n:"c12_1", money:8000, bl:25}
+    {t:"A. 坐上盟主宝座，开始点钞票", n:"c12_1", money:4000, bl:20},
+    {t:"B. 宣布江湖集团上市", n:"c12_1", money:6000, bl:25}
   ]
 },
 c12_1: {
@@ -605,7 +606,7 @@ end_secret: { ch:15, chapter:"结局·糊弄商帝", scene:"两界集团总部",
 const SHOP_ITEMS = [
   { id:"pill", name:"💊 培元丹", price:80, desc:"战斗中服用，回复 45% 最大气血。" },
   { id:"mirror", name:"🛡️ 护心镜", price:300, desc:"永久装备，所有伤害降低 25%，并增加防御。" },
-  { id:"sword", name:"🗡️ 升级斩仙剑", price:400, desc:"提升攻击力：Lv2(+10)/Lv3(+18)/Lv4(+28)。" },
+  { id:"sword", name:"🗡️ 升级斩仙剑", price:400, desc:"提升攻击力：Lv2(+6)/Lv3(+11)/Lv4(+16)。" },
   { id:"revive", name:"🧿 复活符", price:350, desc:"战斗致死时自动碎裂，恢复70%气血继续打。" },
   { id:"body", name:"🔥 霸王淬体丹", price:500, desc:"永久增加 攻击+4、防御+3、气血上限+30。" }
 ];
@@ -657,9 +658,9 @@ function buyShopItem(id, price){
 
   S.money -= price;
   if(id === "pill") S.pills++;
-  if(id === "mirror"){ S.mirror = true; S.def += 4; }
+  if(id === "mirror"){ S.mirror = true; S.def += 2; }
   if(id === "revive") S.revives++;
-  if(id === "sword"){ S.swordLv++; S.atk += 4; }
+  if(id === "sword"){ S.swordLv++; S.atk += 3; }
   if(id === "body"){ S.atk += 4; S.def += 3; S.hpBonus += 30; }
 
   save(); updateUI(); renderShop();
@@ -686,7 +687,7 @@ function startBattle(enemyKey){
   el.dialogBox.style.display = "none";
   el.battleBox.style.display = "flex";
   el.choicesBox.style.display = "none";
-  el.hintBox.textContent = "看意图：蓄力/大招防御或打断，护体反伤别硬砍。可随时点🛒商店补药/复活符！";
+  el.hintBox.textContent = "看意图：护体反伤别硬砍，蓄力/大招防御或打断。可随时点🛒商店补药！";
   renderBattle();
 }
 function renderBattle(){
@@ -724,11 +725,14 @@ function floatText(text){
   el.stage.appendChild(d);
   setTimeout(()=>d.remove(), 850);
 }
-function applyPlayerDamage(raw, reason){
+function applyPlayerDamage(raw, reason, isRelease){
   let dmg = raw;
+  if(isRelease){
+    dmg = Math.max(dmg, Math.floor(B.playerMax * 0.68));
+  }
   if(B.guard) dmg = Math.floor(dmg * 0.35);
   if(S.mirror) dmg = Math.floor(dmg * 0.75);
-  dmg = Math.max(1, dmg - Math.floor(S.def * 0.35));
+  dmg = Math.max(1, dmg - Math.floor(S.def * 0.25));
   B.playerHp -= dmg;
   el.app.classList.add("shake");
   setTimeout(()=>el.app.classList.remove("shake"), 280);
@@ -784,7 +788,7 @@ function showDeath(node){
   el.dialogBox.style.display = "flex";
   el.choicesBox.style.display = "flex";
   B = null;
-  S.money = 0; S.exp = 5; S.atk = 12; S.def = 4; S.hpBonus = 0; S.bluff = 10;
+  S.money = 0; S.exp = 0; S.atk = 12; S.def = 0; S.hpBonus = 0; S.bluff = 10;
   S.items = { scallion:false, manual:false, staff:false };
   S.pills = 0; S.mirror = false; S.swordLv = 1; S.revives = 0; S.lastBoss = null;
   localStorage.removeItem("jh_state");
@@ -835,11 +839,10 @@ function battleAction(kind){
   let stunnedEnemy = false;
 
   if(kind === "attack"){
-    let dmg = Math.max(4, S.atk + swordBonus() + Math.floor(Math.random()*7) - Math.floor(B.turn * 0.2));
+    let dmg = Math.max(3, S.atk + swordBonus() + Math.floor(Math.random()*5) - Math.floor(B.turn * 0.2));
     if(B.intent.type === "guard"){
-      dmg = Math.floor(dmg * 0.4);
-      let reflect = 12 + Math.floor(S.atk * 0.25);
-      if(S.mirror) reflect = Math.floor(reflect * 0.75);
+      dmg = Math.max(1, Math.floor(dmg * 0.2));
+      let reflect = Math.floor(B.playerMax * 0.28) + Math.floor(S.atk * 0.6);
       B.playerHp -= reflect;
       B.log.push(`🛡️ 敌人护体反伤！你硬砍只造成 ${dmg} 点，反被震掉 ${reflect} 点气血！别硬砍！`);
       floatText(`反伤 -${reflect}`);
@@ -856,7 +859,7 @@ function battleAction(kind){
   if(kind === "defend"){
     B.guard = true;
     if(B.intent.type === "release" || B.intent.type === "charge"){
-      const counter = 14 + Math.floor(S.def * 2) + Math.floor(S.atk * 0.4);
+      const counter = 12 + Math.floor(S.def * 2) + Math.floor(S.atk * 0.35);
       B.enemyHp -= counter;
       B.log.push(`🛡️ 你稳住下盘防御，顺手碰瓷反伤 ${counter} 点！完美应对大招！`);
       floatText(`完美防反 -${counter}`);
@@ -866,14 +869,14 @@ function battleAction(kind){
   }
 
   if(kind === "bluff"){
-    let dmg = 10 + Math.floor(S.bluff * 0.5) + Math.floor(S.exp * 0.2);
+    let dmg = 8 + Math.floor(S.bluff * 0.5) + Math.floor(S.exp * 0.15);
     if(B.weaken) dmg = Math.floor(dmg * 1.5);
     B.enemyHp -= dmg;
     floatText(`-${dmg} 嘴炮`);
     B.log.push(`🗣️ 你开启装逼嘴炮，无视护体造成 ${dmg} 点精神伤害！`);
-    let stunChance = 0.35;
-    if(B.intent.type === "guard") stunChance = 0.68;
-    if(B.intent.type === "charge" || B.intent.type === "release") stunChance = 0.48;
+    let stunChance = 0.3;
+    if(B.intent.type === "guard") stunChance = 0.7;
+    if(B.intent.type === "charge" || B.intent.type === "release") stunChance = 0.45;
     if(Math.random() < stunChance){
       stunnedEnemy = true;
       B.log.push(`🌀 敌人被你的骚话绕晕/破防了，本回合无法行动！`);
@@ -886,9 +889,9 @@ function battleAction(kind){
     } else {
       B.skills.reflect--;
       B.guard = true;
-      let dmg = 22 + Math.floor(S.atk * 0.8) + Math.floor(S.def * 1.5) + Math.floor(Math.random()*7);
+      let dmg = 16 + Math.floor(S.atk * 0.7) + Math.floor(S.def * 1.2) + Math.floor(Math.random()*6);
       if(B.intent.type === "guard" || B.intent.type === "charge" || B.intent.type === "release"){
-        dmg = Math.floor(dmg * 1.8);
+        dmg = Math.floor(dmg * 1.7);
         stunnedEnemy = true;
         B.log.push(`💥 你使出【碰瓷反伤】！精准撞碎敌人架势/打断大招，造成 ${dmg} 点暴击反伤！`);
       } else {
@@ -904,7 +907,7 @@ function battleAction(kind){
       B.log.push(`🧅 葱爆领域本场次数用完了！`);
     } else {
       B.skills.domain--;
-      let dmg = (S.items.scallion ? 34 : 20) + Math.floor(S.atk * 0.6) + Math.floor(S.bluff * 0.4);
+      let dmg = (S.items.scallion ? 28 : 16) + Math.floor(S.atk * 0.5) + Math.floor(S.bluff * 0.4);
       B.enemyHp -= dmg;
       stunnedEnemy = true;
       if(S.items.scallion){
@@ -921,21 +924,21 @@ function battleAction(kind){
   if(kind === "weapon"){
     if(S.items.scallion && B.uses.scallion > 0){
       B.uses.scallion--;
-      let dmg = 24 + Math.floor(S.atk * 0.4);
+      let dmg = 20 + Math.floor(S.atk * 0.35);
       B.enemyHp -= dmg;
       stunnedEnemy = true;
       B.log.push(`🧅 霸王大葱猛晃！造成 ${dmg} 点伤害并眩晕打断！（剩余${B.uses.scallion}次）`);
       floatText(`葱味暴击 -${dmg}`);
     } else if(S.items.staff && B.uses.staff > 0){
       B.uses.staff--;
-      let dmg = 20 + Math.floor(S.atk * 0.35);
+      let dmg = 17 + Math.floor(S.atk * 0.3);
       B.enemyHp -= dmg;
       if(B.intent.type === "charge" || B.intent.type === "release") stunnedEnemy = true;
       B.log.push(`🎋 打狗神竿当头一棒！造成 ${dmg} 点伤害${stunnedEnemy?"，打断大招！":"！"}（剩余${B.uses.staff}次）`);
       floatText(`神竿敲头 -${dmg}`);
     } else if(S.items.manual && B.uses.manual > 0){
       B.uses.manual--;
-      let dmg = 26 + Math.floor(S.atk * 0.3);
+      let dmg = 22 + Math.floor(S.atk * 0.25);
       B.enemyHp -= dmg;
       stunnedEnemy = true; B.weaken = true;
       B.log.push(`📜 天阶菜谱当板砖拍脸！造成 ${dmg} 点伤害并眩晕+易伤！（剩余${B.uses.manual}次）`);
@@ -979,7 +982,7 @@ function battleAction(kind){
       advanceEnemy();
     } else if(B.intent.type === "release"){
       let base = B.intent.dmg + Math.floor(Math.random()*5);
-      applyPlayerDamage(base, `【${B.cfg.name}】释放【${B.intent.name}】`);
+      applyPlayerDamage(base, `【${B.cfg.name}】释放【${B.intent.name}】`, true);
       advanceEnemy();
       if(B.playerHp <= 0){ if(!tryRevive()){ showDefeat(`你被【${B.cfg.name}】的大招击败。`); return; } }
     } else if(B.intent.type === "heal"){
@@ -989,12 +992,12 @@ function battleAction(kind){
       advanceEnemy();
     } else if(B.intent.type === "combo"){
       let base = B.intent.dmg + Math.floor(Math.random()*4);
-      applyPlayerDamage(base, `【${B.cfg.name}】使出【${B.intent.name}】`);
+      applyPlayerDamage(base, `【${B.cfg.name}】使出【${B.intent.name}】`, false);
       advanceEnemy();
       if(B.playerHp <= 0){ if(!tryRevive()){ showDefeat(`你被【${B.cfg.name}】连击击败。`); return; } }
     } else {
       let base = B.intent.dmg + Math.floor(Math.random()*4);
-      applyPlayerDamage(base, `【${B.cfg.name}】使出【${B.intent.name}】`);
+      applyPlayerDamage(base, `【${B.cfg.name}】使出【${B.intent.name}】`, false);
       advanceEnemy();
       if(B.playerHp <= 0){ if(!tryRevive()){ showDefeat(`你被【${B.cfg.name}】击败。`); return; } }
     }
@@ -1110,7 +1113,7 @@ function goNode(nodeId){
   updateUI();
 }
 function restart(){
-  S.node="c1_1"; S.ch=1; S.money=0; S.exp=5; S.atk=12; S.def=4; S.hpBonus=0; S.bluff=10;
+  S.node="c1_1"; S.ch=1; S.money=0; S.exp=0; S.atk=12; S.def=0; S.hpBonus=0; S.bluff=10;
   S.items={ scallion:false, manual:false, staff:false };
   S.pills=0; S.mirror=false; S.swordLv=1; S.revives=0; S.lastBoss=null;
   localStorage.removeItem("jh_state");
@@ -1167,8 +1170,8 @@ function openEndings(){
     try{
       const d=JSON.parse(saved);
       if(d.node&&SCENES[d.node]){
-        S.node=d.node; S.ch=d.ch||1; S.money=d.money||0; S.exp=d.exp||5;
-        S.atk=d.atk||12; S.def=d.def||4; S.hpBonus=d.hpBonus||0; S.bluff=d.bluff||10;
+        S.node=d.node; S.ch=d.ch||1; S.money=d.money||0; S.exp=d.exp||0;
+        S.atk=d.atk||12; S.def=d.def||0; S.hpBonus=d.hpBonus||0; S.bluff=d.bluff||10;
         S.items=d.items||{ scallion:false, manual:false, staff:false };
         S.pills=d.pills||0; S.mirror=!!d.mirror; S.swordLv=d.swordLv||1; S.revives=d.revives||0;
         S.lastBoss=d.lastBoss||null;
