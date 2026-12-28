@@ -13,7 +13,7 @@
     width:100%;max-width:760px;
     height:100dvh;max-height:100dvh;
     background-color:#140e17;
-    background-image:linear-gradient(180deg,rgba(12,8,15,.46) 0%,rgba(12,8,15,.12) 34%,rgba(12,8,15,.84) 74%,#110b14 100%);
+    background-image:linear-gradient(180deg,rgba(12,8,15,.42) 0%,rgba(12,8,15,.10) 34%,rgba(12,8,15,.82) 74%,#110b14 100%);
     background-size:cover;background-position:center;
     border-left:1px solid #3d2b34;border-right:1px solid #3d2b34;
     display:flex;flex-direction:column;position:relative;overflow:hidden;
@@ -62,19 +62,22 @@
     position:relative;flex:1 1 105px;min-height:88px;max-height:31dvh;
     overflow:hidden;z-index:5;
   }
+
+  /* 场景标签放右上角，避免挡住左下角立绘 */
   .scene-tag{
-    position:absolute;top:7px;left:8px;z-index:3;
+    position:absolute;top:7px;right:8px;z-index:5;
     background:rgba(16,10,18,.84);border:1px solid #6e503d;color:#f0d5b5;
     padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
   }
   .snow-tag{
-    position:absolute;top:7px;right:8px;z-index:3;
+    position:absolute;top:32px;right:8px;z-index:5;
     background:rgba(20,14,24,.74);border:1px solid #5a4356;color:#cde4ff;
     padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
   }
 
+  /* 立绘固定在左下角 */
   .portrait-card{
-    position:absolute;right:8px;bottom:6px;z-index:4;
+    position:absolute;left:8px;bottom:6px;z-index:4;
     height:90%;max-height:195px;max-width:42%;
     padding:3px;border-radius:13px;
     background:linear-gradient(145deg,rgba(240,207,160,.92),rgba(110,80,61,.88));
@@ -191,7 +194,7 @@
       <input type="file" accept="image/*" onchange="uploadBg(event)" />
     </div>
     <div style="margin-bottom:10px">
-      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">右下角人物立绘（默认读 char.jpg）</label>
+      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">左下角人物立绘（默认读 char.jpg）</label>
       <input type="file" accept="image/*" onchange="uploadPortrait(event)" />
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
@@ -274,7 +277,6 @@ const el = {
   dialogBox:document.getElementById("dialogBox")
 };
 
-/* ================= 30章完整剧情 ================= */
 const SCENES = {
 
 c1_1: {
