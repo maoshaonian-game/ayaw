@@ -16,7 +16,6 @@
     width:100%;max-width:760px;
     height:100%;max-height:100%;
     background-color:#140e17;
-    background-image:linear-gradient(180deg,rgba(12,8,15,.42) 0%,rgba(12,8,15,.08) 32%,rgba(12,8,15,.82) 72%,#110b14 100%);
     background-size:cover;background-position:center;
     border-left:1px solid #3d2b34;border-right:1px solid #3d2b34;
     display:flex;flex-direction:column;position:relative;overflow:hidden;
@@ -25,7 +24,7 @@
   .topbar{
     flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:5px;
     padding:calc(5px + env(safe-area-inset-top, 0px)) 8px 5px;
-    background:rgba(24,16,27,.92);border-bottom:1px solid #3a2838;font-size:12px;z-index:30;
+    background:rgba(24,16,27,.94);border-bottom:1px solid #3a2838;font-size:12px;z-index:30;
   }
   .title{color:#f0cfa0;font-weight:bold;letter-spacing:1px;white-space:nowrap}
   .top-actions{display:flex;gap:4px;flex-wrap:nowrap}
@@ -36,7 +35,7 @@
   button:hover,.btn:hover{background:#7c5c46;color:#fff}
 
   .status{
-    flex:0 0 auto;padding:4px 8px;background:rgba(16,10,19,.9);
+    flex:0 0 auto;padding:4px 8px;background:rgba(16,10,19,.92);
     display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:#e9c6a1;
     border-bottom:1px solid #2a1b2c;z-index:29;
   }
@@ -46,7 +45,7 @@
   .collect-tag{color:#ffd580;font-weight:bold}
 
   .delta-bar{
-    flex:0 0 auto;padding:3px 8px;background:rgba(24,15,26,.85);color:#ffd580;
+    flex:0 0 auto;padding:3px 8px;background:rgba(24,15,26,.88);color:#ffd580;
     font-size:11.5px;min-height:22px;border-bottom:1px solid rgba(60,40,62,.6);
     display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:28;
   }
@@ -63,50 +62,43 @@
   @keyframes toastIn{0%{opacity:0;top:0}12%{opacity:1;top:10px}82%{opacity:1;top:10px}100%{opacity:0;top:0}}
 
   .stage{
-    position:relative;flex:1 1 115px;min-height:92px;max-height:36%;
+    position:relative;flex:1 1 115px;min-height:96px;max-height:36%;
     overflow:hidden;z-index:5;
   }
 
-  /* 左侧柔暗晕，托住人物，不挡背景 */
-  .stage::before{
-    content:"";position:absolute;left:0;top:0;bottom:0;width:56%;
-    background:radial-gradient(ellipse at 18% 58%, rgba(10,7,14,.58) 0%, rgba(10,7,14,.22) 46%, transparent 74%);
-    pointer-events:none;z-index:1;
-  }
-
-  /* 右上角小标签 */
   .scene-tag{
     position:absolute;top:7px;right:8px;z-index:6;
-    background:rgba(16,10,18,.72);border:1px solid rgba(240,207,160,.35);color:#f0d5b5;
+    background:rgba(16,10,18,.78);border:1px solid rgba(240,207,160,.35);color:#f0d5b5;
     padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
   }
   .snow-tag{
     position:absolute;top:32px;right:8px;z-index:6;
-    background:rgba(20,14,24,.62);border:1px solid rgba(205,228,255,.22);color:#cde4ff;
+    background:rgba(20,14,24,.68);border:1px solid rgba(205,228,255,.22);color:#cde4ff;
     padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
   }
 
-  /* 无框羽化人物，左下角自然融入背景 */
+  /* 左下角干净竖版小卡：无渐变羽化、无粗金框 */
   .portrait-card{
-    position:absolute;left:0;bottom:0;z-index:4;
-    height:100%;max-height:230px;width:44%;max-width:185px;
-    padding:0;margin:0;border:none;border-radius:0;
-    background:transparent;box-shadow:none;overflow:hidden;
+    position:absolute;left:10px;bottom:8px;z-index:4;
+    height:86%;max-height:185px;width:31%;max-width:122px;
+    padding:0;margin:0;
+    border-radius:10px;overflow:hidden;
+    border:1px solid rgba(235,205,165,.55);
+    background:#120c15;
+    box-shadow:0 6px 16px rgba(0,0,0,.65);
     display:none;pointer-events:none;
   }
   .portrait-card img{
     width:100%;height:100%;
     object-fit:cover;object-position:center 18%;
     border:none;border-radius:0;
-    background:transparent;box-shadow:none;display:block;
-    -webkit-mask-image:radial-gradient(ellipse 82% 92% at 24% 54%, rgba(0,0,0,1) 42%, rgba(0,0,0,.82) 65%, rgba(0,0,0,0) 96%);
-    mask-image:radial-gradient(ellipse 82% 92% at 24% 54%, rgba(0,0,0,1) 42%, rgba(0,0,0,.82) 65%, rgba(0,0,0,0) 96%);
+    display:block;
   }
 
   .dialog{
     flex:0 1 auto;min-height:0;max-height:31%;
     overflow-y:auto;
-    padding:8px 11px;background:rgba(22,15,25,.94);
+    padding:8px 11px;background:rgba(22,15,25,.95);
     border-top:1px solid #463043;display:flex;flex-direction:column;gap:4px;
     backdrop-filter:blur(6px);z-index:10;
   }
@@ -117,7 +109,7 @@
 
   .choices{
     flex:0 0 auto;padding:6px 9px calc(8px + env(safe-area-inset-bottom, 0px));
-    background:rgba(18,12,20,.96);
+    background:rgba(18,12,20,.97);
     display:flex;flex-direction:column;gap:4.5px;border-top:1px solid #352535;z-index:12;
   }
   .choice-btn{
@@ -130,7 +122,7 @@
 
   .hint{
     flex:0 0 auto;font-size:10px;color:#9c857c;padding:2px 8px 4px;
-    background:rgba(18,12,20,.96);text-align:center;border-top:1px solid rgba(60,40,60,.35);
+    background:rgba(18,12,20,.97);text-align:center;border-top:1px solid rgba(60,40,60,.35);
   }
 
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);display:none;justify-content:center;align-items:center;padding:12px;z-index:110}
@@ -146,23 +138,22 @@
 
   @media(max-width:520px){.grid{grid-template-columns:1fr}}
 
-  /* 矮屏/横屏时压缩高度，选项两列排，保证一屏不裁切不滚动 */
   @media(max-height:680px){
     .narrative{font-size:12.8px;line-height:1.46}
     .dialogue{font-size:13.4px;line-height:1.42}
     .choice-btn{font-size:12px;padding:5.5px 8px}
     .hint{display:none}
-    .stage{min-height:76px;max-height:30%}
+    .stage{min-height:80px;max-height:30%}
     .dialog{max-height:27%}
-    .portrait-card{max-height:185px;max-width:150px}
+    .portrait-card{max-height:165px;max-width:110px}
   }
   @media(max-height:520px){
     .choices{
       display:grid;grid-template-columns:1fr 1fr;gap:5px;
     }
-    .stage{min-height:68px;max-height:25%}
+    .stage{min-height:70px;max-height:25%}
     .dialog{max-height:28%}
-    .portrait-card{max-height:140px;max-width:120px}
+    .portrait-card{max-height:130px;max-width:96px}
   }
 </style>
 </head>
@@ -726,11 +717,10 @@ function save(){
 }
 function applyBg(){
   if(S.bg){
-    el.app.style.backgroundImage =
-      `linear-gradient(180deg,rgba(12,8,15,.42) 0%,rgba(12,8,15,.08) 32%,rgba(12,8,15,.82) 72%,rgba(17,11,20,.98) 100%), url("${S.bg}")`;
+    // 只用均匀淡暗层，不做上下渐变
+    el.app.style.backgroundImage = `linear-gradient(rgba(12,8,15,.32), rgba(12,8,15,.32)), url("${S.bg}")`;
   }else{
-    el.app.style.backgroundImage =
-      "linear-gradient(180deg,rgba(12,8,15,.48) 0%,rgba(12,8,15,.15) 34%,rgba(12,8,15,.86) 74%,#110b14 100%)";
+    el.app.style.backgroundImage = "none";
   }
 }
 function loadImgs(){
