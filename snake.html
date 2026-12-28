@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>灵蛇吃灵珠 · 多皮肤贪吃蛇</title>
+<title>灵蛇吃灵珠 · 多关卡商城版</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   :root{
@@ -22,6 +22,10 @@
     --bg1:#efe5d1; --bg2:#e4d6bc; --card:#f8f1e2; --border:#b9a382;
     --text:#2c241b; --sub:#74634e; --accent:#b91c1c; --accent2:#1f2937;
   }
+  body[data-theme="starry"]{
+    --bg1:#0b0a1f; --bg2:#1e1642; --card:#14102e; --border:#7c3aed;
+    --text:#fef9c3; --sub:#c4b5fd; --accent:#fde047; --accent2:#38bdf8;
+  }
 
   body{
     font-family:"PingFang SC","Microsoft YaHei","Kaiti SC",sans-serif;
@@ -31,17 +35,16 @@
     display:flex;
     justify-content:center;
     align-items:center;
-    padding:12px;
+    padding:10px;
     transition:background .35s, color .35s;
-    overflow-x:hidden;
   }
   .wrap{
     width:100%;
     max-width:560px;
     background:var(--card);
     border:2px solid var(--border);
-    border-radius:22px;
-    padding:14px;
+    border-radius:20px;
+    padding:12px;
     box-shadow:0 20px 60px rgba(0,0,0,.45);
     transition:background .35s, border-color .35s;
   }
@@ -49,40 +52,69 @@
     display:flex;
     justify-content:space-between;
     align-items:center;
-    gap:8px;
-    margin-bottom:10px;
+    gap:6px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
   }
-  .title{
-    font-size:18px;
-    font-weight:800;
-    letter-spacing:1px;
+  .title{font-size:17px;font-weight:800;letter-spacing:.5px}
+  .top-btns{display:flex;gap:5px;flex-wrap:wrap}
+
+  .btn{
+    font-family:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--border);
+    background:rgba(128,128,128,.15);color:var(--text);padding:6px 10px;
+    font-size:12.5px;font-weight:700;transition:.15s;
   }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#081016}
+  body[data-theme="ink"] .btn.primary,
+  body[data-theme="starry"] .btn.primary{color:#111}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
   .score-row{
     display:grid;
-    grid-template-columns:1fr 1fr 1fr;
-    gap:8px;
-    margin-bottom:10px;
+    grid-template-columns:repeat(4,1fr);
+    gap:6px;
+    margin-bottom:8px;
   }
   .pill{
     background:rgba(128,128,128,.12);
     border:1px solid var(--border);
-    border-radius:12px;
-    padding:7px 8px;
+    border-radius:10px;
+    padding:5px 6px;
     text-align:center;
-    font-size:12px;
+    font-size:11px;
     color:var(--sub);
   }
-  .pill b{
-    display:block;
-    font-size:18px;
-    color:var(--text);
-    margin-top:2px;
+  .pill b{display:block;font-size:15px;color:var(--text);margin-top:1px}
+
+  .control-row{
+    display:flex;justify-content:space-between;align-items:center;gap:6px;
+    margin-bottom:8px;flex-wrap:wrap;font-size:12px;color:var(--sub);
   }
+  .seg-group{display:flex;gap:4px;align-items:center}
+  .seg-btn{
+    padding:4px 8px;border-radius:99px;border:1px solid var(--border);
+    background:transparent;color:var(--sub);font-size:11.5px;cursor:pointer;font-family:inherit;
+  }
+  .seg-btn.active{
+    background:var(--accent);border-color:var(--accent);color:#081016;font-weight:800;
+  }
+  body[data-theme="ink"] .seg-btn.active,
+  body[data-theme="starry"] .seg-btn.active{color:#111}
+
+  .level-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    background:rgba(128,128,128,.1);border:1px solid var(--border);
+    border-radius:10px;padding:5px 9px;margin-bottom:8px;font-size:12px;
+  }
+  .level-name{font-weight:800;color:var(--text)}
+  .target-text{color:var(--sub);font-size:11.5px}
+
   .stage-box{
     position:relative;
     width:100%;
     aspect-ratio:1/1;
-    border-radius:16px;
+    border-radius:14px;
     overflow:hidden;
     border:2px solid var(--border);
     background:#0a0e18;
@@ -91,139 +123,148 @@
   body[data-theme="macaron"] .stage-box{background:#fff7fa}
   body[data-theme="cyber"] .stage-box{background:#0b0516}
   body[data-theme="ink"] .stage-box{background:#f4ebd8}
+  body[data-theme="starry"] .stage-box{background:#080718}
 
-  canvas{
-    width:100%;
-    height:100%;
-    display:block;
-  }
+  canvas{width:100%;height:100%;display:block}
+
   .overlay{
-    position:absolute;
-    inset:0;
-    background:rgba(0,0,0,.45);
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    gap:10px;
-    padding:16px;
-    text-align:center;
-    backdrop-filter:blur(3px);
+    position:absolute;inset:0;
+    background:rgba(0,0,0,.52);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    gap:8px;padding:14px;text-align:center;backdrop-filter:blur(3px);
+    z-index:20;overflow-y:auto;
   }
-  body[data-theme="macaron"] .overlay{background:rgba(255,240,246,.72)}
-  body[data-theme="ink"] .overlay{background:rgba(239,229,209,.78)}
+  body[data-theme="macaron"] .overlay{background:rgba(255,240,246,.78)}
+  body[data-theme="ink"] .overlay{background:rgba(239,229,209,.82)}
+  body[data-theme="starry"] .overlay{background:rgba(8,6,24,.72)}
   .overlay.hide{display:none}
-  .overlay h2{font-size:22px}
-  .overlay p{font-size:13px;color:var(--sub);line-height:1.6;max-width:320px}
-  .btn{
-    font-family:inherit;
-    cursor:pointer;
-    border-radius:10px;
-    border:1px solid var(--border);
-    background:rgba(128,128,128,.15);
-    color:var(--text);
-    padding:8px 14px;
-    font-size:14px;
-    font-weight:700;
-    transition:.15s;
-  }
-  .btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
-  .btn.primary{
-    background:var(--accent);
-    border-color:var(--accent);
-    color:#081016;
-  }
-  body[data-theme="ink"] .btn.primary{color:#fff}
+  .overlay h2{font-size:20px}
+  .overlay p{font-size:12.5px;color:var(--sub);line-height:1.55;max-width:340px}
+  .overlay-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+
   .theme-row{
-    display:flex;
-    gap:6px;
-    flex-wrap:wrap;
-    margin-top:10px;
-    justify-content:center;
+    display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;justify-content:center;
   }
   .theme-chip{
-    font-size:12px;
-    padding:6px 10px;
-    border-radius:99px;
-    border:1px solid var(--border);
-    background:transparent;
-    color:var(--sub);
-    cursor:pointer;
+    font-size:11.5px;padding:5px 9px;border-radius:99px;
+    border:1px solid var(--border);background:transparent;color:var(--sub);
+    cursor:pointer;font-family:inherit;
   }
   .theme-chip.active{
-    background:var(--accent);
-    border-color:var(--accent);
-    color:#081016;
-    font-weight:700;
+    background:var(--accent);border-color:var(--accent);color:#081016;font-weight:800;
   }
-  body[data-theme="ink"] .theme-chip.active{color:#fff}
+  body[data-theme="ink"] .theme-chip.active,
+  body[data-theme="starry"] .theme-chip.active{color:#111}
+  .theme-chip.locked{opacity:.55;border-style:dashed}
 
   .pad{
-    margin-top:12px;
+    margin-top:10px;
     display:grid;
-    grid-template-columns:repeat(3, 58px);
-    grid-template-rows:repeat(2, 46px);
-    gap:8px;
+    grid-template-columns:repeat(3, 56px);
+    grid-template-rows:repeat(2, 42px);
+    gap:7px;
     justify-content:center;
   }
   .pad button{
-    border-radius:12px;
-    border:1px solid var(--border);
-    background:rgba(128,128,128,.14);
-    color:var(--text);
-    font-size:18px;
-    font-weight:bold;
-    cursor:pointer;
-    user-select:none;
+    border-radius:11px;border:1px solid var(--border);
+    background:rgba(128,128,128,.14);color:var(--text);
+    font-size:18px;font-weight:bold;cursor:pointer;user-select:none;
   }
   .pad button:active{background:var(--accent);color:#081016}
   .pad .up{grid-column:2;grid-row:1}
   .pad .left{grid-column:1;grid-row:2}
   .pad .down{grid-column:2;grid-row:2}
   .pad .right{grid-column:3;grid-row:2}
-  .foot{
-    margin-top:8px;
-    text-align:center;
+
+  .foot{margin-top:6px;text-align:center;font-size:11px;color:var(--sub);line-height:1.5}
+
+  .modal{
+    position:fixed;inset:0;background:rgba(0,0,0,.78);
+    display:none;justify-content:center;align-items:center;padding:12px;z-index:120;
+  }
+  .modal.show{display:flex}
+  .modal-card{
+    width:100%;max-width:520px;max-height:86vh;overflow-y:auto;
+    background:var(--card);border:2px solid var(--border);
+    border-radius:16px;padding:14px;color:var(--text);
+  }
+  .modal-card h2{font-size:17px;margin-bottom:8px;text-align:center}
+  .shop-coins{
+    text-align:center;font-size:13px;color:var(--accent2);
+    margin-bottom:10px;font-weight:700;
+  }
+  .shop-section-title{
+    font-size:12.5px;color:var(--sub);margin:10px 0 6px;font-weight:700;
+  }
+  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .shop-item{
+    border:1px solid var(--border);border-radius:10px;padding:8px;
+    background:rgba(128,128,128,.08);display:flex;flex-direction:column;justify-content:space-between;gap:6px;
     font-size:12px;
-    color:var(--sub);
   }
-  @media(min-width:640px){
-    .pad{display:none}
+  .shop-item .s-name{font-weight:800;color:var(--text);font-size:13px}
+  .shop-item .s-desc{color:var(--sub);font-size:11px;line-height:1.4}
+  .shop-item button{
+    width:100%;padding:5px;border-radius:7px;border:1px solid var(--border);
+    background:var(--accent);color:#081016;font-weight:800;cursor:pointer;font-size:11.5px;
   }
+  body[data-theme="ink"] .shop-item button,
+  body[data-theme="starry"] .shop-item button{color:#111}
+  .shop-item button:disabled{opacity:.45;background:rgba(128,128,128,.2);color:var(--sub);cursor:not-allowed}
+
+  @media(min-width:640px){ .pad{display:none} }
+  @media(max-width:520px){ .shop-grid{grid-template-columns:1fr} }
 </style>
 </head>
 <body data-theme="xianxia">
 <div class="wrap">
   <div class="top">
     <div class="title">🐍 灵蛇吃灵珠</div>
-    <div style="display:flex;gap:6px">
-      <button class="btn" id="soundBtn" onclick="toggleSound()">🔊</button>
-      <button class="btn" id="pauseBtn" onclick="togglePause()">暂停</button>
-      <button class="btn primary" onclick="restartGame()">重开</button>
+    <div class="top-btns">
+      <button class="btn" onclick="openShop()">🛒 商城</button>
+      <button class="btn" onclick="toggleSound()" id="soundBtn">🔊</button>
+      <button class="btn" onclick="togglePause()" id="pauseBtn">暂停</button>
+      <button class="btn primary" onclick="restartCurrentLevel()">重开</button>
     </div>
   </div>
 
   <div class="score-row">
-    <div class="pill">当前得分<b id="scoreEl">0</b></div>
-    <div class="pill">最高纪录<b id="bestEl">0</b></div>
-    <div class="pill">蛇身长度<b id="lenEl">3</b></div>
+    <div class="pill">得分<b id="scoreEl">0</b></div>
+    <div class="pill">最高<b id="bestEl">0</b></div>
+    <div class="pill">金币<b id="coinEl">0</b></div>
+    <div class="pill">长度<b id="lenEl">3</b></div>
+  </div>
+
+  <div class="control-row">
+    <div class="seg-group">
+      <span>速度：</span>
+      <button class="seg-btn" data-speed="slow" onclick="setSpeed('slow')">🐢 慢</button>
+      <button class="seg-btn" data-speed="mid" onclick="setSpeed('mid')">🚶 中</button>
+      <button class="seg-btn" data-speed="fast" onclick="setSpeed('fast')">⚡ 快</button>
+    </div>
+    <div class="seg-group">
+      <span>道具：</span>
+      <button class="seg-btn" onclick="useOrBuyShopForGame()">补给</button>
+    </div>
+  </div>
+
+  <div class="level-bar">
+    <span class="level-name" id="levelNameEl">第一关·青翠灵谷</span>
+    <span class="target-text" id="targetTextEl">目标 60 分</span>
   </div>
 
   <div class="stage-box" id="stageBox">
     <canvas id="gameCanvas" width="600" height="600"></canvas>
     <div class="overlay" id="overlay">
       <h2 id="ovTitle">灵蛇吃灵珠</h2>
-      <p id="ovDesc">电脑用方向键/WASD，手机滑动屏幕或点下方方向键。<br>吃灵珠变长，吃金珠高分，别撞墙也别咬自己。</p>
-      <button class="btn primary" id="startBtn" onclick="startGame()">开始游戏</button>
+      <p id="ovDesc">电脑用方向键/WASD，手机滑动屏幕或点下方方向键。<br>吃灵珠变长，通关解锁皮肤；死亡可花金币买命继续。</p>
+      <div class="overlay-actions" id="ovActions">
+        <button class="btn primary" id="startBtn" onclick="startGame()">开始游戏</button>
+      </div>
     </div>
   </div>
 
-  <div class="theme-row" id="themeRow">
-    <button class="theme-chip active" data-theme="xianxia" onclick="setTheme('xianxia')">🌿 仙侠青鳞</button>
-    <button class="theme-chip" data-theme="macaron" onclick="setTheme('macaron')">🍓 甜点马卡龙</button>
-    <button class="theme-chip" data-theme="cyber" onclick="setTheme('cyber')">🌌 赛博霓虹</button>
-    <button class="theme-chip" data-theme="ink" onclick="setTheme('ink')">🖋️ 水墨古风</button>
-  </div>
+  <div class="theme-row" id="themeRow"></div>
 
   <div class="pad">
     <button class="up" onclick="turn(0,-1)">▲</button>
@@ -232,7 +273,25 @@
     <button class="right" onclick="turn(1,0)">▶</button>
   </div>
 
-  <div class="foot">自动保存最高分 · 支持滑动/键盘/按键</div>
+  <div class="foot">慢/中/快三档速度 · 多关卡路障 · 商城买皮肤/复活丹/护身符</div>
+</div>
+
+<!-- 商城弹窗 -->
+<div class="modal" id="shopModal">
+  <div class="modal-card">
+    <h2>🛒 灵蛇商城</h2>
+    <div class="shop-coins">当前金币：<span id="shopCoinEl">0</span></div>
+
+    <div class="shop-section-title">🎨 皮肤商店</div>
+    <div class="shop-grid" id="skinShopList"></div>
+
+    <div class="shop-section-title">🧧 保命道具</div>
+    <div class="shop-grid" id="itemShopList"></div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn primary" onclick="closeShop()">关闭商城</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -241,61 +300,162 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const scoreEl = document.getElementById('scoreEl');
 const bestEl = document.getElementById('bestEl');
+const coinEl = document.getElementById('coinEl');
 const lenEl = document.getElementById('lenEl');
 const overlay = document.getElementById('overlay');
 const ovTitle = document.getElementById('ovTitle');
 const ovDesc = document.getElementById('ovDesc');
-const startBtn = document.getElementById('startBtn');
+const ovActions = document.getElementById('ovActions');
 const pauseBtn = document.getElementById('pauseBtn');
 const soundBtn = document.getElementById('soundBtn');
+const levelNameEl = document.getElementById('levelNameEl');
+const targetTextEl = document.getElementById('targetTextEl');
+const themeRow = document.getElementById('themeRow');
+const stageBox = document.getElementById('stageBox');
 
 const THEMES = {
   xianxia: {
     bg1:'#0d1424', bg2:'#15203a', grid:'rgba(110,200,255,0.08)',
     snakeHead:'#6ee7b7', snakeBody:'#10b981', snakeTail:'#065f46',
     eye:'#052e16', foodNormal:'#fbbf24', foodGold:'#fff1a8', foodMoon:'#93c5fd',
+    foodBig:'#c084fc', foodSmall:'#38bdf8', foodSplit:'#fb923c', foodShield:'#4ade80',
+    wall:'#3b4a6b', wallEdge:'#7c93c7',
     glow:'rgba(52,211,153,0.55)', particle:['#6ee7b7','#fbbf24','#93c5fd']
   },
   macaron: {
     bg1:'#fff5f8', bg2:'#eef8ff', grid:'rgba(251,113,133,0.10)',
     snakeHead:'#fb7185', snakeBody:'#fda4af', snakeTail:'#fecdd3',
     eye:'#881337', foodNormal:'#38bdf8', foodGold:'#fbbf24', foodMoon:'#c084fc',
+    foodBig:'#f472b6', foodSmall:'#2dd4bf', foodSplit:'#fb923c', foodShield:'#4ade80',
+    wall:'#f3c4d4', wallEdge:'#d88aa5',
     glow:'rgba(251,113,133,0.45)', particle:['#fb7185','#38bdf8','#fbbf24']
   },
   cyber: {
     bg1:'#090414', bg2:'#17082c', grid:'rgba(168,85,247,0.16)',
     snakeHead:'#22d3ee', snakeBody:'#a855f7', snakeTail:'#4c1d95',
     eye:'#020617', foodNormal:'#f472b6', foodGold:'#fde047', foodMoon:'#38bdf8',
+    foodBig:'#e879f9', foodSmall:'#2dd4bf', foodSplit:'#fb923c', foodShield:'#4ade80',
+    wall:'#3b1c6e', wallEdge:'#a855f7',
     glow:'rgba(34,211,238,0.6)', particle:['#22d3ee','#f472b6','#a855f7']
   },
   ink: {
     bg1:'#f4ebd8', bg2:'#e8dcc3', grid:'rgba(60,45,30,0.08)',
     snakeHead:'#1f2937', snakeBody:'#374151', snakeTail:'#6b7280',
     eye:'#f9fafb', foodNormal:'#b91c1c', foodGold:'#d97706', foodMoon:'#2563eb',
+    foodBig:'#7c3aed', foodSmall:'#0891b2', foodSplit:'#ea580c', foodShield:'#15803d',
+    wall:'#8c7a61', wallEdge:'#5c4d3c',
     glow:'rgba(185,28,28,0.35)', particle:['#1f2937','#b91c1c','#d97706']
+  },
+  starry: {
+    bg1:'#0b0a1f', bg2:'#1e1642', grid:'rgba(250,204,21,0.12)',
+    snakeHead:'#fde047', snakeBody:'#a78bfa', snakeTail:'#4c1d95',
+    eye:'#1e1b4b', foodNormal:'#f472b6', foodGold:'#fde047', foodMoon:'#38bdf8',
+    foodBig:'#e879f9', foodSmall:'#2dd4bf', foodSplit:'#fb923c', foodShield:'#4ade80',
+    wall:'#2e2566', wallEdge:'#fde047',
+    glow:'rgba(250,204,21,0.6)', particle:['#fde047','#a78bfa','#38bdf8']
   }
 };
 
-let currentTheme = 'xianxia';
-let bestScore = Number(localStorage.getItem('snake_best_score') || 0);
-bestEl.textContent = bestScore;
+const SKINS = [
+  { id:'xianxia', name:'🌿 仙侠青鳞', price:0, unlockLevel:0 },
+  { id:'macaron', name:'🍓 甜点马卡龙', price:300, unlockLevel:0 },
+  { id:'cyber',   name:'🌌 赛博霓虹', price:600, unlockLevel:1 },
+  { id:'ink',     name:'🖋️ 水墨古风', price:1000, unlockLevel:2 },
+  { id:'starry',  name:'✨ 星河幻梦', price:1500, unlockLevel:3 }
+];
 
+const LEVELS = [
+  {
+    name: "第一关·青翠灵谷",
+    target: 60,
+    bonus: 120,
+    unlockSkin: "macaron",
+    desc: "无障碍，先熟悉操作。吃够 60 分即可通关。",
+    walls: []
+  },
+  {
+    name: "第二关·石阵回廊",
+    target: 100,
+    bonus: 180,
+    unlockSkin: "cyber",
+    desc: "石柱挡路，注意绕行；新增护盾灵珠。",
+    walls: [
+      {x:4,y:5},{x:4,y:6},{x:4,y:7},{x:4,y:8},
+      {x:15,y:5},{x:15,y:6},{x:15,y:7},{x:15,y:8},
+      {x:4,y:11},{x:4,y:12},{x:4,y:13},{x:4,y:14},
+      {x:15,y:11},{x:15,y:12},{x:15,y:13},{x:15,y:14}
+    ]
+  },
+  {
+    name: "第三关·迷障洞窟",
+    target: 150,
+    bonus: 250,
+    unlockSkin: "ink",
+    desc: "奇珠出现：变大、缩小、分裂出灵影小蛇！",
+    walls: [
+      {x:6,y:5},{x:7,y:5},{x:8,y:5},{x:11,y:5},{x:12,y:5},{x:13,y:5},
+      {x:6,y:14},{x:7,y:14},{x:8,y:14},{x:11,y:14},{x:12,y:14},{x:13,y:14},
+      {x:2,y:10},{x:17,y:10}
+    ]
+  },
+  {
+    name: "第四关·玄冰试炼",
+    target: 200,
+    bonus: 400,
+    unlockSkin: "starry",
+    desc: "复杂路障+奇珠全开，冲 200 分解锁星河皮肤。",
+    walls: [
+      {x:3,y:3},{x:4,y:3},{x:15,y:3},{x:16,y:3},
+      {x:3,y:16},{x:4,y:16},{x:15,y:16},{x:16,y:16},
+      {x:8,y:6},{x:9,y:6},{x:10,y:6},{x:11,y:6},
+      {x:8,y:13},{x:9,y:13},{x:10,y:13},{x:11,y:13},
+      {x:6,y:10},{x:13,y:10}
+    ]
+  }
+];
+
+/* 存档 */
+let coins = localStorage.getItem('snake_coins');
+coins = coins === null ? 100 : Number(coins);
+if(localStorage.getItem('snake_coins') === null) localStorage.setItem('snake_coins', 100);
+
+let unlockedSkins = JSON.parse(localStorage.getItem('snake_unlocked_skins') || '["xianxia"]');
+let unlockedLevel = Number(localStorage.getItem('snake_unlocked_level') || 0);
+let bestScore = Number(localStorage.getItem('snake_best_score') || 0);
+let revivesInventory = Number(localStorage.getItem('snake_revives') || 0);
+let shieldsInventory = Number(localStorage.getItem('snake_shields') || 0);
+let speedMode = localStorage.getItem('snake_speed') || 'slow';
+let currentTheme = localStorage.getItem('snake_theme') || 'xianxia';
+
+if(!THEMES[currentTheme]) currentTheme = 'xianxia';
+if(!unlockedSkins.includes(currentTheme)) currentTheme = 'xianxia';
+
+/* 运行状态 */
+let levelIndex = 0;
+let walls = [];
 let snake = [];
 let prevSnake = [];
 let dir = {x:1, y:0};
 let nextDirs = [];
-let food = {x:10, y:10, type:'normal'};
+let clones = [];
+let food = null;
 let score = 0;
 let running = false;
 let paused = false;
 let gameOver = false;
-let stepTime = 165;
+let levelCleared = false;
+let stepTime = 230;
 let acc = 0;
 let lastTime = 0;
 let particles = [];
 let floaters = [];
 let bgParticles = [];
 let soundOn = true;
+let shield = 0;
+let invincibleSteps = 0;
+
+bestEl.textContent = bestScore;
+coinEl.textContent = coins;
 
 for(let i=0;i<26;i++){
   bgParticles.push({
@@ -305,14 +465,78 @@ for(let i=0;i<26;i++){
   });
 }
 
+function saveAll(){
+  localStorage.setItem('snake_coins', coins);
+  localStorage.setItem('snake_unlocked_skins', JSON.stringify(unlockedSkins));
+  localStorage.setItem('snake_unlocked_level', unlockedLevel);
+  localStorage.setItem('snake_best_score', bestScore);
+  localStorage.setItem('snake_revives', revivesInventory);
+  localStorage.setItem('snake_shields', shieldsInventory);
+  localStorage.setItem('snake_speed', speedMode);
+  localStorage.setItem('snake_theme', currentTheme);
+}
+
 function setTheme(name){
+  if(!unlockedSkins.includes(name)){
+    openShop();
+    return;
+  }
   currentTheme = name;
   document.body.setAttribute('data-theme', name);
-  document.querySelectorAll('.theme-chip').forEach(b=>{
-    b.classList.toggle('active', b.dataset.theme === name);
-  });
   localStorage.setItem('snake_theme', name);
+  renderThemeChips();
   draw(1);
+}
+
+function renderThemeChips(){
+  themeRow.innerHTML = '';
+  SKINS.forEach(sk=>{
+    const unlocked = unlockedSkins.includes(sk.id);
+    const b = document.createElement('button');
+    b.className = 'theme-chip' + (currentTheme===sk.id?' active':'') + (!unlocked?' locked':'');
+    b.textContent = sk.name + (unlocked?'':' 🔒');
+    b.onclick = ()=>{
+      if(unlocked) setTheme(sk.id);
+      else openShop();
+    };
+    themeRow.appendChild(b);
+  });
+}
+
+function setSpeed(mode){
+  speedMode = mode;
+  localStorage.setItem('snake_speed', mode);
+  document.querySelectorAll('.seg-btn[data-speed]').forEach(b=>{
+    b.classList.toggle('active', b.dataset.speed === mode);
+  });
+  updateStepTime();
+  renderLevelBar();
+}
+
+function getBaseStepTime(){
+  if(speedMode==='slow') return 235;
+  if(speedMode==='mid') return 155;
+  return 100;
+}
+
+function getMinStepTime(){
+  if(speedMode==='slow') return 165;
+  if(speedMode==='mid') return 105;
+  return 72;
+}
+
+function updateStepTime(){
+  const base = getBaseStepTime();
+  const minT = getMinStepTime();
+  const reduce = Math.floor(score / 80) * 6;
+  stepTime = Math.max(minT, base - reduce);
+}
+
+function renderLevelBar(){
+  const lv = LEVELS[levelIndex];
+  levelNameEl.textContent = lv.name;
+  targetTextEl.textContent = `目标 ${lv.target} 分`;
+  lenEl.textContent = snake.length;
 }
 
 function toggleSound(){
@@ -336,52 +560,76 @@ function beep(freq, dur=0.07, type='sine'){
   }catch(e){}
 }
 
-function resetState(){
-  snake = [
-    {x:9,y:10}, {x:8,y:10}, {x:7,y:10}
-  ];
-  prevSnake = snake.map(p=>({...p}));
-  dir = {x:1,y:0};
-  nextDirs = [];
-  score = 0;
-  stepTime = 165;
-  acc = 0;
-  gameOver = false;
-  paused = false;
-  particles = [];
-  floaters = [];
-  scoreEl.textContent = 0;
-  lenEl.textContent = snake.length;
-  pauseBtn.textContent = '暂停';
-  spawnFood();
+function isWall(x,y){
+  return walls.some(w=>w.x===x && w.y===y);
 }
 
 function spawnFood(){
   const free = [];
   for(let y=0;y<GRID;y++){
     for(let x=0;x<GRID;x++){
-      if(!snake.some(s=>s.x===x && s.y===y)){
-        free.push({x,y});
-      }
+      if(isWall(x,y)) continue;
+      if(snake.some(s=>s.x===x && s.y===y)) continue;
+      if(clones.some(cl=>cl.segs.some(s=>s.x===x && s.y===y))) continue;
+      if(food && food.x===x && food.y===y) continue;
+      free.push({x,y});
     }
   }
-  if(!free.length) return;
+  if(!free.length){ food = null; return; }
   const p = free[Math.floor(Math.random()*free.length)];
   const r = Math.random();
   let type = 'normal';
-  if(r > 0.86) type = 'gold';
-  else if(r > 0.72) type = 'moon';
+  if(levelIndex >= 2){
+    if(r < 0.12) type = 'big';
+    else if(r < 0.24) type = 'small';
+    else if(r < 0.36) type = 'split';
+    else if(r < 0.48) type = 'shield';
+    else if(r < 0.64) type = 'gold';
+    else if(r < 0.80) type = 'moon';
+  } else if(levelIndex === 1){
+    if(r < 0.14) type = 'shield';
+    else if(r < 0.32) type = 'gold';
+    else if(r < 0.52) type = 'moon';
+  } else {
+    if(r < 0.18) type = 'gold';
+    else if(r < 0.38) type = 'moon';
+  }
   food = {x:p.x, y:p.y, type};
 }
 
+function loadLevel(idx){
+  levelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lv = LEVELS[levelIndex];
+  walls = lv.walls.map(w=>({...w}));
+
+  snake = [{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+  prevSnake = snake.map(p=>({...p}));
+  dir = {x:1,y:0};
+  nextDirs = [];
+  clones = [];
+  score = 0;
+  acc = 0;
+  gameOver = false;
+  levelCleared = false;
+  paused = false;
+  shield = shieldsInventory > 0 ? 1 : 0;
+  invincibleSteps = 0;
+
+  scoreEl.textContent = 0;
+  renderLevelBar();
+  updateStepTime();
+  spawnFood();
+  draw(1);
+}
+
 function startGame(){
-  if(running && !gameOver){
+  if(running && !gameOver && !levelCleared){
     paused = false;
     pauseBtn.textContent = '暂停';
     overlay.classList.add('hide');
     return;
   }
-  resetState();
+  loadLevel(levelIndex);
   running = true;
   paused = false;
   overlay.classList.add('hide');
@@ -390,35 +638,54 @@ function startGame(){
   requestAnimationFrame(loop);
 }
 
+function restartCurrentLevel(){
+  running = false;
+  paused = false;
+  loadLevel(levelIndex);
+  showStartOverlay();
+  draw(1);
+}
+
+function showStartOverlay(){
+  const lv = LEVELS[levelIndex];
+  ovTitle.textContent = lv.name;
+  ovDesc.innerHTML = `${lv.desc}<br>当前速度：${{slow:'🐢 慢',mid:'🚶 中',fast:'⚡ 快'}[speedMode]}<br>护盾：${shield} · 复活丹库存：${revivesInventory}`;
+  ovActions.innerHTML = '';
+  const b = document.createElement('button');
+  b.className = 'btn primary';
+  b.textContent = '开始本关';
+  b.onclick = ()=>startGame();
+  ovActions.appendChild(b);
+  overlay.classList.remove('hide');
+}
+
 function togglePause(){
-  if(!running || gameOver) return;
+  if(!running || gameOver || levelCleared) return;
   paused = !paused;
   pauseBtn.textContent = paused ? '继续' : '暂停';
   if(paused){
     ovTitle.textContent = '已暂停';
-    ovDesc.textContent = '点击继续按钮或按空格继续游戏。';
-    startBtn.textContent = '继续游戏';
+    ovDesc.textContent = '点击继续游戏，或去商城补给。';
+    ovActions.innerHTML = '';
+    const b1 = document.createElement('button');
+    b1.className = 'btn primary';
+    b1.textContent = '继续游戏';
+    b1.onclick = ()=>togglePause();
+    ovActions.appendChild(b1);
+    const b2 = document.createElement('button');
+    b2.className = 'btn';
+    b2.textContent = '🛒 商城';
+    b2.onclick = ()=>openShop();
+    ovActions.appendChild(b2);
     overlay.classList.remove('hide');
   }else{
     overlay.classList.add('hide');
-    startBtn.textContent = '开始游戏';
     lastTime = performance.now();
   }
 }
 
-function restartGame(){
-  running = false;
-  paused = false;
-  resetState();
-  ovTitle.textContent = '灵蛇吃灵珠';
-  ovDesc.textContent = '电脑用方向键/WASD，手机滑动屏幕或点下方方向键。';
-  startBtn.textContent = '开始游戏';
-  overlay.classList.remove('hide');
-  draw(1);
-}
-
 function turn(nx, ny){
-  if(gameOver) return;
+  if(gameOver || levelCleared) return;
   if(!running){
     startGame();
   }
@@ -429,66 +696,445 @@ function turn(nx, ny){
   if(nextDirs.length < 2) nextDirs.push({x:nx, y:ny});
 }
 
-function showGameOver(){
-  running = false;
-  gameOver = true;
-  if(score > bestScore){
-    bestScore = score;
-    localStorage.setItem('snake_best_score', bestScore);
-    bestEl.textContent = bestScore;
+function stepClone(cl){
+  if(!food) return;
+  cl.prev = cl.segs.map(s=>({...s}));
+  const head = cl.segs[0];
+  const dirs = [
+    {x:cl.dir.x, y:cl.dir.y},
+    {x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}
+  ];
+  dirs.sort((a,b)=>{
+    const da = Math.abs(head.x+a.x - food.x)+Math.abs(head.y+a.y-food.y);
+    const db = Math.abs(head.x+b.x - food.x)+Math.abs(head.y+b.y-food.y);
+    return da - db;
+  });
+  let chosen = null;
+  for(const d of dirs){
+    if(d.x===-cl.dir.x && d.y===-cl.dir.y) continue;
+    const nx = head.x + d.x, ny = head.y + d.y;
+    if(nx<0 || nx>=GRID || ny<0 || ny>=GRID) continue;
+    if(isWall(nx,ny)) continue;
+    if(snake.some(s=>s.x===nx && s.y===ny)) continue;
+    if(cl.segs.some((s,i)=> i>0 && s.x===nx && s.y===ny)) continue;
+    chosen = d;
+    break;
   }
-  ovTitle.textContent = '游戏结束';
-  ovDesc.textContent = `本局得分：${score}　最高纪录：${bestScore}`;
-  startBtn.textContent = '再来一局';
-  overlay.classList.remove('hide');
-  beep(160, 0.2, 'sawtooth');
+  if(!chosen){
+    cl.dead = true;
+    return;
+  }
+  cl.dir = chosen;
+  const nh = {x:head.x+chosen.x, y:head.y+chosen.y};
+  cl.segs.unshift(nh);
+
+  if(food && nh.x===food.x && nh.y===food.y){
+    score += 10;
+    coins += 1;
+    scoreEl.textContent = score;
+    coinEl.textContent = coins;
+    burst(food.x, food.y, 'normal');
+    floaters.push({x:food.x, y:food.y, text:'分身+10', life:1});
+    spawnFood();
+    cl.segs.pop();
+  } else {
+    cl.segs.pop();
+  }
+  cl.life--;
+  if(cl.life <= 0 || cl.segs.length === 0) cl.dead = true;
 }
 
 function step(){
   prevSnake = snake.map(s=>({...s}));
+
   if(nextDirs.length){
     const nd = nextDirs.shift();
     if(!(nd.x === -dir.x && nd.y === -dir.y)){
       dir = nd;
     }
   }
-  const head = {x:snake[0].x + dir.x, y:snake[0].y + dir.y};
 
-  if(head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID){
-    beep(140,0.2,'sawtooth');
-    showGameOver();
-    return;
+  let head = {x:snake[0].x + dir.x, y:snake[0].y + dir.y};
+
+  // 无敌状态可穿墙环绕
+  if(invincibleSteps > 0){
+    invincibleSteps--;
+    if(head.x < 0) head.x = GRID - 1;
+    if(head.x >= GRID) head.x = 0;
+    if(head.y < 0) head.y = GRID - 1;
+    if(head.y >= GRID) head.y = 0;
+  } else {
+    if(head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID){
+      handleDeath("撞到边界了！");
+      return;
+    }
+    if(isWall(head.x, head.y)){
+      handleDeath("撞到路障了！");
+      return;
+    }
   }
-  if(snake.some((s,i)=> i < snake.length-1 && s.x===head.x && s.y===head.y)){
-    beep(140,0.2,'sawtooth');
-    showGameOver();
+
+  // 撞自己（如果无敌则忽略）
+  if(invincibleSteps <= 0 && snake.some((s,i)=> i < snake.length-1 && s.x===head.x && s.y===head.y)){
+    handleDeath("咬到自己了！");
     return;
   }
 
   snake.unshift(head);
 
-  if(head.x === food.x && head.y === food.y){
-    let pts = 10;
-    if(food.type === 'gold') pts = 30;
-    if(food.type === 'moon') pts = 20;
-    score += pts;
-    scoreEl.textContent = score;
-    lenEl.textContent = snake.length;
-    burst(food.x, food.y, food.type);
-    floaters.push({x:food.x, y:food.y, text:'+'+pts, life:1});
-    beep(food.type==='gold'?880:660, 0.08);
+  // 吃食物处理
+  if(food && head.x === food.x && head.y === food.y){
+    handleFoodEat(head);
     spawnFood();
-    stepTime = Math.max(78, 165 - Math.floor(score / 30) * 5);
-  }else{
+    if(score >= LEVELS[levelIndex].target && !levelCleared){
+      completeLevel();
+      return;
+    }
+  } else {
     snake.pop();
+  }
+
+  // 处理分身
+  for(const cl of clones){
+    stepClone(cl);
+  }
+  clones = clones.filter(cl=>!cl.dead);
+
+  lenEl.textContent = snake.length;
+  updateStepTime();
+}
+
+function handleFoodEat(head){
+  const t = food.type;
+  let addScore = 10, addCoin = 1, grow = 1;
+  let text = '+10';
+
+  if(t === 'gold'){ addScore = 30; addCoin = 4; text = '金珠+30'; }
+  else if(t === 'moon'){ addScore = 20; addCoin = 2; text = '月珠+20'; }
+  else if(t === 'big'){
+    addScore = 15; addCoin = 2; grow = 4; text = '变大+3节';
+  } else if(t === 'small'){
+    addScore = 15; addCoin = 2; grow = 1; text = '缩小-2节';
+  } else if(t === 'split'){
+    addScore = 25; addCoin = 3; grow = 1; text = '分裂灵影！';
+  } else if(t === 'shield'){
+    addScore = 15; addCoin = 2; grow = 1; shield = Math.min(3, shield + 1); text = '护盾+1';
+  }
+
+  score += addScore;
+  coins += addCoin;
+  scoreEl.textContent = score;
+  coinEl.textContent = coins;
+  burst(food.x, food.y, t);
+  floaters.push({x:food.x, y:food.y, text, life:1});
+  beep(t==='gold'?880:660, 0.08);
+
+  if(t === 'small'){
+    if(snake.length > 3){
+      snake.splice(snake.length - 2, 2);
+    }
+    if(snake.length < 3){
+      while(snake.length < 3) snake.push({...snake[snake.length-1]});
+    }
+  } else if(t === 'big'){
+    for(let i=0;i<3;i++) snake.push({...snake[snake.length-1]});
+  } else if(t === 'split'){
+    if(snake.length >= 6){
+      const splitCount = Math.floor(snake.length / 2);
+      const tailSegs = snake.splice(snake.length - splitCount, splitCount);
+      tailSegs.reverse();
+      const cdir = {x:-dir.x, y:-dir.y};
+      clones.push({
+        segs: tailSegs,
+        prev: tailSegs.map(s=>({...s})),
+        dir: cdir,
+        life: 70,
+        dead: false
+      });
+    } else {
+      snake.push({...snake[snake.length-1]});
+    }
+  } else {
+    // normal/gold/moon/shield 常规增长已经在 unshift 后默认多出一节
+  }
+  saveAll();
+}
+
+function handleDeath(reason){
+  if(invincibleSteps > 0) return;
+
+  if(shield > 0){
+    shield--;
+    invincibleSteps = 18;
+    floaters.push({x:snake[0].x, y:snake[0].y, text:'护盾抵挡！', life:1.2});
+    beep(440, 0.15, 'triangle');
+    // 如果撞墙，把蛇头移回原位并转向
+    if(isWall(snake[0].x + dir.x, snake[0].y + dir.y)){
+      // 保持在当前位置
+    }
+    return;
+  }
+
+  showGameOver(reason);
+}
+
+function completeLevel(){
+  running = false;
+  levelCleared = true;
+  const lv = LEVELS[levelIndex];
+  coins += lv.bonus;
+  coinEl.textContent = coins;
+
+  let unlockedText = [];
+  if(lv.unlockSkin && !unlockedSkins.includes(lv.unlockSkin)){
+    unlockedSkins.push(lv.unlockSkin);
+    const sk = SKINS.find(s=>s.id===lv.unlockSkin);
+    if(sk) unlockedText.push(`新皮肤解锁：${sk.name}`);
+  }
+  if(levelIndex + 1 < LEVELS.length && unlockedLevel < levelIndex + 1){
+    unlockedLevel = levelIndex + 1;
+    unlockedText.push(`新关卡解锁：${LEVELS[levelIndex+1].name}`);
+  }
+
+  saveAll();
+  renderThemeChips();
+
+  ovTitle.textContent = '🎉 通关成功！';
+  ovDesc.innerHTML = `达成目标 ${lv.target} 分！<br>获得金币 +${lv.bonus}。<br>${unlockedText.join('<br>')}`;
+  ovActions.innerHTML = '';
+
+  if(levelIndex + 1 < LEVELS.length){
+    const nb = document.createElement('button');
+    nb.className = 'btn primary';
+    nb.textContent = '进入下一关';
+    nb.onclick = ()=>{
+      loadLevel(levelIndex + 1);
+      running = true;
+      overlay.classList.add('hide');
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    };
+    ovActions.appendChild(nb);
+  }
+
+  const rb = document.createElement('button');
+  rb.className = 'btn';
+  rb.textContent = '继续留在本关刷金币';
+  rb.onclick = ()=>{
+    const lvNow = LEVELS[levelIndex];
+    lvNow.target += 50;
+    levelCleared = false;
+    running = true;
+    overlay.classList.add('hide');
+    lastTime = performance.now();
+    beep(600, 0.08);
+    requestAnimationFrame(loop);
+  };
+  ovActions.appendChild(rb);
+
+  const sb = document.createElement('button');
+  sb.className = 'btn';
+  sb.textContent = '🛒 打开商城';
+  sb.onclick = ()=>openShop();
+  ovActions.appendChild(sb);
+
+  const res = document.createElement('button');
+  res.className = 'btn';
+  res.textContent = '重开本关';
+  res.onclick = ()=>{ restartCurrentLevel(); };
+  ovActions.appendChild(res);
+
+  overlay.classList.remove('hide');
+}
+
+function showGameOver(reason){
+  running = false;
+  gameOver = true;
+  if(score > bestScore){
+    bestScore = score;
+    bestEl.textContent = bestScore;
+  }
+  saveAll();
+
+  const canUseReviveItem = revivesInventory > 0;
+  const canBuyRevive = coins >= 50;
+
+  ovTitle.textContent = '游戏结束';
+  ovDesc.innerHTML = `${reason}<br>本局得分：<b>${score}</b>　最高：${bestScore}<br>当前金币：${coins} · 复活丹库存：${revivesInventory}`;
+  ovActions.innerHTML = '';
+
+  if(canUseReviveItem){
+    const b = document.createElement('button');
+    b.className = 'btn primary';
+    b.textContent = `❤️ 使用复活丹继续（剩 ${revivesInventory} 颗）`;
+    b.onclick = ()=>{
+      revivesInventory--;
+      saveAll();
+      reviveContinue();
+    };
+    ovActions.appendChild(b);
+  } else if(canBuyRevive){
+    const b = document.createElement('button');
+    b.className = 'btn primary';
+    b.textContent = '❤️ 花 50 金币买命继续';
+    b.onclick = ()=>{
+      coins -= 50;
+      coinEl.textContent = coins;
+      saveAll();
+      reviveContinue();
+    };
+    ovActions.appendChild(b);
+  }
+
+  const shopBtn = document.createElement('button');
+  shopBtn.className = 'btn';
+  shopBtn.textContent = '🛒 去商城买复活丹/护身符';
+  shopBtn.onclick = ()=>openShop();
+  ovActions.appendChild(shopBtn);
+
+  const retryBtn = document.createElement('button');
+  retryBtn.className = 'btn';
+  retryBtn.textContent = '重开本关';
+  retryBtn.onclick = ()=>{ restartCurrentLevel(); };
+  ovActions.appendChild(retryBtn);
+
+  overlay.classList.remove('hide');
+  beep(160, 0.2, 'sawtooth');
+}
+
+function reviveContinue(){
+  gameOver = false;
+  levelCleared = false;
+  paused = false;
+  running = true;
+
+  // 回到安全中央位置
+  snake = [{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+  prevSnake = snake.map(p=>({...p}));
+  dir = {x:1,y:0};
+  nextDirs = [];
+  invincibleSteps = 20;
+  lenEl.textContent = snake.length;
+
+  overlay.classList.add('hide');
+  lastTime = performance.now();
+  beep(700, 0.1);
+  requestAnimationFrame(loop);
+}
+
+/* 商城逻辑 */
+function openShop(){
+  document.getElementById('shopCoinEl').textContent = coins;
+  renderSkinShop();
+  renderItemShop();
+  document.getElementById('shopModal').classList.add('show');
+}
+
+function closeShop(){
+  document.getElementById('shopModal').classList.remove('show');
+  saveAll();
+  renderThemeChips();
+  if(!running && !gameOver && !levelCleared){
+    showStartOverlay();
   }
 }
 
+function useOrBuyShopForGame(){ openShop(); }
+
+function renderSkinShop(){
+  const box = document.getElementById('skinShopList');
+  box.innerHTML = '';
+  SKINS.forEach(sk=>{
+    const owned = unlockedSkins.includes(sk.id);
+    const using = currentTheme === sk.id;
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `
+      <div>
+        <div class="s-name">${sk.name}</div>
+        <div class="s-desc">${owned ? '已拥有' : '售价 ' + sk.price + ' 金币'}</div>
+      </div>
+      <button ${using ? 'disabled' : ''} onclick="buyOrEquipSkin('${sk.id}')">
+        ${using ? '使用中' : (owned ? '换上' : '购买')}
+      </button>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function buyOrEquipSkin(id){
+  const sk = SKINS.find(s=>s.id===id);
+  if(!sk) return;
+  if(unlockedSkins.includes(id)){
+    setTheme(id);
+    renderSkinShop();
+    return;
+  }
+  if(coins < sk.price){
+    alert('金币不够，多玩几关或刷分吧！');
+    return;
+  }
+  coins -= sk.price;
+  unlockedSkins.push(id);
+  saveAll();
+  coinEl.textContent = coins;
+  document.getElementById('shopCoinEl').textContent = coins;
+  renderSkinShop();
+  setTheme(id);
+  alert('购买成功！已切换新皮肤。');
+}
+
+function renderItemShop(){
+  const box = document.getElementById('itemShopList');
+  box.innerHTML = '';
+  const items = [
+    {
+      id:'revive', name:'❤️ 复活丹', price:40,
+      desc:`死亡时自动使用原地复活。当前库存：${revivesInventory}`,
+      action:()=>buyItem('revive')
+    },
+    {
+      id:'shield', name:'🛡️ 护身符', price:70,
+      desc:`开局自带一次免死护盾。当前库存：${shieldsInventory}`,
+      action:()=>buyItem('shield')
+    }
+  ];
+  items.forEach(it=>{
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `
+      <div>
+        <div class="s-name">${it.name}</div>
+        <div class="s-desc">${it.desc}</div>
+      </div>
+      <button onclick="buyItem('${it.id}')">花 ${it.price} 金币购买</button>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function buyItem(id){
+  if(id === 'revive'){
+    if(coins < 40){ alert('金币不足 40'); return; }
+    coins -= 40;
+    revivesInventory++;
+  } else if(id === 'shield'){
+    if(coins < 70){ alert('金币不足 70'); return; }
+    coins -= 70;
+    shieldsInventory++;
+  }
+  saveAll();
+  coinEl.textContent = coins;
+  document.getElementById('shopCoinEl').textContent = coins;
+  renderItemShop();
+}
+
+/* 动画与绘制 */
 function burst(gx, gy, type){
   const th = THEMES[currentTheme];
   const cx = (gx + 0.5) * (600 / GRID);
   const cy = (gy + 0.5) * (600 / GRID);
-  const n = type === 'gold' ? 18 : 11;
+  const n = type === 'gold' ? 18 : (type === 'split' ? 20 : 12);
   for(let i=0;i<n;i++){
     const ang = Math.random()*Math.PI*2;
     const sp = 1 + Math.random()*3.5;
@@ -512,7 +1158,7 @@ function loop(now){
     while(acc >= stepTime && running && !paused){
       acc -= stepTime;
       step();
-      if(!running) break;
+      if(!running || paused) break;
     }
     updateEffects(dt);
   }
@@ -577,41 +1223,83 @@ function draw(t=1){
     ctx.beginPath(); ctx.moveTo(0,i*cell); ctx.lineTo(W,i*cell); ctx.stroke();
   }
 
-  // food
+  // 画路障
+  for(const w of walls){
+    const wx = w.x*cell + 2, wy = w.y*cell + 2;
+    const ws = cell - 4;
+    roundRect(wx, wy, ws, ws, 5);
+    ctx.fillStyle = th.wall;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = th.wallEdge;
+    ctx.stroke();
+  }
+
+  // 画食物
   if(food){
     const fx = (food.x+0.5)*cell;
     const fy = (food.y+0.5)*cell;
     const pulse = 1 + Math.sin(performance.now()/160)*0.08;
     let color = th.foodNormal;
-    if(food.type==='gold') color = th.foodGold;
-    if(food.type==='moon') color = th.foodMoon;
+    let sym = '';
+    if(food.type==='gold'){ color = th.foodGold; sym='★'; }
+    if(food.type==='moon'){ color = th.foodMoon; sym='☾'; }
+    if(food.type==='big'){ color = th.foodBig; sym='+'; }
+    if(food.type==='small'){ color = th.foodSmall; sym='-'; }
+    if(food.type==='split'){ color = th.foodSplit; sym='⑂'; }
+    if(food.type==='shield'){ color = th.foodShield; sym='盾'; }
 
     ctx.save();
     ctx.shadowColor = color;
     ctx.shadowBlur = 18;
     ctx.beginPath();
-    ctx.arc(fx, fy, cell*0.32*pulse, 0, Math.PI*2);
+    ctx.arc(fx, fy, cell*0.34*pulse, 0, Math.PI*2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.restore();
 
-    ctx.beginPath();
-    ctx.arc(fx - cell*0.08, fy - cell*0.09, cell*0.09, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.fill();
+    if(sym){
+      ctx.fillStyle = 'rgba(10,10,20,0.85)';
+      ctx.font = `bold ${Math.floor(cell*0.38)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sym, fx, fy+1);
+    } else {
+      ctx.beginPath();
+      ctx.arc(fx - cell*0.08, fy - cell*0.09, cell*0.09, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fill();
+    }
   }
 
-  // snake
+  // 画分身
+  for(const cl of clones){
+    for(let i=cl.segs.length-1; i>=0; i--){
+      const cur = cl.segs[i];
+      const prev = (cl.prev && cl.prev[i]) || cur;
+      let sx = prev.x + (cur.x - prev.x) * t;
+      let sy = prev.y + (cur.y - prev.y) * t;
+      if(Math.abs(cur.x - prev.x) > 1) sx = cur.x;
+      if(Math.abs(cur.y - prev.y) > 1) sy = cur.y;
+      const x = sx * cell + cell*0.12;
+      const y = sy * cell + cell*0.12;
+      const size = cell * 0.76;
+      ctx.globalAlpha = 0.65;
+      roundRect(x, y, size, size, size*0.3);
+      ctx.fillStyle = th.foodSplit;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // 画主蛇
   for(let i=snake.length-1; i>=0; i--){
     const cur = snake[i];
     const prev = prevSnake[i] || cur;
     let sx = prev.x + (cur.x - prev.x) * t;
     let sy = prev.y + (cur.y - prev.y) * t;
-
-    // wrap fallback if teleport
     if(Math.abs(cur.x - prev.x) > 1) sx = cur.x;
     if(Math.abs(cur.y - prev.y) > 1) sy = cur.y;
-
     const x = sx * cell + cell*0.08;
     const y = sy * cell + cell*0.08;
     const size = cell * 0.84;
@@ -620,6 +1308,10 @@ function draw(t=1){
     let fill = th.snakeBody;
     if(i === 0) fill = th.snakeHead;
     else if(ratio > 0.65) fill = th.snakeTail;
+
+    if(invincibleSteps > 0 && Math.floor(performance.now()/120)%2===0){
+      ctx.globalAlpha = 0.55;
+    }
 
     ctx.save();
     if(i === 0){
@@ -630,9 +1322,9 @@ function draw(t=1){
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.restore();
+    ctx.globalAlpha = 1;
 
     if(i === 0){
-      // eyes
       const dirX = dir.x, dirY = dir.y;
       const cx = sx*cell + cell*0.5;
       const cy = sy*cell + cell*0.5;
@@ -646,10 +1338,18 @@ function draw(t=1){
       ctx.fillStyle = th.eye;
       ctx.beginPath(); ctx.arc(e1x, e1y, cell*0.075, 0, Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(e2x, e2y, cell*0.075, 0, Math.PI*2); ctx.fill();
+
+      if(shield > 0 || invincibleSteps > 0){
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell*0.55, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(250,204,21,0.85)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
     }
   }
 
-  // particles
+  // 粒子
   for(const p of particles){
     ctx.globalAlpha = Math.max(0, p.life);
     ctx.beginPath();
@@ -659,8 +1359,8 @@ function draw(t=1){
   }
   ctx.globalAlpha = 1;
 
-  // floating score
-  ctx.font = 'bold 24px "PingFang SC", sans-serif';
+  // 飘字
+  ctx.font = 'bold 22px "PingFang SC", sans-serif';
   ctx.textAlign = 'center';
   for(const f of floaters){
     ctx.globalAlpha = Math.max(0, f.life);
@@ -670,7 +1370,7 @@ function draw(t=1){
   ctx.globalAlpha = 1;
 }
 
-/* controls */
+/* 控制 */
 window.addEventListener('keydown', e=>{
   const k = e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){
@@ -684,7 +1384,6 @@ window.addEventListener('keydown', e=>{
 });
 
 let touchStart = null;
-const stageBox = document.getElementById('stageBox');
 stageBox.addEventListener('touchstart', e=>{
   const t = e.touches[0];
   touchStart = {x:t.clientX, y:t.clientY};
@@ -695,7 +1394,7 @@ stageBox.addEventListener('touchmove', e=>{
   const t = e.touches[0];
   const dx = t.clientX - touchStart.x;
   const dy = t.clientY - touchStart.y;
-  if(Math.hypot(dx,dy) < 24) return;
+  if(Math.hypot(dx,dy) < 22) return;
   if(Math.abs(dx) > Math.abs(dy)){
     turn(dx > 0 ? 1 : -1, 0);
   }else{
@@ -704,10 +1403,12 @@ stageBox.addEventListener('touchmove', e=>{
   touchStart = null;
 }, {passive:true});
 
-/* init */
-const savedTheme = localStorage.getItem('snake_theme');
-if(savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
-resetState();
+/* 初始化 */
+document.body.setAttribute('data-theme', currentTheme);
+renderThemeChips();
+setSpeed(speedMode);
+loadLevel(Math.min(unlockedLevel, LEVELS.length - 1));
+showStartOverlay();
 draw(1);
 </script>
 </body>
