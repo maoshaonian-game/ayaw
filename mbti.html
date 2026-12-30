@@ -77,22 +77,19 @@
     padding:3px 8px;border-radius:99px;font-size:11px;backdrop-filter:blur(4px);
   }
 
-  /* 左下角干净竖版小卡：无渐变羽化、无粗金框 */
+  /* 居中立绘，无边框、无底色、保持原比例 */
   .portrait-card{
-    position:absolute;left:10px;bottom:8px;z-index:4;
-    height:86%;max-height:185px;width:31%;max-width:122px;
-    padding:0;margin:0;
-    border-radius:10px;overflow:hidden;
-    border:1px solid rgba(235,205,165,.55);
-    background:#120c15;
-    box-shadow:0 6px 16px rgba(0,0,0,.65);
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:4;
+    height:94%;max-height:210px;
+    width:auto;max-width:50%;
+    padding:0;margin:0;border:none;border-radius:6px;
+    background:transparent;box-shadow:none;overflow:hidden;
     display:none;pointer-events:none;
   }
   .portrait-card img{
-    width:100%;height:100%;
-    object-fit:cover;object-position:center 18%;
-    border:none;border-radius:0;
-    display:block;
+    height:100%;width:auto;max-width:100%;
+    object-fit:contain;object-position:center bottom;
+    border:none;border-radius:6px;display:block;
   }
 
   .dialog{
@@ -145,7 +142,7 @@
     .hint{display:none}
     .stage{min-height:80px;max-height:30%}
     .dialog{max-height:27%}
-    .portrait-card{max-height:165px;max-width:110px}
+    .portrait-card{max-height:165px;max-width:44%}
   }
   @media(max-height:520px){
     .choices{
@@ -153,7 +150,7 @@
     }
     .stage{min-height:70px;max-height:25%}
     .dialog{max-height:28%}
-    .portrait-card{max-height:130px;max-width:96px}
+    .portrait-card{max-height:130px;max-width:38%}
   }
 </style>
 </head>
@@ -212,7 +209,7 @@
       <input type="file" accept="image/*" onchange="uploadBg(event)" />
     </div>
     <div style="margin-bottom:10px">
-      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">左下角人物立绘（默认读 char.jpg）</label>
+      <label style="display:block;margin-bottom:4px;color:#d8c0a6;font-size:13px">居中人物立绘（默认读 char.jpg）</label>
       <input type="file" accept="image/*" onchange="uploadPortrait(event)" />
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
@@ -717,8 +714,7 @@ function save(){
 }
 function applyBg(){
   if(S.bg){
-    // 只用均匀淡暗层，不做上下渐变
-    el.app.style.backgroundImage = `linear-gradient(rgba(12,8,15,.32), rgba(12,8,15,.32)), url("${S.bg}")`;
+    el.app.style.backgroundImage = `linear-gradient(rgba(12,8,15,.30), rgba(12,8,15,.30)), url("${S.bg}")`;
   }else{
     el.app.style.backgroundImage = "none";
   }
